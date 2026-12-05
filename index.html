@@ -16,21 +16,21 @@ body{background:var(--bg);color:var(--txt);height:100dvh;display:flex;flex-direc
 .bicon{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#ef4444,#fcba03);display:flex;align-items:center;justify-content:center;font-size:1rem;box-shadow:0 3px 12px rgba(239,68,68,.35)}
 .hdr h1{font-size:1rem;font-weight:800;letter-spacing:.2px}
 .pill{font-size:.66rem;padding:3px 9px;border-radius:20px;background:rgba(16,185,129,.15);color:var(--grn);font-weight:700;border:1px solid rgba(16,185,129,.35)}
-.aspect-btn{background:linear-gradient(135deg,#1e293b,#0f172a);border:1.5px solid var(--gold);color:var(--gold);padding:5px 11px;border-radius:20px;font-size:.74rem;font-weight:800;cursor:pointer;box-shadow:0 2px 10px rgba(252,186,3,.15)}
+.dual-tag{font-size:.68rem;color:var(--gold);background:rgba(252,186,3,.12);border:1px solid rgba(252,186,3,.4);padding:4px 9px;border-radius:20px;font-weight:700}
 .rec-pill{display:none;align-items:center;gap:5px;background:rgba(239,68,68,.22);color:#fecaca;padding:4px 10px;border-radius:20px;font-size:.74rem;font-weight:800;border:1px solid var(--red)}
 .dot{width:7px;height:7px;background:var(--red);border-radius:50%;animation:blk 1s infinite}
 @keyframes blk{50%{opacity:.2}}
-.stage-wrap{padding:10px 12px;background:radial-gradient(circle at top,#131e36 0%,#03050a 100%);display:flex;flex-direction:column;align-items:center;gap:10px;border-bottom:1px solid var(--bdr)}
-.stage{width:100%;max-width:680px;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;border:1.5px solid rgba(255,255,255,.16);box-shadow:0 14px 36px rgba(0,0,0,.9);transition:.25s}
-.stage.reel{width:auto;height:39dvh;max-height:320px;aspect-ratio:9/16}
-canvas{width:100%;height:100%;display:block}
-.dock{display:flex;align-items:center;gap:10px;background:rgba(15,23,42,.95);padding:7px 14px;border-radius:32px;border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 24px rgba(0,0,0,.6)}
-.dbtn{width:40px;height:40px;border-radius:50%;border:none;background:var(--card);color:#fff;font-size:1.05rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;text-decoration:none}
+.stage-wrap{padding:10px 12px;background:radial-gradient(circle at top,#131e36 0%,#03050a 100%);display:flex;flex-direction:column;align-items:center;gap:9px;border-bottom:1px solid var(--bdr)}
+.stage{width:100%;max-width:680px;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;border:1.5px solid rgba(255,255,255,.16);box-shadow:0 14px 36px rgba(0,0,0,.9)}
+canvas#cv{width:100%;height:100%;display:block}
+.dock{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;background:rgba(15,23,42,.95);padding:7px 12px;border-radius:28px;border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 24px rgba(0,0,0,.6)}
+.dbtn{width:38px;height:38px;border-radius:50%;border:none;background:var(--card);color:#fff;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;text-decoration:none}
 .dbtn:active{transform:scale(.9)}
 .dbtn.on{background:var(--blue);box-shadow:0 0 14px rgba(3,136,252,.55)}
 .dbtn.off{background:var(--red)}
-.dbtn.rec{background:linear-gradient(135deg,#ef4444,#b91c1c);width:auto;padding:0 16px;border-radius:22px;font-size:.8rem;font-weight:800;gap:6px;box-shadow:0 4px 14px rgba(239,68,68,.4)}
-.dbtn.save{background:linear-gradient(135deg,#10b981,#059669);width:auto;padding:0 16px;border-radius:22px;font-size:.8rem;font-weight:800;gap:6px;display:none}
+.dbtn.rec{background:linear-gradient(135deg,#ef4444,#b91c1c);width:auto;padding:0 15px;border-radius:22px;font-size:.78rem;font-weight:800;gap:5px}
+.dbtn.save{background:linear-gradient(135deg,#10b981,#059669);width:auto;padding:0 13px;border-radius:22px;font-size:.75rem;font-weight:800;gap:4px;display:none}
+.dbtn.save-reel{background:linear-gradient(135deg,#e11d48,#9333ea);width:auto;padding:0 13px;border-radius:22px;font-size:.75rem;font-weight:800;gap:4px;display:none}
 .dbtn.leave{background:#dc2626;width:auto;padding:0 14px;border-radius:22px;font-size:.78rem;font-weight:700;gap:5px;display:none}
 .body{flex:1;overflow-y:auto;padding:12px;max-width:720px;width:100%;margin:0 auto}
 .pane{display:none;flex-direction:column;gap:11px}
@@ -40,10 +40,10 @@ canvas{width:100%;height:100%;display:block}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
 .fcard{background:var(--card);border:1.5px solid rgba(255,255,255,.06);border-radius:12px;padding:11px 6px;color:var(--txt);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.75rem;font-weight:700;transition:.15s}
-.fcard.active{border-color:var(--gold);background:rgba(252,186,3,.14);color:var(--gold);box-shadow:0 4px 14px rgba(252,186,3,.15)}
+.fcard.active{border-color:var(--gold);background:rgba(252,186,3,.14);color:var(--gold)}
 .ficon{width:36px;height:22px;border:1.5px solid currentColor;border-radius:4px;display:flex;gap:2px;padding:2px}
 .ficon i{flex:1;background:currentColor;border-radius:2px;opacity:.75}
-.tchip{padding:11px 8px;border-radius:11px;border:2px solid transparent;font-size:.76rem;font-weight:800;color:#fff;cursor:pointer;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.tchip{padding:11px 8px;border-radius:11px;border:2px solid transparent;font-size:.76rem;font-weight:800;color:#fff;cursor:pointer;text-align:center}
 .tchip.active{border-color:var(--gold);transform:scale(1.02)}
 .btn{padding:11px 13px;border:none;border-radius:11px;font-size:.82rem;font-weight:700;cursor:pointer;color:#fff;background:var(--card);display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
 .blue{background:linear-gradient(135deg,#0388fc,#025ea8)}
@@ -61,7 +61,7 @@ input[type=range]{width:100%;accent-color:var(--gold)}
 video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
 </style>
 </head>
-  <body>
+<body>
 
 <div class="gbox" id="gBox">
   <div class="bicon" style="width:50px;height:50px;font-size:1.5rem;margin:0 auto 14px">🎙️</div>
@@ -80,20 +80,22 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
       <span class="pill" id="status">तैयार</span>
     </div>
     <div style="display:flex;align-items:center;gap:6px">
-      <button class="aspect-btn" id="aspectBtn">📺 16:9 YouTube</button>
+      <span class="dual-tag" id="dualTag">🎬 16:9 + 9:16 Dual</span>
       <div class="rec-pill" id="recBadge"><span class="dot"></span><span id="recTime">00:00</span></div>
     </div>
   </header>
 
   <section class="stage-wrap">
-    <div class="stage" id="stageBox"><canvas id="cv" width="1280" height="720"></canvas></div>
+    <div class="stage"><canvas id="cv" width="1280" height="720"></canvas></div>
+    <canvas id="cvReel" width="720" height="1280" style="position:fixed;width:1px;height:1px;opacity:0.01;pointer-events:none"></canvas>
     <div class="dock">
       <button class="dbtn on" id="camBtn" title="Camera">📷</button>
       <button class="dbtn" id="flipBtn" title="Flip Camera">🔄</button>
       <button class="dbtn on" id="micBtn" title="Microphone">🎤</button>
       <button class="dbtn rec" id="recBtn">🔴 REC</button>
       <button class="dbtn" id="stopBtn" style="display:none;background:#475569;width:auto;padding:0 15px;border-radius:22px;font-size:.8rem;font-weight:800">⏹️ STOP</button>
-      <a class="dbtn save" id="dlBtn" download="studio-show.webm">⬇️ SAVE</a>
+      <a class="dbtn save" id="dlBtn" download="youtube-16x9.webm">⬇️ 16:9 YT</a>
+      <a class="dbtn save-reel" id="dlReelBtn" download="reels-9x16.webm">⬇️ 9:16 Reel</a>
       <button class="dbtn leave" id="leaveBtn">📞 कॉल काटें</button>
     </div>
   </section>
@@ -121,13 +123,13 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
 
     <div class="pane" id="tab-frames">
       <div class="card">
-        <div class="ctitle">🖼️ प्रोफेशनल ब्रॉडकास्ट फ्रेम</div>
+        <div class="ctitle">🖼️ 16:9 YouTube फ्रेम (Reels अपने आप Top-Bottom बनेगा)</div>
         <div class="g3">
           <button class="fcard active" data-l="solo"><div class="ficon"><i></i></div>Solo Host</button>
-          <button class="fcard" data-l="split"><div class="ficon"><i></i><i></i></div>16:9 Split</button>
-          <button class="fcard" data-l="reelSplit"><div class="ficon" style="flex-direction:column;width:22px;height:30px"><i></i><i></i></div>📱 Top-Bottom</button>
+          <button class="fcard" data-l="split"><div class="ficon"><i></i><i></i></div>Split Boxes</button>
           <button class="fcard" data-l="desk"><div class="ficon" style="padding:4px"><i></i><i></i></div>News Desk</button>
           <button class="fcard" data-l="circle"><div class="ficon"><i></i></div>Circle PiP</button>
+          <button class="fcard" data-l="guest"><div class="ficon"><i></i></div>Guest Full</button>
           <button class="fcard" data-l="slide"><div class="ficon"><i></i></div>Slide + Cam</button>
         </div>
         <div class="row" style="margin-top:11px">
@@ -195,12 +197,13 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
 <video id="vLoc" autoplay playsinline muted></video>
 <video id="vRem" autoplay playsinline></video>
 <audio id="bgmAudio" loop></audio>
-    <script>
+   <script>
 const room=new URLSearchParams(location.search).get('room'),isGuest=!!room;
-const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),stageBox=document.getElementById('stageBox');
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const cvR=document.getElementById('cvReel'),ctxR=cvR.getContext('2d');
 const vLoc=document.getElementById('vLoc'),vRem=document.getElementById('vRem'),bgm=document.getElementById('bgmAudio');
-let locStream,remStream,peer,activeConn,activeCall,roomId,recorder,chunks=[],recSec=0,recInt;
-let facing='user',muted=false,layout='solo',isReel=false,sLogo=true,sName=true,sQ=false,sTick=true,tx=1280;
+let locStream,remStream,peer,activeConn,activeCall,roomId,recYT,recReel,chunksYT=[],chunksReel=[],recSec=0,recInt;
+let facing='user',muted=false,layout='solo',sLogo=true,sName=true,sQ=false,sTick=true,txYT=1280,txReel=720;
 let slideImg=null,logoImg=null,locVol=0,remVol=0,curTheme='news';
 
 const themes={
@@ -221,22 +224,6 @@ document.querySelectorAll('.tchip').forEach(b=>b.onclick=()=>{
   b.classList.add('active');curTheme=b.dataset.t;
 });
 
-function setAspect(reel){
-  if(recorder&&recorder.state==='recording')return alert('रिकॉर्डिंग के दौरान साइज नहीं बदल सकते');
-  isReel=reel;
-  cv.width=isReel?720:1280;
-  cv.height=isReel?1280:720;
-  tx=cv.width;
-  stageBox.classList.toggle('reel',isReel);
-  document.getElementById('aspectBtn').textContent=isReel?'📱 9:16 Reels':'📺 16:9 YouTube';
-}
-
-document.getElementById('aspectBtn').onclick=()=>{
-  setAspect(!isReel);
-  if(isReel)setLayout('reelSplit');
-  else if(layout==='reelSplit')setLayout('split');
-};
-
 document.querySelectorAll('.nitem').forEach(btn=>btn.onclick=()=>{
   document.querySelectorAll('.nitem').forEach(b=>b.classList.remove('active'));
   document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
@@ -255,7 +242,7 @@ function endGuestSession(msg){
 if(isGuest){
   document.getElementById('appShell').style.display='none';
   document.getElementById('gBox').style.display='block';
-  ['inviteCard','recBtn','bottomNav','aspectBtn'].forEach(id=>document.getElementById(id).style.display='none');
+  ['inviteCard','recBtn','bottomNav','dualTag'].forEach(id=>document.getElementById(id).style.display='none');
   document.getElementById('leaveBtn').style.display='inline-flex';
 }else{
   roomId='bp-'+Math.random().toString(36).slice(2,8);
@@ -277,9 +264,7 @@ if(isGuest){
       remStream=s;vRem.srcObject=s;vRem.play().catch(()=>{});
       setupMeter(s,v=>remVol=v);
       document.getElementById('status').textContent='🟢 गेस्ट लाइव';
-      // अगर पहले से Reels चुना है तो Top-Bottom ही रहेगा
-      if(isReel||layout==='reelSplit')setLayout('reelSplit');
-      else setLayout('split');
+      setLayout('split');
     });
     call.on('close',()=>{remStream=null;vRem.srcObject=null;document.getElementById('status').textContent='🟡 गेस्ट बाहर गए';});
   });
@@ -315,8 +300,7 @@ document.getElementById('gJoinBtn').onclick=async()=>{
       document.getElementById('appShell').style.display='flex';
       document.getElementById('camBtn').style.display='none';
       document.getElementById('status').textContent='🟢 लाइव जुड़े हैं';
-      setAspect(true);
-      layout='reelSplit';
+      layout='split';
     });
     activeCall.on('close',()=>endGuestSession('होस्ट ने कॉल समाप्त कर दी है।'));
   });
@@ -351,12 +335,7 @@ document.getElementById('micBtn').onclick=()=>{
   mb.textContent=muted?'🔇':'🎤';mb.classList.toggle('off',muted);mb.classList.toggle('on',!muted);
 };
 
-function setLayout(l){
-  if(l==='reelSplit'&&!isReel)setAspect(true);
-  if((l==='split'||l==='desk')&&isReel)setAspect(false);
-  layout=l;
-  document.querySelectorAll('[data-l]').forEach(b=>b.classList.toggle('active',b.dataset.l===l));
-}
+function setLayout(l){layout=l;document.querySelectorAll('[data-l]').forEach(b=>b.classList.toggle('active',b.dataset.l===l))}
 document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>setLayout(b.dataset.l));
 
 const tog=(id,fn)=>document.getElementById(id).onclick=e=>{const v=fn();e.target.classList.toggle('grn',v);e.target.textContent=e.target.textContent.split(':')[0]+(v?': ON':': OFF')};
@@ -370,183 +349,182 @@ document.getElementById('logoFile').onchange=e=>{if(!e.target.files[0])return;co
 document.getElementById('bgmFile').onchange=e=>{if(!e.target.files[0])return;bgm.src=URL.createObjectURL(e.target.files[0]);bgm.volume=document.getElementById('bgmVol').value;bgm.play();document.getElementById('bgmPlayBtn').textContent='⏸️ Pause'};
 document.getElementById('bgmPlayBtn').onclick=()=>{if(!bgm.src)return alert('पहले MP3 चुनें');if(bgm.paused){bgm.play();document.getElementById('bgmPlayBtn').textContent='⏸️ Pause'}else{bgm.pause();document.getElementById('bgmPlayBtn').textContent='▶️ Play'}};
 document.getElementById('bgmVol').oninput=e=>bgm.volume=e.target.value;
-  function roundRect(x,y,w,h,r){
-  ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+   function rRect(c,x,y,w,h,r){
+  c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();
 }
 
-function drawCardVid(v,x,y,w,h,mir,glow,col,rad=16,placeholder='कैमरा चालू करें'){
+function drawVid(c,v,x,y,w,h,mir,glow,col,rad=16,ph='कैमरा चालू करें'){
   const sw=v.videoWidth||v.width,sh=v.videoHeight||v.height;
-  ctx.save();
-  ctx.shadowColor='rgba(0,0,0,0.75)';ctx.shadowBlur=22;ctx.shadowOffsetY=8;
-  roundRect(x,y,w,h,rad);ctx.fillStyle='#0b1120';ctx.fill();
-  ctx.restore();
+  c.save();c.shadowColor='rgba(0,0,0,0.75)';c.shadowBlur=22;c.shadowOffsetY=8;
+  rRect(c,x,y,w,h,rad);c.fillStyle='#0b1120';c.fill();c.restore();
 
-  ctx.save();roundRect(x,y,w,h,rad);ctx.clip();
+  c.save();rRect(c,x,y,w,h,rad);c.clip();
   if(sw){
     const sc=Math.max(w/sw,h/sh),nw=sw*sc,nh=sh*sc,ox=(w-nw)/2,oy=(h-nh)/2;
-    if(mir){ctx.translate(x+w,y);ctx.scale(-1,1);ctx.drawImage(v,ox,oy,nw,nh)}
-    else ctx.drawImage(v,x+ox,y+oy,nw,nh);
+    if(mir){c.translate(x+w,y);c.scale(-1,1);c.drawImage(v,ox,oy,nw,nh)}
+    else c.drawImage(v,x+ox,y+oy,nw,nh);
   }else{
-    ctx.fillStyle='#94a3b8';ctx.font='bold 24px sans-serif';ctx.textAlign='center';
-    ctx.fillText(placeholder,x+w/2,y+h/2);ctx.textAlign='left';
+    c.fillStyle='#94a3b8';c.font='bold 24px sans-serif';c.textAlign='center';
+    c.fillText(ph,x+w/2,y+h/2);c.textAlign='left';
   }
-  ctx.restore();
-
-  roundRect(x,y,w,h,rad);
-  ctx.strokeStyle=glow?'#fcba03':col;
-  ctx.lineWidth=glow?6:3;
-  ctx.stroke();
+  c.restore();
+  rRect(c,x,y,w,h,rad);c.strokeStyle=glow?'#fcba03':col;c.lineWidth=glow?6:3;c.stroke();
 }
 
-function drawCircle(v,cx,cy,r,mir,col){
+function drawCircle(c,v,cx,cy,r,mir,col){
   const sw=v.videoWidth,sh=v.videoHeight;if(!sw)return;
   const sc=Math.max((r*2)/sw,(r*2)/sh),nw=sw*sc,nh=sh*sc;
-  ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.clip();
-  if(mir){ctx.translate(cx+r,cy-r);ctx.scale(-1,1);ctx.drawImage(v,(r*2-nw)/2,(r*2-nh)/2,nw,nh)}
-  else ctx.drawImage(v,cx-nw/2,cy-nh/2,nw,nh);
-  ctx.restore();
-  ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.strokeStyle=col;ctx.lineWidth=6;ctx.stroke();
+  c.save();c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.clip();
+  if(mir){c.translate(cx+r,cy-r);c.scale(-1,1);c.drawImage(v,(r*2-nw)/2,(r*2-nh)/2,nw,nh)}
+  else c.drawImage(v,cx-nw/2,cy-nh/2,nw,nh);
+  c.restore();c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.strokeStyle=col;c.lineWidth=6;c.stroke();
 }
 
-// बड़ा और प्रोफेशनल 2-लेयर TV Lower-Third नाम टैग
-function drawProTag(rawTxt,x,y,col){
+function drawProTag(c,rawTxt,x,y,col){
   if(!sName||!rawTxt)return;
-  const parts=rawTxt.split('|');
-  const mainName=parts[0].trim();
-  const subRole=parts[1]?parts[1].trim():'';
-  ctx.font='800 27px sans-serif';
-  const w1=ctx.measureText(mainName).width;
-  ctx.font='700 18px sans-serif';
-  const w2=subRole?ctx.measureText(subRole).width:0;
-  const boxW=Math.max(w1,w2)+44;
-  const boxH=subRole?66:46;
-
-  ctx.save();
-  ctx.shadowColor='rgba(0,0,0,0.7)';ctx.shadowBlur=12;ctx.shadowOffsetY=4;
-  roundRect(x,y,boxW,boxH,10);
-  ctx.fillStyle='rgba(6,11,25,0.92)';ctx.fill();
-  ctx.restore();
-
-  roundRect(x,y,boxW,boxH,10);
-  ctx.strokeStyle='rgba(255,255,255,0.18)';ctx.lineWidth=1.5;ctx.stroke();
-
-  roundRect(x,y,8,boxH,4);ctx.fillStyle=col;ctx.fill();
-  ctx.fillStyle='#ffffff';ctx.font='800 27px sans-serif';
-  ctx.fillText(mainName,x+20,y+(subRole?31:31));
-
-  if(subRole){
-    ctx.fillStyle='#fcba03';ctx.font='700 18px sans-serif';
-    ctx.fillText(subRole,x+20,y+55);
-  }
+  const parts=rawTxt.split('|'),mainName=parts[0].trim(),subRole=parts[1]?parts[1].trim():'';
+  c.font='800 27px sans-serif';const w1=c.measureText(mainName).width;
+  c.font='700 18px sans-serif';const w2=subRole?c.measureText(subRole).width:0;
+  const boxW=Math.max(w1,w2)+44,boxH=subRole?66:46;
+  c.save();c.shadowColor='rgba(0,0,0,0.7)';c.shadowBlur=12;c.shadowOffsetY=4;
+  rRect(c,x,y,boxW,boxH,10);c.fillStyle='rgba(6,11,25,0.92)';c.fill();c.restore();
+  rRect(c,x,y,boxW,boxH,10);c.strokeStyle='rgba(255,255,255,0.18)';c.lineWidth=1.5;c.stroke();
+  rRect(c,x,y,8,boxH,4);c.fillStyle=col;c.fill();
+  c.fillStyle='#ffffff';c.font='800 27px sans-serif';c.fillText(mainName,x+20,y+31);
+  if(subRole){c.fillStyle='#fcba03';c.font='700 18px sans-serif';c.fillText(subRole,x+20,y+55);}
 }
 
-setInterval(()=>{
-  const W=cv.width,H=cv.height,th=themes[curTheme];
-  const grad=ctx.createLinearGradient(0,0,W,H);
-  grad.addColorStop(0,th.bg1);grad.addColorStop(1,th.bg2);
-  ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
-
-  const hv=isGuest?vRem:vLoc,gv=isGuest?vLoc:vRem,mir=facing==='user';
-  const hh=hv.readyState>=2,hg=gv.readyState>=2;
-  const hSpeak=(isGuest?remVol:locVol)>18,gSpeak=(isGuest?locVol:remVol)>18;
-  const topHeaderH=74;
-  const botTagY=sTick?H-132:H-86;
-
-  if(layout==='solo'){
-    drawCardVid(hv,0,0,W,H,!isGuest&&mir,false,th.acc,0,'नीचे 📷 बटन दबाकर कैमरा ऑन करें');
-    drawProTag(document.getElementById('hName').value,24,botTagY,th.acc);
-  }else if(layout==='reelSplit'){
-    const availH=H-topHeaderH-(sTick?76:24),bh=(availH-16)/2,bw=W-32;
-    drawCardVid(hv,16,topHeaderH,bw,bh,!isGuest&&mir,hSpeak,th.acc,18,'होस्ट कैमरा (ऊपर)');
-    drawCardVid(gv,16,topHeaderH+bh+16,bw,bh,isGuest&&mir,gSpeak,th.acc2,18,'गेस्ट कैमरा (नीचे)');
-    drawProTag(document.getElementById('hName').value,28,topHeaderH+bh-78,th.acc);
-    drawProTag(document.getElementById('gName').value,28,topHeaderH+bh*2-62,th.acc2);
-  }else if(layout==='circle'){
-    if(hg)drawCardVid(gv,0,0,W,H,isGuest&&mir,false,'#fcba03',0);
-    else drawCardVid(hv,0,0,W,H,!isGuest&&mir,false,th.acc,0,'📷 कैमरा ऑन करें');
-    const rad=isReel?96:118;
-    if(hh&&hg)drawCircle(hv,W-rad-24,botTagY-rad+30,rad,!isGuest&&mir,hSpeak?'#fcba03':th.acc);
-    drawProTag(hg?document.getElementById('gName').value:document.getElementById('hName').value,24,botTagY,th.acc);
-  }else if(layout==='desk'){
-    ctx.strokeStyle='rgba(255,255,255,0.04)';ctx.lineWidth=1;
-    for(let i=0;i<W;i+=50){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,H);ctx.stroke()}
-    const bw=570,bh=385,by=118;
-    drawCardVid(hv,45,by,bw,bh,!isGuest&&mir,hSpeak,th.acc,18,'होस्ट कैमरा');
-    drawCardVid(gv,W-bw-45,by,bw,bh,isGuest&&mir,gSpeak,th.acc2,18,'गेस्ट इंतज़ार...');
-    drawProTag(document.getElementById('hName').value,45,by+bh+12,th.acc);
-    drawProTag(document.getElementById('gName').value,W-bw-45,by+bh+12,th.acc2);
-  }else if(layout==='slide'){
-    if(slideImg)drawCardVid(slideImg,0,0,W,H,false,false,th.acc,0);
-    const pw=isReel?210:310,ph=isReel?280:175;
-    if(hh)drawCardVid(hv,W-pw-22,botTagY-ph+45,pw,ph,!isGuest&&mir,hSpeak,th.acc,16);
-    drawProTag(document.getElementById('hName').value,24,botTagY,th.acc);
-  }else{
-    const bw=W/2-26,bh=H-topHeaderH-(sTick?76:24);
-    drawCardVid(hv,18,topHeaderH,bw,bh,!isGuest&&mir,hSpeak,th.acc,18,'होस्ट कैमरा');
-    drawCardVid(gv,W/2+8,topHeaderH,bw,bh,isGuest&&mir,gSpeak,th.acc2,18,'गेस्ट लिंक भेजें...');
-    drawProTag(document.getElementById('hName').value,32,topHeaderH+bh-80,th.acc);
-    drawProTag(document.getElementById('gName').value,W/2+22,topHeaderH+bh-80,th.acc2);
-  }
-
-  // प्रॉपर टॉप ब्रॉडकास्ट बार (LIVE बैज + चैनल लोगो सही मार्जिन पर)
-  roundRect(18,16,92,38,8);ctx.fillStyle='#dc2626';ctx.fill();
-  ctx.beginPath();ctx.arc(36,35,6,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();
-  ctx.font='800 18px sans-serif';ctx.fillText('LIVE',50,41);
-
+function drawHeaderAndTicker(c,W,H,th,isR){
+  rRect(c,18,16,92,38,8);c.fillStyle='#dc2626';c.fill();
+  c.beginPath();c.arc(36,35,6,0,Math.PI*2);c.fillStyle='#fff';c.fill();
+  c.font='800 18px sans-serif';c.fillText('LIVE',50,41);
   if(sLogo){
     if(logoImg){
-      const lh=52,lw=(logoImg.width/logoImg.height)*lh;
-      ctx.drawImage(logoImg,W-lw-20,12,lw,lh);
+      const lh=52,lw=(logoImg.width/logoImg.height)*lh;c.drawImage(logoImg,W-lw-20,12,lw,lh);
     }else{
       const bTxt=document.getElementById('brandTxt').value.trim();
       if(bTxt){
-        ctx.font='800 21px sans-serif';const tw=ctx.measureText(bTxt).width;
-        roundRect(W-tw-48,16,tw+30,38,8);ctx.fillStyle=th.acc;ctx.fill();
-        ctx.strokeStyle='rgba(255,255,255,0.25)';ctx.lineWidth=1.5;ctx.stroke();
-        ctx.fillStyle='#fff';ctx.fillText(bTxt,W-tw-33,41);
+        c.font='800 21px sans-serif';const tw=c.measureText(bTxt).width;
+        rRect(c,W-tw-48,16,tw+30,38,8);c.fillStyle=th.acc;c.fill();
+        c.strokeStyle='rgba(255,255,255,0.25)';c.lineWidth=1.5;c.stroke();
+        c.fillStyle='#fff';c.fillText(bTxt,W-tw-33,41);
       }
     }
   }
-
-  // सवाल बैनर
   if(sQ){
     const qt=document.getElementById('qTxt').value.trim();
     if(qt){
       const qy=sTick?H-122:H-74;
-      roundRect(18,qy,W-36,54,10);ctx.fillStyle=th.acc;ctx.fill();
-      ctx.fillStyle='#fff';ctx.font='800 22px sans-serif';ctx.fillText(qt,34,qy+34);
+      rRect(c,18,qy,W-36,54,10);c.fillStyle=th.acc;c.fill();
+      c.fillStyle='#fff';c.font='800 22px sans-serif';c.fillText(qt,34,qy+34);
     }
   }
-
-  // ब्रेकिंग न्यूज़ टिकर
   const tTxt=document.getElementById('tickTxt').value.trim();
   if(sTick&&tTxt){
-    const lw=isReel?145:180;
-    ctx.fillStyle='#dc2626';ctx.fillRect(0,H-54,lw,54);
-    ctx.fillStyle='#fff';ctx.font='800 20px sans-serif';ctx.fillText('BREAKING',20,H-20);
-    ctx.fillStyle='rgba(8,12,24,0.96)';ctx.fillRect(lw,H-54,W-lw,54);
-    ctx.save();ctx.beginPath();ctx.rect(lw,H-54,W-lw,54);ctx.clip();
-    ctx.fillStyle='#fcba03';ctx.font='800 23px sans-serif';ctx.fillText(tTxt,tx,H-19);
-    if((tx-=3.2)<lw-ctx.measureText(tTxt).width)tx=W;
-    ctx.restore();
+    const lw=isR?145:180;
+    c.fillStyle='#dc2626';c.fillRect(0,H-54,lw,54);
+    c.fillStyle='#fff';c.font='800 20px sans-serif';c.fillText('BREAKING',20,H-20);
+    c.fillStyle='rgba(8,12,24,0.96)';c.fillRect(lw,H-54,W-lw,54);
+    c.save();c.beginPath();c.rect(lw,H-54,W-lw,54);c.clip();
+    c.fillStyle='#fcba03';c.font='800 23px sans-serif';
+    if(isR){c.fillText(tTxt,txReel,H-19);if((txReel-=3.2)<lw-c.measureText(tTxt).width)txReel=W;}
+    else{c.fillText(tTxt,txYT,H-19);if((txYT-=3.2)<lw-c.measureText(tTxt).width)txYT=W;}
+    c.restore();
   }
+}
+
+setInterval(()=>{
+  const th=themes[curTheme];
+  const hv=isGuest?vRem:vLoc,gv=isGuest?vLoc:vRem,mir=facing==='user';
+  const hh=hv.readyState>=2,hg=gv.readyState>=2;
+  const hSpeak=(isGuest?remVol:locVol)>18,gSpeak=(isGuest?locVol:remVol)>18;
+  const topH=74;
+
+  // 1. मुख्य 16:9 YouTube कैनवास
+  const W=1280,H=720,botY=sTick?H-132:H-86;
+  const g1=ctx.createLinearGradient(0,0,W,H);g1.addColorStop(0,th.bg1);g1.addColorStop(1,th.bg2);
+  ctx.fillStyle=g1;ctx.fillRect(0,0,W,H);
+
+  if(layout==='solo'){
+    drawVid(ctx,hv,0,0,W,H,!isGuest&&mir,false,th.acc,0,'नीचे 📷 बटन दबाकर कैमरा ऑन करें');
+    drawProTag(ctx,document.getElementById('hName').value,24,botY,th.acc);
+  }else if(layout==='guest'){
+    drawVid(ctx,gv,0,0,W,H,isGuest&&mir,false,'#fcba03',0,'गेस्ट के जुड़ने का इंतज़ार...');
+    drawProTag(ctx,document.getElementById('gName').value,24,botY,'#fcba03');
+  }else if(layout==='circle'){
+    if(hg)drawVid(ctx,gv,0,0,W,H,isGuest&&mir,false,'#fcba03',0);
+    else drawVid(ctx,hv,0,0,W,H,!isGuest&&mir,false,th.acc,0,'📷 कैमरा ऑन करें');
+    if(hh&&hg)drawCircle(ctx,hv,W-142,botY-88,118,!isGuest&&mir,hSpeak?'#fcba03':th.acc);
+    drawProTag(ctx,hg?document.getElementById('gName').value:document.getElementById('hName').value,24,botY,th.acc);
+  }else if(layout==='desk'){
+    ctx.strokeStyle='rgba(255,255,255,0.04)';ctx.lineWidth=1;
+    for(let i=0;i<W;i+=50){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,H);ctx.stroke()}
+    drawVid(ctx,hv,45,118,570,385,!isGuest&&mir,hSpeak,th.acc,18,'होस्ट कैमरा');
+    drawVid(ctx,gv,W-615,118,570,385,isGuest&&mir,gSpeak,th.acc2,18,'गेस्ट इंतज़ार...');
+    drawProTag(ctx,document.getElementById('hName').value,45,515,th.acc);
+    drawProTag(ctx,document.getElementById('gName').value,W-615,515,th.acc2);
+  }else if(layout==='slide'){
+    if(slideImg)drawVid(ctx,slideImg,0,0,W,H,false,false,th.acc,0);
+    if(hh)drawVid(ctx,hv,W-332,botY-130,310,175,!isGuest&&mir,hSpeak,th.acc,16);
+    drawProTag(ctx,document.getElementById('hName').value,24,botY,th.acc);
+  }else{
+    const bw=W/2-26,bh=H-topH-(sTick?76:24);
+    drawVid(ctx,hv,18,topH,bw,bh,!isGuest&&mir,hSpeak,th.acc,18,'होस्ट कैमरा');
+    drawVid(ctx,gv,W/2+8,topH,bw,bh,isGuest&&mir,gSpeak,th.acc2,18,'गेस्ट लिंक भेजें...');
+    drawProTag(ctx,document.getElementById('hName').value,32,topH+bh-80,th.acc);
+    drawProTag(ctx,document.getElementById('gName').value,W/2+22,topH+bh-80,th.acc2);
+  }
+  drawHeaderAndTicker(ctx,W,H,th,false);
+
+  // 2. बैकग्राउंड 9:16 Top-Bottom Reels कैनवास
+  const RW=720,RH=1280;
+  const g2=ctxR.createLinearGradient(0,0,RW,RH);g2.addColorStop(0,th.bg1);g2.addColorStop(1,th.bg2);
+  ctxR.fillStyle=g2;ctxR.fillRect(0,0,RW,RH);
+  if(layout==='solo'&&!hg){
+    drawVid(ctxR,hv,0,0,RW,RH,!isGuest&&mir,false,th.acc,0,'📷 कैमरा ऑन करें');
+    drawProTag(ctxR,document.getElementById('hName').value,24,sTick?RH-132:RH-86,th.acc);
+  }else{
+    const availH=RH-topH-(sTick?76:24),bh=(availH-16)/2,bw=RW-32;
+    drawVid(ctxR,hv,16,topH,bw,bh,!isGuest&&mir,hSpeak,th.acc,18,'होस्ट कैमरा (ऊपर)');
+    drawVid(ctxR,gv,16,topH+bh+16,bw,bh,isGuest&&mir,gSpeak,th.acc2,18,'गेस्ट कैमरा (नीचे)');
+    drawProTag(ctxR,document.getElementById('hName').value,28,topH+bh-78,th.acc);
+    drawProTag(ctxR,document.getElementById('gName').value,28,topH+bh*2-62,th.acc2);
+  }
+  drawHeaderAndTicker(ctxR,RW,RH,th,true);
 },33);
 
 document.getElementById('recBtn').onclick=()=>{
   if(!locStream)return alert('पहले 📷 बटन से कैमरा ऑन करें');
   document.getElementById('dlBtn').style.display='none';
+  document.getElementById('dlReelBtn').style.display='none';
   const ac=new (window.AudioContext||window.webkitAudioContext)(),dest=ac.createMediaStreamDestination();
   if(locStream.getAudioTracks().length)ac.createMediaStreamSource(locStream).connect(dest);
   if(remStream&&remStream.getAudioTracks().length)ac.createMediaStreamSource(remStream).connect(dest);
   if(bgm.src&&!bgm.paused){try{ac.createMediaElementSource(bgm).connect(dest)}catch(e){}}
-  const st=new MediaStream([...cv.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);
-  chunks=[];recorder=new MediaRecorder(st,{videoBitsPerSecond:3500000});
-  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-  recorder.onstop=()=>{
-    const blob=new Blob(chunks,{type:'video/webm'}),dl=document.getElementById('dlBtn');
-    dl.href=URL.createObjectURL(blob);dl.download=isReel?'reels-top-bottom.webm':'youtube-show.webm';dl.style.display='inline-flex';
+
+  const audTracks=dest.stream.getAudioTracks();
+  const stYT=new MediaStream([...cv.captureStream(30).getVideoTracks(),...audTracks]);
+  const stReel=new MediaStream([...cvR.captureStream(30).getVideoTracks(),...audTracks]);
+
+  chunksYT=[];chunksReel=[];
+  recYT=new MediaRecorder(stYT,{videoBitsPerSecond:3200000});
+  recReel=new MediaRecorder(stReel,{videoBitsPerSecond:3200000});
+
+  recYT.ondataavailable=e=>{if(e.data.size)chunksYT.push(e.data)};
+  recReel.ondataavailable=e=>{if(e.data.size)chunksReel.push(e.data)};
+
+  recYT.onstop=()=>{
+    const dl=document.getElementById('dlBtn');
+    dl.href=URL.createObjectURL(new Blob(chunksYT,{type:'video/webm'}));
+    dl.style.display='inline-flex';
   };
-  recorder.start();
+  recReel.onstop=()=>{
+    const dlR=document.getElementById('dlReelBtn');
+    dlR.href=URL.createObjectURL(new Blob(chunksReel,{type:'video/webm'}));
+    dlR.style.display='inline-flex';
+  };
+
+  recYT.start();recReel.start();
   document.getElementById('recBtn').style.display='none';
   document.getElementById('stopBtn').style.display='inline-flex';
   document.getElementById('recBadge').style.display='flex';
@@ -554,7 +532,8 @@ document.getElementById('recBtn').onclick=()=>{
 };
 
 document.getElementById('stopBtn').onclick=()=>{
-  if(recorder&&recorder.state==='recording')recorder.stop();
+  if(recYT&&recYT.state==='recording')recYT.stop();
+  if(recReel&&recReel.state==='recording')recReel.stop();
   clearInterval(recInt);
   document.getElementById('stopBtn').style.display='none';
   document.getElementById('recBtn').style.display='inline-flex';
@@ -565,4 +544,3 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch
 </script>
 </body>
 </html>
-
