@@ -3,78 +3,79 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#050811">
+<meta name="theme-color" content="#04070f">
 <title>Live Studio Pro</title>
-  <link rel="manifest" href="manifest.json">
-  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<link rel="manifest" href="manifest.json">
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 <style>
-:root{--bg:#050811;--surf:#0c1220;--card:#141d31;--bdr:rgba(255,255,255,.08);--blue:#0388fc;--gold:#fcba03;--cyan:#1ecbe1;--red:#ef4444;--grn:#10b981;--txt:#f8fafc;--mut:#8b9bb4}
+:root{--bg:#04070f;--surf:#0b1120;--card:#131c31;--bdr:rgba(255,255,255,.1);--blue:#0388fc;--gold:#fcba03;--cyan:#1ecbe1;--red:#ef4444;--grn:#10b981;--txt:#f8fafc;--mut:#94a3b8}
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:var(--bg);color:var(--txt);height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-.hdr{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(12,18,32,.95);border-bottom:1px solid var(--bdr);backdrop-filter:blur(10px)}
-.logo-area{display:flex;align-items:center;gap:8px}
-.app-icon{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--blue),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:.95rem;box-shadow:0 2px 10px rgba(3,136,252,.4)}
-.hdr h1{font-size:.98rem;font-weight:700;letter-spacing:.2px}
-.pill{font-size:.66rem;padding:3px 8px;border-radius:20px;background:rgba(16,185,129,.14);color:var(--grn);font-weight:700;border:1px solid rgba(16,185,129,.3)}
-.aspect-btn{background:linear-gradient(135deg,#1e293b,#0f172a);border:1px solid rgba(252,186,3,.5);color:var(--gold);padding:5px 10px;border-radius:20px;font-size:.72rem;font-weight:700;cursor:pointer}
-.rec-pill{display:none;align-items:center;gap:5px;background:rgba(239,68,68,.2);color:#fca5a5;padding:4px 10px;border-radius:20px;font-size:.72rem;font-weight:700;border:1px solid var(--red)}
+.hdr{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:linear-gradient(180deg,#0f172a,#090e1a);border-bottom:1px solid var(--bdr)}
+.brand{display:flex;align-items:center;gap:8px}
+.bicon{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#ef4444,#fcba03);display:flex;align-items:center;justify-content:center;font-size:1rem;box-shadow:0 3px 12px rgba(239,68,68,.35)}
+.hdr h1{font-size:1rem;font-weight:800;letter-spacing:.2px}
+.pill{font-size:.66rem;padding:3px 9px;border-radius:20px;background:rgba(16,185,129,.15);color:var(--grn);font-weight:700;border:1px solid rgba(16,185,129,.35)}
+.aspect-btn{background:linear-gradient(135deg,#1e293b,#0f172a);border:1.5px solid var(--gold);color:var(--gold);padding:5px 11px;border-radius:20px;font-size:.74rem;font-weight:800;cursor:pointer;box-shadow:0 2px 10px rgba(252,186,3,.15)}
+.rec-pill{display:none;align-items:center;gap:5px;background:rgba(239,68,68,.22);color:#fecaca;padding:4px 10px;border-radius:20px;font-size:.74rem;font-weight:800;border:1px solid var(--red)}
 .dot{width:7px;height:7px;background:var(--red);border-radius:50%;animation:blk 1s infinite}
 @keyframes blk{50%{opacity:.2}}
-.stage-wrap{padding:10px;background:radial-gradient(circle at center,#0f172a 0%,#03050a 100%);display:flex;flex-direction:column;align-items:center;gap:8px;border-bottom:1px solid var(--bdr)}
-.stage{width:100%;max-width:680px;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.15);box-shadow:0 12px 32px rgba(0,0,0,.85);transition:.25s}
-.stage.reel{width:auto;height:38dvh;max-height:310px;aspect-ratio:9/16}
+.stage-wrap{padding:10px 12px;background:radial-gradient(circle at top,#131e36 0%,#03050a 100%);display:flex;flex-direction:column;align-items:center;gap:10px;border-bottom:1px solid var(--bdr)}
+.stage{width:100%;max-width:680px;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;border:1.5px solid rgba(255,255,255,.16);box-shadow:0 14px 36px rgba(0,0,0,.9);transition:.25s}
+.stage.reel{width:auto;height:39dvh;max-height:320px;aspect-ratio:9/16}
 canvas{width:100%;height:100%;display:block}
-.dock{display:flex;gap:8px;background:rgba(20,29,49,.9);padding:6px 10px;border-radius:30px;border:1px solid var(--bdr);box-shadow:0 6px 20px rgba(0,0,0,.5)}
-.dbtn{width:38px;height:38px;border-radius:50%;border:none;background:var(--card);color:#fff;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;text-decoration:none}
-.dbtn:active{transform:scale(.92)}
-.dbtn.on{background:var(--blue);box-shadow:0 0 12px rgba(3,136,252,.5)}
+.dock{display:flex;align-items:center;gap:10px;background:rgba(15,23,42,.95);padding:7px 14px;border-radius:32px;border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 24px rgba(0,0,0,.6)}
+.dbtn{width:40px;height:40px;border-radius:50%;border:none;background:var(--card);color:#fff;font-size:1.05rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;text-decoration:none}
+.dbtn:active{transform:scale(.9)}
+.dbtn.on{background:var(--blue);box-shadow:0 0 14px rgba(3,136,252,.55)}
 .dbtn.off{background:var(--red)}
-.dbtn.rec{background:var(--red);width:auto;padding:0 14px;border-radius:20px;font-size:.78rem;font-weight:700;gap:5px}
-.dbtn.save{background:var(--grn);width:auto;padding:0 14px;border-radius:20px;font-size:.78rem;font-weight:700;gap:5px;display:none}
+.dbtn.rec{background:linear-gradient(135deg,#ef4444,#b91c1c);width:auto;padding:0 16px;border-radius:22px;font-size:.8rem;font-weight:800;gap:6px;box-shadow:0 4px 14px rgba(239,68,68,.4)}
+.dbtn.save{background:linear-gradient(135deg,#10b981,#059669);width:auto;padding:0 16px;border-radius:22px;font-size:.8rem;font-weight:800;gap:6px;display:none}
+.dbtn.leave{background:#dc2626;width:auto;padding:0 14px;border-radius:22px;font-size:.78rem;font-weight:700;gap:5px;display:none}
 .body{flex:1;overflow-y:auto;padding:12px;max-width:720px;width:100%;margin:0 auto}
-.pane{display:none;flex-direction:column;gap:10px}
+.pane{display:none;flex-direction:column;gap:11px}
 .pane.active{display:flex}
-.card{background:var(--surf);border:1px solid var(--bdr);border-radius:14px;padding:13px}
-.ctitle{font-size:.72rem;color:var(--gold);text-transform:uppercase;letter-spacing:.6px;font-weight:700;margin-bottom:9px;display:flex;justify-content:space-between}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.fcard{background:var(--card);border:1.5px solid transparent;border-radius:10px;padding:10px 6px;color:var(--txt);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:.74rem;font-weight:600;transition:.15s}
-.fcard.active{border-color:var(--cyan);background:rgba(30,203,225,.12);color:var(--cyan)}
-.ficon{width:34px;height:22px;border:1.5px solid currentColor;border-radius:4px;display:flex;gap:2px;padding:2px}
-.ficon i{flex:1;background:currentColor;border-radius:2px;opacity:.7}
-.tchip{padding:9px 8px;border-radius:9px;border:1.5px solid transparent;font-size:.74rem;font-weight:700;color:#fff;cursor:pointer;text-align:center}
-.tchip.active{border-color:#fff;transform:scale(1.02)}
-.btn{padding:10px 12px;border:none;border-radius:10px;font-size:.8rem;font-weight:600;cursor:pointer;color:#fff;background:var(--card);display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
-.blue{background:linear-gradient(135deg,#0388fc,#0265bd)}
+.card{background:linear-gradient(180deg,#0f172a,#0a0f1d);border:1px solid var(--bdr);border-radius:16px;padding:14px;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.ctitle{font-size:.74rem;color:var(--gold);text-transform:uppercase;letter-spacing:.7px;font-weight:800;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.fcard{background:var(--card);border:1.5px solid rgba(255,255,255,.06);border-radius:12px;padding:11px 6px;color:var(--txt);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.75rem;font-weight:700;transition:.15s}
+.fcard.active{border-color:var(--gold);background:rgba(252,186,3,.14);color:var(--gold);box-shadow:0 4px 14px rgba(252,186,3,.15)}
+.ficon{width:36px;height:22px;border:1.5px solid currentColor;border-radius:4px;display:flex;gap:2px;padding:2px}
+.ficon i{flex:1;background:currentColor;border-radius:2px;opacity:.75}
+.tchip{padding:11px 8px;border-radius:11px;border:2px solid transparent;font-size:.76rem;font-weight:800;color:#fff;cursor:pointer;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.tchip.active{border-color:var(--gold);transform:scale(1.02)}
+.btn{padding:11px 13px;border:none;border-radius:11px;font-size:.82rem;font-weight:700;cursor:pointer;color:#fff;background:var(--card);display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.blue{background:linear-gradient(135deg,#0388fc,#025ea8)}
 .wa{background:linear-gradient(135deg,#16a34a,#15803d)}
 .grn{background:var(--grn)}
 .row{display:flex;gap:8px;align-items:center}
-input[type=text]{flex:1;background:var(--bg);border:1px solid #26334d;color:#fff;padding:9px 11px;border-radius:9px;font-size:.8rem;outline:none}
-input[type=text]:focus{border-color:var(--cyan)}
+input[type=text]{flex:1;background:#060a14;border:1px solid #26334d;color:#fff;padding:10px 12px;border-radius:10px;font-size:.82rem;outline:none}
+input[type=text]:focus{border-color:var(--gold)}
 input[type=range]{width:100%;accent-color:var(--gold)}
-.bnav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--surf);border-top:1px solid var(--bdr);padding:6px 4px}
-.nitem{background:none;border:none;color:var(--mut);font-size:.7rem;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px;cursor:pointer}
-.nitem span{font-size:1.15rem}
+.bnav{display:grid;grid-template-columns:repeat(4,1fr);background:#090e1a;border-top:1px solid var(--bdr);padding:7px 4px}
+.nitem{background:none;border:none;color:var(--mut);font-size:.72rem;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;padding:3px;cursor:pointer}
+.nitem span{font-size:1.2rem}
 .nitem.active{color:var(--gold)}
-.gbox{display:none;max-width:390px;margin:50px auto;padding:26px 20px;background:var(--surf);border-radius:18px;border:1px solid var(--blue);text-align:center;box-shadow:0 15px 40px rgba(0,0,0,.7)}
+.gbox{display:none;max-width:390px;margin:45px auto;padding:28px 22px;background:var(--surf);border-radius:20px;border:1.5px solid var(--gold);text-align:center;box-shadow:0 18px 45px rgba(0,0,0,.8)}
 video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
 </style>
 </head>
-<body>
+  <body>
 
 <div class="gbox" id="gBox">
-  <div class="app-icon" style="width:46px;height:46px;font-size:1.4rem;margin:0 auto 12px">🎙️</div>
-  <h2 style="color:var(--gold);margin-bottom:6px;font-size:1.25rem">Live Studio Pro</h2>
-  <p style="font-size:.84rem;color:var(--mut);margin-bottom:18px">लाइव ब्रॉडकास्ट में जुड़ने के लिए अपना नाम व पद लिखें</p>
-  <input type="text" id="gSelfName" placeholder="उदा. डॉ. राजेश शर्मा | विश्लेषक" style="width:100%;margin-bottom:14px;padding:11px">
-  <button class="btn blue" id="gJoinBtn" style="width:100%;padding:13px;font-size:.9rem">📹 कैमरा चालू करें और जुड़ें</button>
-  <p id="gMsg" style="color:var(--gold);font-size:.8rem;margin-top:12px"></p>
+  <div class="bicon" style="width:50px;height:50px;font-size:1.5rem;margin:0 auto 14px">🎙️</div>
+  <h2 style="color:var(--gold);margin-bottom:6px;font-size:1.3rem">Live Studio Pro</h2>
+  <p style="font-size:.85rem;color:var(--mut);margin-bottom:18px">लाइव शो में जुड़ने के लिए अपना नाम व पद लिखें</p>
+  <input type="text" id="gSelfName" placeholder="उदा. सलमान खान | विशेष अतिथि" style="width:100%;margin-bottom:14px;padding:12px">
+  <button class="btn blue" id="gJoinBtn" style="width:100%;padding:14px;font-size:.92rem">📹 कैमरा चालू करें और जुड़ें</button>
+  <p id="gMsg" style="color:var(--gold);font-size:.82rem;margin-top:12px"></p>
 </div>
 
 <div id="appShell" style="display:flex;flex-direction:column;height:100dvh">
   <header class="hdr">
-    <div class="logo-area">
-      <div class="app-icon">🎙️</div>
+    <div class="brand">
+      <div class="bicon">🎙️</div>
       <h1>Studio Pro</h1>
       <span class="pill" id="status">तैयार</span>
     </div>
@@ -91,8 +92,9 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
       <button class="dbtn" id="flipBtn" title="Flip Camera">🔄</button>
       <button class="dbtn on" id="micBtn" title="Microphone">🎤</button>
       <button class="dbtn rec" id="recBtn">🔴 REC</button>
-      <button class="dbtn" id="stopBtn" style="display:none;background:#475569;width:auto;padding:0 14px;border-radius:20px;font-size:.78rem">⏹️ STOP</button>
+      <button class="dbtn" id="stopBtn" style="display:none;background:#475569;width:auto;padding:0 15px;border-radius:22px;font-size:.8rem;font-weight:800">⏹️ STOP</button>
       <a class="dbtn save" id="dlBtn" download="studio-show.webm">⬇️ SAVE</a>
+      <button class="dbtn leave" id="leaveBtn">📞 कॉल काटें</button>
     </div>
   </section>
 
@@ -128,7 +130,7 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
           <button class="fcard" data-l="circle"><div class="ficon"><i></i></div>Circle PiP</button>
           <button class="fcard" data-l="slide"><div class="ficon"><i></i></div>Slide + Cam</button>
         </div>
-        <div class="row" style="margin-top:10px">
+        <div class="row" style="margin-top:11px">
           <label class="btn" style="flex:1;border:1px dashed var(--cyan);color:var(--cyan)" for="slideFile">📁 स्लाइड / न्यूज़ फोटो चुनें</label>
           <input type="file" id="slideFile" accept="image/*">
         </div>
@@ -142,7 +144,7 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
           <input type="text" id="brandTxt" value="BAATMI POINT LIVE">
           <button class="btn grn" id="tLogo">Logo: ON</button>
         </div>
-        <div class="row" style="margin-top:8px">
+        <div class="row" style="margin-top:9px">
           <label class="btn" style="flex:1;border:1px dashed var(--gold);color:var(--gold)" for="logoFile">🖼️ PNG लोगो अपलोड करें</label>
           <input type="file" id="logoFile" accept="image/*">
         </div>
@@ -155,11 +157,11 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
           <input type="text" id="gName" value="गेस्ट | विशेष अतिथि">
           <button class="btn grn" id="tName">Names: ON</button>
         </div>
-        <div class="row" style="margin-top:8px">
+        <div class="row" style="margin-top:9px">
           <input type="text" id="qTxt" value="आज का सवाल: इस फैसले पर आपकी क्या राय है?">
           <button class="btn" id="tQ">Topic: OFF</button>
         </div>
-        <div class="row" style="margin-top:8px">
+        <div class="row" style="margin-top:9px">
           <input type="text" id="tickTxt" value="ब्रेकिंग न्यूज़: आज की सबसे बड़ी खबर पर विशेष लाइव चर्चा और विश्लेषण...">
           <button class="btn grn" id="tTick">Ticker: ON</button>
         </div>
@@ -174,8 +176,8 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
           <input type="file" id="bgmFile" accept="audio/*">
           <button class="btn" id="bgmPlayBtn">▶️ Play</button>
         </div>
-        <div style="margin-top:10px">
-          <div style="font-size:.74rem;color:var(--mut);margin-bottom:4px">बैकग्राउंड म्यूजिक वॉल्यूम</div>
+        <div style="margin-top:11px">
+          <div style="font-size:.75rem;color:var(--mut);margin-bottom:4px">बैकग्राउंड म्यूजिक वॉल्यूम</div>
           <input type="range" id="bgmVol" min="0" max="1" step="0.05" value="0.2">
         </div>
       </div>
@@ -193,11 +195,11 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
 <video id="vLoc" autoplay playsinline muted></video>
 <video id="vRem" autoplay playsinline></video>
 <audio id="bgmAudio" loop></audio>
-<script>
+    <script>
 const room=new URLSearchParams(location.search).get('room'),isGuest=!!room;
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),stageBox=document.getElementById('stageBox');
 const vLoc=document.getElementById('vLoc'),vRem=document.getElementById('vRem'),bgm=document.getElementById('bgmAudio');
-let locStream,remStream,peer,roomId,recorder,chunks=[],recSec=0,recInt;
+let locStream,remStream,peer,activeConn,activeCall,roomId,recorder,chunks=[],recSec=0,recInt;
 let facing='user',muted=false,layout='solo',isReel=false,sLogo=true,sName=true,sQ=false,sTick=true,tx=1280;
 let slideImg=null,logoImg=null,locVol=0,remVol=0,curTheme='news';
 
@@ -231,8 +233,8 @@ function setAspect(reel){
 
 document.getElementById('aspectBtn').onclick=()=>{
   setAspect(!isReel);
-  if(isReel&&layout==='split')setLayout('reelSplit');
-  if(!isReel&&layout==='reelSplit')setLayout('split');
+  if(isReel)setLayout('reelSplit');
+  else if(layout==='reelSplit')setLayout('split');
 };
 
 document.querySelectorAll('.nitem').forEach(btn=>btn.onclick=()=>{
@@ -241,26 +243,52 @@ document.querySelectorAll('.nitem').forEach(btn=>btn.onclick=()=>{
   btn.classList.add('active');document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
 });
 
+function endGuestSession(msg){
+  if(activeCall)try{activeCall.close()}catch(e){}
+  if(activeConn)try{activeConn.close()}catch(e){}
+  if(locStream)locStream.getTracks().forEach(t=>t.stop());
+  remStream=null;vRem.srcObject=null;
+  alert(msg||'शो समाप्त हो गया है। धन्यवाद!');
+  location.href=location.origin+location.pathname;
+}
+
 if(isGuest){
   document.getElementById('appShell').style.display='none';
   document.getElementById('gBox').style.display='block';
   ['inviteCard','recBtn','bottomNav','aspectBtn'].forEach(id=>document.getElementById(id).style.display='none');
+  document.getElementById('leaveBtn').style.display='inline-flex';
 }else{
   roomId='bp-'+Math.random().toString(36).slice(2,8);
   peer=new Peer(roomId);
   peer.on('open',()=>document.getElementById('status').textContent='🟢 रूम लाइव');
-  peer.on('connection',c=>c.on('data',d=>{if(d.name)document.getElementById('gName').value=d.name}));
+  peer.on('connection',c=>{
+    activeConn=c;
+    c.on('data',d=>{
+      if(d.name)document.getElementById('gName').value=d.name;
+      if(d.bye){remStream=null;vRem.srcObject=null;document.getElementById('status').textContent='🟡 गेस्ट बाहर गए';}
+    });
+    c.on('close',()=>{remStream=null;vRem.srcObject=null;document.getElementById('status').textContent='🟡 गेस्ट बाहर गए';});
+  });
   peer.on('call',async call=>{
+    activeCall=call;
     if(!locStream)await startCam();
     call.answer(locStream);
     call.on('stream',s=>{
       remStream=s;vRem.srcObject=s;vRem.play().catch(()=>{});
       setupMeter(s,v=>remVol=v);
       document.getElementById('status').textContent='🟢 गेस्ट लाइव';
-      setLayout(isReel?'reelSplit':'split');
+      // अगर पहले से Reels चुना है तो Top-Bottom ही रहेगा
+      if(isReel||layout==='reelSplit')setLayout('reelSplit');
+      else setLayout('split');
     });
+    call.on('close',()=>{remStream=null;vRem.srcObject=null;document.getElementById('status').textContent='🟡 गेस्ट बाहर गए';});
   });
 }
+
+document.getElementById('leaveBtn').onclick=()=>{
+  if(activeConn&&activeConn.open)try{activeConn.send({bye:true})}catch(e){}
+  setTimeout(()=>endGuestSession('आप लाइव शो से बाहर आ गए हैं।'),150);
+};
 
 function getInviteUrl(){return `${location.origin}${location.pathname}?room=${roomId}`}
 document.getElementById('invBtn').onclick=()=>{
@@ -277,17 +305,20 @@ document.getElementById('gJoinBtn').onclick=async()=>{
   await startCam();if(!locStream)return;
   peer=new Peer();
   peer.on('open',()=>{
-    const conn=peer.connect(room);
-    conn.on('open',()=>conn.send({name}));
-    const call=peer.call(room,locStream);
-    call.on('stream',s=>{
+    activeConn=peer.connect(room);
+    activeConn.on('open',()=>activeConn.send({name}));
+    activeConn.on('close',()=>endGuestSession('होस्ट ने लाइव शो समाप्त कर दिया है।'));
+    activeCall=peer.call(room,locStream);
+    activeCall.on('stream',s=>{
       remStream=s;vRem.srcObject=s;vRem.play().catch(()=>{});
       document.getElementById('gBox').style.display='none';
       document.getElementById('appShell').style.display='flex';
       document.getElementById('camBtn').style.display='none';
-      document.getElementById('status').textContent='🟢 जुड़े हुए हैं';
-      layout='split';
+      document.getElementById('status').textContent='🟢 लाइव जुड़े हैं';
+      setAspect(true);
+      layout='reelSplit';
     });
+    activeCall.on('close',()=>endGuestSession('होस्ट ने कॉल समाप्त कर दी है।'));
   });
 };
 
@@ -346,8 +377,8 @@ document.getElementById('bgmVol').oninput=e=>bgm.volume=e.target.value;
 function drawCardVid(v,x,y,w,h,mir,glow,col,rad=16,placeholder='कैमरा चालू करें'){
   const sw=v.videoWidth||v.width,sh=v.videoHeight||v.height;
   ctx.save();
-  ctx.shadowColor='rgba(0,0,0,0.65)';ctx.shadowBlur=18;ctx.shadowOffsetY=6;
-  roundRect(x,y,w,h,rad);ctx.fillStyle='#0f172a';ctx.fill();
+  ctx.shadowColor='rgba(0,0,0,0.75)';ctx.shadowBlur=22;ctx.shadowOffsetY=8;
+  roundRect(x,y,w,h,rad);ctx.fillStyle='#0b1120';ctx.fill();
   ctx.restore();
 
   ctx.save();roundRect(x,y,w,h,rad);ctx.clip();
@@ -356,14 +387,14 @@ function drawCardVid(v,x,y,w,h,mir,glow,col,rad=16,placeholder='कैमरा 
     if(mir){ctx.translate(x+w,y);ctx.scale(-1,1);ctx.drawImage(v,ox,oy,nw,nh)}
     else ctx.drawImage(v,x+ox,y+oy,nw,nh);
   }else{
-    ctx.fillStyle='#64748b';ctx.font='bold 20px sans-serif';ctx.textAlign='center';
+    ctx.fillStyle='#94a3b8';ctx.font='bold 24px sans-serif';ctx.textAlign='center';
     ctx.fillText(placeholder,x+w/2,y+h/2);ctx.textAlign='left';
   }
   ctx.restore();
 
   roundRect(x,y,w,h,rad);
   ctx.strokeStyle=glow?'#fcba03':col;
-  ctx.lineWidth=glow?5:2.5;
+  ctx.lineWidth=glow?6:3;
   ctx.stroke();
 }
 
@@ -374,17 +405,39 @@ function drawCircle(v,cx,cy,r,mir,col){
   if(mir){ctx.translate(cx+r,cy-r);ctx.scale(-1,1);ctx.drawImage(v,(r*2-nw)/2,(r*2-nh)/2,nw,nh)}
   else ctx.drawImage(v,cx-nw/2,cy-nh/2,nw,nh);
   ctx.restore();
-  ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.strokeStyle=col;ctx.lineWidth=5;ctx.stroke();
+  ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.strokeStyle=col;ctx.lineWidth=6;ctx.stroke();
 }
 
-function drawGlassTag(txt,x,y,col){
-  if(!sName||!txt)return;
-  ctx.font='bold 19px sans-serif';const w=ctx.measureText(txt).width;
-  roundRect(x,y,w+32,36,8);
-  ctx.fillStyle='rgba(5,8,17,0.85)';ctx.fill();
-  ctx.strokeStyle='rgba(255,255,255,0.15)';ctx.lineWidth=1;ctx.stroke();
-  roundRect(x,y,6,36,3);ctx.fillStyle=col;ctx.fill();
-  ctx.fillStyle='#fff';ctx.fillText(txt,x+16,y+24);
+// बड़ा और प्रोफेशनल 2-लेयर TV Lower-Third नाम टैग
+function drawProTag(rawTxt,x,y,col){
+  if(!sName||!rawTxt)return;
+  const parts=rawTxt.split('|');
+  const mainName=parts[0].trim();
+  const subRole=parts[1]?parts[1].trim():'';
+  ctx.font='800 27px sans-serif';
+  const w1=ctx.measureText(mainName).width;
+  ctx.font='700 18px sans-serif';
+  const w2=subRole?ctx.measureText(subRole).width:0;
+  const boxW=Math.max(w1,w2)+44;
+  const boxH=subRole?66:46;
+
+  ctx.save();
+  ctx.shadowColor='rgba(0,0,0,0.7)';ctx.shadowBlur=12;ctx.shadowOffsetY=4;
+  roundRect(x,y,boxW,boxH,10);
+  ctx.fillStyle='rgba(6,11,25,0.92)';ctx.fill();
+  ctx.restore();
+
+  roundRect(x,y,boxW,boxH,10);
+  ctx.strokeStyle='rgba(255,255,255,0.18)';ctx.lineWidth=1.5;ctx.stroke();
+
+  roundRect(x,y,8,boxH,4);ctx.fillStyle=col;ctx.fill();
+  ctx.fillStyle='#ffffff';ctx.font='800 27px sans-serif';
+  ctx.fillText(mainName,x+20,y+(subRole?31:31));
+
+  if(subRole){
+    ctx.fillStyle='#fcba03';ctx.font='700 18px sans-serif';
+    ctx.fillText(subRole,x+20,y+55);
+  }
 }
 
 setInterval(()=>{
@@ -396,80 +449,85 @@ setInterval(()=>{
   const hv=isGuest?vRem:vLoc,gv=isGuest?vLoc:vRem,mir=facing==='user';
   const hh=hv.readyState>=2,hg=gv.readyState>=2;
   const hSpeak=(isGuest?remVol:locVol)>18,gSpeak=(isGuest?locVol:remVol)>18;
-  const botY=sTick?H-102:H-60;
+  const topHeaderH=74;
+  const botTagY=sTick?H-132:H-86;
 
   if(layout==='solo'){
     drawCardVid(hv,0,0,W,H,!isGuest&&mir,false,th.acc,0,'नीचे 📷 बटन दबाकर कैमरा ऑन करें');
-    drawGlassTag(document.getElementById('hName').value,20,botY,th.acc);
+    drawProTag(document.getElementById('hName').value,24,botTagY,th.acc);
   }else if(layout==='reelSplit'){
-    const topY=66,availH=H-(sTick?135:88),bh=(availH-16)/2,bw=W-32;
-    drawCardVid(hv,16,topY,bw,bh,!isGuest&&mir,hSpeak,th.acc,16,'होस्ट कैमरा (ऊपर)');
-    drawCardVid(gv,16,topY+bh+16,bw,bh,isGuest&&mir,gSpeak,th.acc2,16,'गेस्ट कैमरा (नीचे)');
-    drawGlassTag(document.getElementById('hName').value,28,topY+bh-46,th.acc);
-    drawGlassTag(document.getElementById('gName').value,28,topY+bh*2-30,th.acc2);
+    const availH=H-topHeaderH-(sTick?76:24),bh=(availH-16)/2,bw=W-32;
+    drawCardVid(hv,16,topHeaderH,bw,bh,!isGuest&&mir,hSpeak,th.acc,18,'होस्ट कैमरा (ऊपर)');
+    drawCardVid(gv,16,topHeaderH+bh+16,bw,bh,isGuest&&mir,gSpeak,th.acc2,18,'गेस्ट कैमरा (नीचे)');
+    drawProTag(document.getElementById('hName').value,28,topHeaderH+bh-78,th.acc);
+    drawProTag(document.getElementById('gName').value,28,topHeaderH+bh*2-62,th.acc2);
   }else if(layout==='circle'){
     if(hg)drawCardVid(gv,0,0,W,H,isGuest&&mir,false,'#fcba03',0);
     else drawCardVid(hv,0,0,W,H,!isGuest&&mir,false,th.acc,0,'📷 कैमरा ऑन करें');
-    const rad=isReel?92:112;
-    if(hh&&hg)drawCircle(hv,W-rad-22,botY-rad-12,rad,!isGuest&&mir,hSpeak?'#fcba03':th.acc);
-    drawGlassTag(hg?document.getElementById('gName').value:document.getElementById('hName').value,20,botY,th.acc);
+    const rad=isReel?96:118;
+    if(hh&&hg)drawCircle(hv,W-rad-24,botTagY-rad+30,rad,!isGuest&&mir,hSpeak?'#fcba03':th.acc);
+    drawProTag(hg?document.getElementById('gName').value:document.getElementById('hName').value,24,botTagY,th.acc);
   }else if(layout==='desk'){
     ctx.strokeStyle='rgba(255,255,255,0.04)';ctx.lineWidth=1;
     for(let i=0;i<W;i+=50){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,H);ctx.stroke()}
-    const bw=565,bh=385,by=115;
-    drawCardVid(hv,48,by,bw,bh,!isGuest&&mir,hSpeak,th.acc,18,'होस्ट कैमरा');
-    drawCardVid(gv,W-bw-48,by,bw,bh,isGuest&&mir,gSpeak,th.acc2,18,'गेस्ट इंतज़ार...');
-    drawGlassTag(document.getElementById('hName').value,48,by+bh+12,th.acc);
-    drawGlassTag(document.getElementById('gName').value,W-bw-48,by+bh+12,th.acc2);
+    const bw=570,bh=385,by=118;
+    drawCardVid(hv,45,by,bw,bh,!isGuest&&mir,hSpeak,th.acc,18,'होस्ट कैमरा');
+    drawCardVid(gv,W-bw-45,by,bw,bh,isGuest&&mir,gSpeak,th.acc2,18,'गेस्ट इंतज़ार...');
+    drawProTag(document.getElementById('hName').value,45,by+bh+12,th.acc);
+    drawProTag(document.getElementById('gName').value,W-bw-45,by+bh+12,th.acc2);
   }else if(layout==='slide'){
     if(slideImg)drawCardVid(slideImg,0,0,W,H,false,false,th.acc,0);
-    const pw=isReel?200:300,ph=isReel?270:170;
-    if(hh)drawCardVid(hv,W-pw-20,botY-ph-14,pw,ph,!isGuest&&mir,hSpeak,th.acc,14);
-    drawGlassTag(document.getElementById('hName').value,20,botY,th.acc);
+    const pw=isReel?210:310,ph=isReel?280:175;
+    if(hh)drawCardVid(hv,W-pw-22,botTagY-ph+45,pw,ph,!isGuest&&mir,hSpeak,th.acc,16);
+    drawProTag(document.getElementById('hName').value,24,botTagY,th.acc);
   }else{
-    const bw=W/2-26,bh=H-(sTick?130:88);
-    drawCardVid(hv,18,24,bw,bh,!isGuest&&mir,hSpeak,th.acc,16,'होस्ट कैमरा');
-    drawCardVid(gv,W/2+8,24,bw,bh,isGuest&&mir,gSpeak,th.acc2,16,'गेस्ट लिंक भेजें...');
-    drawGlassTag(document.getElementById('hName').value,30,24+bh-48,th.acc);
-    drawGlassTag(document.getElementById('gName').value,W/2+20,24+bh-48,th.acc2);
+    const bw=W/2-26,bh=H-topHeaderH-(sTick?76:24);
+    drawCardVid(hv,18,topHeaderH,bw,bh,!isGuest&&mir,hSpeak,th.acc,18,'होस्ट कैमरा');
+    drawCardVid(gv,W/2+8,topHeaderH,bw,bh,isGuest&&mir,gSpeak,th.acc2,18,'गेस्ट लिंक भेजें...');
+    drawProTag(document.getElementById('hName').value,32,topHeaderH+bh-80,th.acc);
+    drawProTag(document.getElementById('gName').value,W/2+22,topHeaderH+bh-80,th.acc2);
   }
 
-  roundRect(16,14,76,30,6);ctx.fillStyle='#dc2626';ctx.fill();
-  ctx.beginPath();ctx.arc(30,29,5,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();
-  ctx.font='bold 15px sans-serif';ctx.fillText('LIVE',42,34);
+  // प्रॉपर टॉप ब्रॉडकास्ट बार (LIVE बैज + चैनल लोगो सही मार्जिन पर)
+  roundRect(18,16,92,38,8);ctx.fillStyle='#dc2626';ctx.fill();
+  ctx.beginPath();ctx.arc(36,35,6,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();
+  ctx.font='800 18px sans-serif';ctx.fillText('LIVE',50,41);
 
   if(sLogo){
     if(logoImg){
-      const lh=46,lw=(logoImg.width/logoImg.height)*lh;
-      ctx.drawImage(logoImg,W-lw-16,14,lw,lh);
+      const lh=52,lw=(logoImg.width/logoImg.height)*lh;
+      ctx.drawImage(logoImg,W-lw-20,12,lw,lh);
     }else{
       const bTxt=document.getElementById('brandTxt').value.trim();
       if(bTxt){
-        ctx.font='bold 17px sans-serif';const tw=ctx.measureText(bTxt).width;
-        roundRect(W-tw-38,14,tw+24,32,6);ctx.fillStyle=th.acc;ctx.fill();
-        ctx.fillStyle='#fff';ctx.fillText(bTxt,W-tw-26,35);
+        ctx.font='800 21px sans-serif';const tw=ctx.measureText(bTxt).width;
+        roundRect(W-tw-48,16,tw+30,38,8);ctx.fillStyle=th.acc;ctx.fill();
+        ctx.strokeStyle='rgba(255,255,255,0.25)';ctx.lineWidth=1.5;ctx.stroke();
+        ctx.fillStyle='#fff';ctx.fillText(bTxt,W-tw-33,41);
       }
     }
   }
 
+  // सवाल बैनर
   if(sQ){
     const qt=document.getElementById('qTxt').value.trim();
     if(qt){
-      const qy=sTick?H-108:H-64;
-      roundRect(16,qy,W-32,48,10);ctx.fillStyle=th.acc;ctx.fill();
-      ctx.fillStyle='#fff';ctx.font='bold 19px sans-serif';ctx.fillText(qt,32,qy+30);
+      const qy=sTick?H-122:H-74;
+      roundRect(18,qy,W-36,54,10);ctx.fillStyle=th.acc;ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='800 22px sans-serif';ctx.fillText(qt,34,qy+34);
     }
   }
 
+  // ब्रेकिंग न्यूज़ टिकर
   const tTxt=document.getElementById('tickTxt').value.trim();
   if(sTick&&tTxt){
-    const lw=isReel?130:160;
-    ctx.fillStyle='#dc2626';ctx.fillRect(0,H-46,lw,46);
-    ctx.fillStyle='#fff';ctx.font='bold 17px sans-serif';ctx.fillText('BREAKING',18,H-17);
-    ctx.fillStyle='rgba(10,15,28,0.95)';ctx.fillRect(lw,H-46,W-lw,46);
-    ctx.save();ctx.beginPath();ctx.rect(lw,H-46,W-lw,46);ctx.clip();
-    ctx.fillStyle='#fcba03';ctx.font='bold 20px sans-serif';ctx.fillText(tTxt,tx,H-16);
-    if((tx-=3)<lw-ctx.measureText(tTxt).width)tx=W;
+    const lw=isReel?145:180;
+    ctx.fillStyle='#dc2626';ctx.fillRect(0,H-54,lw,54);
+    ctx.fillStyle='#fff';ctx.font='800 20px sans-serif';ctx.fillText('BREAKING',20,H-20);
+    ctx.fillStyle='rgba(8,12,24,0.96)';ctx.fillRect(lw,H-54,W-lw,54);
+    ctx.save();ctx.beginPath();ctx.rect(lw,H-54,W-lw,54);ctx.clip();
+    ctx.fillStyle='#fcba03';ctx.font='800 23px sans-serif';ctx.fillText(tTxt,tx,H-19);
+    if((tx-=3.2)<lw-ctx.measureText(tTxt).width)tx=W;
     ctx.restore();
   }
 },33);
@@ -482,11 +540,11 @@ document.getElementById('recBtn').onclick=()=>{
   if(remStream&&remStream.getAudioTracks().length)ac.createMediaStreamSource(remStream).connect(dest);
   if(bgm.src&&!bgm.paused){try{ac.createMediaElementSource(bgm).connect(dest)}catch(e){}}
   const st=new MediaStream([...cv.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);
-  chunks=[];recorder=new MediaRecorder(st,{videoBitsPerSecond:3200000});
+  chunks=[];recorder=new MediaRecorder(st,{videoBitsPerSecond:3500000});
   recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
   recorder.onstop=()=>{
     const blob=new Blob(chunks,{type:'video/webm'}),dl=document.getElementById('dlBtn');
-    dl.href=URL.createObjectURL(blob);dl.download=isReel?'reels-show.webm':'youtube-show.webm';dl.style.display='inline-flex';
+    dl.href=URL.createObjectURL(blob);dl.download=isReel?'reels-top-bottom.webm':'youtube-show.webm';dl.style.display='inline-flex';
   };
   recorder.start();
   document.getElementById('recBtn').style.display='none';
@@ -502,7 +560,9 @@ document.getElementById('stopBtn').onclick=()=>{
   document.getElementById('recBtn').style.display='inline-flex';
   document.getElementById('recBadge').style.display='none';
 };
+
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
 </script>
 </body>
 </html>
+
