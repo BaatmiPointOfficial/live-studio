@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solo Broadcast Studio</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --panel: #131b2e;
+      --border: rgba(255, 255, 255, 0.1);
+      --brand: #0388fc;
+      --gold: #fcba03;
+      --danger: #ef4444;
+      --success: #10b981;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px;
+    }
+
+    .studio-wrapper {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* टॉप हेडर */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--panel);
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .topbar h1 {
+      font-size: 1.1rem;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rec-badge {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: rgba(239, 68, 68, 0.2);
+      color: var(--danger);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: bold;
+      border: 1px solid var(--danger);
+    }
+
+    .rec-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--danger);
+      border-radius: 50%;
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0.2; }
+    }
+
+    /* ब्रॉडकास्ट कैनवास स्टेज */
+    .stage-container {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      position: relative;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    canvas#broadcastCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* मुख्य कंट्रोल बार */
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--panel);
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      justify-content: center;
+    }
+
+    .btn {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.2s;
+      color: #fff;
+      background: #1e293b;
+    }
+
+    .btn:hover { filter: brightness(1.15); }
+    .btn.active { background: var(--brand); }
+    .btn-cam { background: #2563eb; }
+    .btn-rec { background: var(--danger); }
+    .btn-stop { background: #475569; display: none; }
+    .btn-save { background: var(--success); text-decoration: none; display: none; }
+
+    /* लेआउट और ग्राफिक्स पैनल */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 680px) {
+      .controls-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-size: 0.82rem;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 700;
+    }
+
+    .layout-btns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      background: #090d16;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+
+    input[type="color"] {
+      width: 40px;
+      height: 36px;
+      border: none;
+      border-radius: 6px;
+      background: none;
+      cursor: pointer;
+    }
+
+    .toggle-btn {
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #090d16;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .toggle-btn.on {
+      background: var(--success);
+      color: #fff;
+      border-color: var(--success);
+    }
+
+    .file-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: #1e293b;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px dashed var(--brand);
+    }
+
+    input[type="file"], video { display: none; }
+  </style>
+</head>
+<body>
+
+  <div class="studio-wrapper">
+    <!-- हेडर -->
+    <div class="topbar">
+      <h1>🎙️ Solo Live Studio</h1>
+      <div class="rec-badge" id="recBadge">
+        <span class="rec-dot"></span>
+        <span id="recTimer">REC 00:00</span>
+      </div>
+    </div>
+
+    <!-- लाइव प्रिव्यू स्टेज -->
+    <div class="stage-container">
+      <canvas id="broadcastCanvas" width="1280" height="720"></canvas>
+    </div>
+
+    <!-- कैमरा और रिकॉर्डिंग एक्शन बार -->
+    <div class="action-bar">
+      <button class="btn btn-cam" id="startCamBtn">📷 कैमरा चालू करें</button>
+      <button class="btn" id="switchCamBtn">🔄 कैमरा बदलें</button>
+      <button class="btn" id="micMuteBtn">🎤 Mic: ON</button>
+      <button class="btn" id="shareScreenBtn">🖥️ स्क्रीन शेयर (PC)</button>
+      <label class="file-label">
+        🖼️ स्लाइड/फोटो लगाएं
+        <input type="file" id="slideInput" accept="image/*" />
+      </label>
+      <button class="btn btn-rec" id="startRecBtn">🔴 रिकॉर्ड शुरू करें</button>
+      <button class="btn btn-stop" id="stopRecBtn">⏹️ रोकें</button>
+      <a class="btn btn-save" id="downloadBtn" download="broadcast-show.webm">⬇️ वीडियो सेव करें</a>
+    </div>
+
+    <!-- लेआउट और लाइव ग्राफिक्स कंट्रोल -->
+    <div class="controls-grid">
+      <!-- लेआउट और ब्रांडिंग -->
+      <div class="card">
+        <div class="card-title">🎬 स्क्रीन लेआउट और ब्रांडिंग</div>
+        <div class="layout-btns">
+          <button class="btn active" data-layout="solo">👤 Solo Cam</button>
+          <button class="btn" data-layout="pip">🖼️ Slide + Cam</button>
+          <button class="btn" data-layout="split">◫ Split View</button>
+        </div>
+
+        <div class="input-row">
+          <input type="text" id="brandNameInput" value="BAATMI POINT LIVE" placeholder="चैनल का नाम" />
+          <input type="color" id="themeColorInput" value="#0388fc" title="थीम कलर" />
+          <button class="toggle-btn on" id="toggleLogoBtn">Logo: ON</button>
+        </div>
+      </div>
+
+      <!-- Lower Third और न्यूज़ टिकर -->
+      <div class="card">
+        <div class="card-title">📺 लाइव ग्राफिक्स (Overlays)</div>
+        <div class="input-row">
+          <input type="text" id="speakerNameInput" value="मज़हर | संपादक" placeholder="नाम और पद" />
+          <button class="toggle-btn on" id="toggleBannerBtn">Name Banner: ON</button>
+        </div>
+
+        <div class="input-row">
+          <input type="text" id="tickerTextInput" value="ब्रेकिंग न्यूज़: आज की सबसे बड़ी खबरों पर विशेष लाइव चर्चा और विश्लेषण..." placeholder="चलती हुई न्यूज़ पट्टी" />
+          <button class="toggle-btn on" id="toggleTickerBtn">Ticker: ON</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <video id="camVideo" autoplay playsinline muted></video>
+  <video id="screenVideo" autoplay playsinline muted></video>
+
+  <script>
+    const canvas = document.getElementById('broadcastCanvas');
+    const ctx = canvas.getContext('2d');
+    const camVideo = document.getElementById('camVideo');
+    const screenVideo = document.getElementById('screenVideo');
+
+    const startCamBtn = document.getElementById('startCamBtn');
+    const switchCamBtn = document.getElementById('switchCamBtn');
+    const micMuteBtn = document.getElementById('micMuteBtn');
+    const shareScreenBtn = document.getElementById('shareScreenBtn');
+    const slideInput = document.getElementById('slideInput');
+
+    const startRecBtn = document.getElementById('startRecBtn');
+    const stopRecBtn = document.getElementById('stopRecBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const recBadge = document.getElementById('recBadge');
+    const recTimer = document.getElementById('recTimer');
+
+    const layoutBtns = document.querySelectorAll('[data-layout]');
+    const brandNameInput = document.getElementById('brandNameInput');
+    const themeColorInput = document.getElementById('themeColorInput');
+    const speakerNameInput = document.getElementById('speakerNameInput');
+    const tickerTextInput = document.getElementById('tickerTextInput');
+
+    const toggleLogoBtn = document.getElementById('toggleLogoBtn');
+    const toggleBannerBtn = document.getElementById('toggleBannerBtn');
+    const toggleTickerBtn = document.getElementById('toggleTickerBtn');
+
+    let camStream = null;
+    let screenStream = null;
+    let slideImage = null;
+    let facingMode = 'user';
+    let isMicMuted = false;
+
+    let currentLayout = 'solo';
+    let showLogo = true;
+    let showBanner = true;
+    let showTicker = true;
+    let tickerX = 1280;
+
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let recInterval = null;
+    let recSeconds = 0;
+
+    // कैमरा चालू करना
+    async function startCamera() {
+      if (camStream) {
+        camStream.getTracks().forEach(t => t.stop());
+      }
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: facingMode, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: true
+        });
+        camVideo.srcObject = camStream;
+        startCamBtn.textContent = '✅ कैमरा चालू है';
+      } catch (err) {
+        alert('कैमरा या माइक की अनुमति नहीं मिली। कृपया ब्राउज़र परमिशन चेक करें।');
+      }
+    }
+
+    startCamBtn.addEventListener('click', startCamera);
+
+    // फ्रंट / बैक कैमरा स्विच
+    switchCamBtn.addEventListener('click', () => {
+      facingMode = facingMode === 'user' ? 'environment' : 'user';
+      startCamera();
+    });
+
+    // माइक म्यूट / अनम्यूट
+    micMuteBtn.addEventListener('click', () => {
+      if (!camStream) return;
+      isMicMuted = !isMicMuted;
+      camStream.getAudioTracks().forEach(t => t.enabled = !isMicMuted);
+      micMuteBtn.textContent = isMicMuted ? '🔇 Mic: OFF' : '🎤 Mic: ON';
+      micMuteBtn.style.background = isMicMuted ? '#ef4444' : '#1e293b';
+    });
+
+    // PC स्क्रीन शेयरिंग
+    shareScreenBtn.addEventListener('click', async () => {
+      if (!navigator.mediaDevices.getDisplayMedia) {
+        alert('स्क्रीन शेयरिंग केवल लैपटॉप/डेस्कटॉप ब्राउज़र पर सपोर्टेड है। मोबाइल पर आप "स्लाइड/फोटो लगाएं" बटन का उपयोग कर सकते हैं।');
+        return;
+      }
+      try {
+        screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+        screenVideo.srcObject = screenStream;
+        slideImage = null;
+        setLayout('pip');
+      } catch (err) {}
+    });
+
+    // स्लाइड / इमेज अपलोड
+    slideInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const img = new Image();
+      img.onload = () => {
+        slideImage = img;
+        screenStream = null;
+        setLayout('pip');
+      };
+      img.src = URL.createObjectURL(file);
+    });
+
+    // लेआउट बदलना
+    function setLayout(layout) {
+      currentLayout = layout;
+      layoutBtns.forEach(b => b.classList.toggle('active', b.dataset.layout === layout));
+    }
+    layoutBtns.forEach(btn => btn.addEventListener('click', () => setLayout(btn.dataset.layout)));
+
+    // टॉगल बटन
+    toggleLogoBtn.addEventListener('click', () => {
+      showLogo = !showLogo;
+      toggleLogoBtn.classList.toggle('on', showLogo);
+      toggleLogoBtn.textContent = showLogo ? 'Logo: ON' : 'Logo: OFF';
+    });
+
+    toggleBannerBtn.addEventListener('click', () => {
+      showBanner = !showBanner;
+      toggleBannerBtn.classList.toggle('on', showBanner);
+      toggleBannerBtn.textContent = showBanner ? 'Name Banner: ON' : 'Name Banner: OFF';
+    });
+
+    toggleTickerBtn.addEventListener('click', () => {
+      showTicker = !showTicker;
+      toggleTickerBtn.classList.toggle('on', showTicker);
+      toggleTickerBtn.textContent = showTicker ? 'Ticker: ON' : 'Ticker: OFF';
+    });
+
+    // वीडियो को क्रॉप करके कैनवास में फिट करने का हेल्पर (Cover fit)
+    function drawCover(source, x, y, w, h, mirror = false) {
+      const sw = source.videoWidth || source.width;
+      const sh = source.videoHeight || source.height;
+      if (!sw || !sh) return;
+
+      const scale = Math.max(w / sw, h / sh);
+      const nw = sw * scale;
+      const nh = sh * scale;
+      const ox = (w - nw) / 2;
+      const oy = (h - nh) / 2;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, y, w, h);
+      ctx.clip();
+
+      if (mirror) {
+        ctx.translate(x + w, y);
+        ctx.scale(-1, 1);
+        ctx.drawImage(source, ox, oy, nw, nh);
+      } else {
+        ctx.drawImage(source, x + ox, y + oy, nw, nh);
+      }
+      ctx.restore();
+    }
+
+    // मुख्य लाइव ब्रॉडकास्ट रेंडर लूप (30 FPS)
+    setInterval(() => {
+      const W = canvas.width;
+      const H = canvas.height;
+      const theme = themeColorInput.value;
+
+      // बैकग्राउंड
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, W, H);
+
+      const hasCam = camVideo.readyState >= 2;
+      const mediaSource = screenStream ? screenVideo : slideImage;
+      const hasMedia = screenStream ? screenVideo.readyState >= 2 : !!slideImage;
+      const isMirror = facingMode === 'user';
+
+      if (currentLayout === 'solo') {
+        if (hasCam) {
+          drawCover(camVideo, 0, 0, W, H, isMirror);
+        } else {
+          drawPlaceholder('कैमरा चालू करने के लिए नीचे "कैमरा चालू करें" दबाएं');
+        }
+      } else if (currentLayout === 'pip') {
+        if (hasMedia) {
+          drawCover(mediaSource, 0, 0, W, H, false);
+        } else {
+          drawPlaceholder('पीछे दिखाने के लिए स्क्रीन शेयर करें या स्लाइड चुनें');
+        }
+        if (hasCam) {
+          // कोने में कैमरा बॉक्स
+          const cw = 320, ch = 180;
+          const cx = W - cw - 30, cy = H - ch - (showTicker ? 75 : 30);
+          ctx.fillStyle = theme;
+          ctx.fillRect(cx - 4, cy - 4, cw + 8, ch + 8);
+          drawCover(camVideo, cx, cy, cw, ch, isMirror);
+        }
+      } else if (currentLayout === 'split') {
+        if (hasMedia) {
+          drawCover(mediaSource, 20, 40, W / 2 - 30, H - 130, false);
+        } else {
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(20, 40, W / 2 - 30, H - 130);
+        }
+        if (hasCam) {
+          drawCover(camVideo, W / 2 + 10, 40, W / 2 - 30, H - 130, isMirror);
+        }
+      }
+
+      // 1. चैनल लोगो बैज (Top Right)
+      if (showLogo && brandNameInput.value.trim()) {
+        const logoText = brandNameInput.value.trim();
+        ctx.font = 'bold 22px sans-serif';
+        const tw = ctx.measureText(logoText).width;
+        ctx.fillStyle = theme;
+        ctx.fillRect(W - tw - 55, 25, tw + 30, 42);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(logoText, W - tw - 40, 53);
+      }
+
+      // 2. नाम और पद की पट्टी (Lower Third)
+      if (showBanner && speakerNameInput.value.trim()) {
+        const nameText = speakerNameInput.value.trim();
+        const by = showTicker ? H - 125 : H - 85;
+        ctx.font = 'bold 26px sans-serif';
+        const nw = ctx.measureText(nameText).width;
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        ctx.fillRect(30, by, nw + 50, 52);
+        ctx.fillStyle = '#fcba03';
+        ctx.fillRect(30, by, 10, 52);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(nameText, 55, by + 35);
+      }
+
+      // 3. ब्रेकिंग न्यूज़ स्क्रॉलिंग टिकर
+      if (showTicker && tickerTextInput.value.trim()) {
+        const tickerText = tickerTextInput.value.trim();
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(0, H - 52, 180, 52);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 22px sans-serif';
+        ctx.fillText('LIVE NEWS', 26, H - 18);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(180, H - 52, W - 180, 52);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(180, H - 52, W - 180, 52);
+        ctx.clip();
+
+        ctx.fillStyle = '#fcba03';
+        ctx.font = 'bold 24px sans-serif';
+        ctx.fillText(tickerText, tickerX, H - 17);
+        const textWidth = ctx.measureText(tickerText).width;
+        tickerX -= 3;
+        if (tickerX < 180 - textWidth) {
+          tickerX = W;
+        }
+        ctx.restore();
+      }
+    }, 33);
+
+    function drawPlaceholder(msg) {
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 24px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(msg, canvas.width / 2, canvas.height / 2);
+      ctx.textAlign = 'left';
+    }
+
+    // ब्रॉडकास्ट रिकॉर्डिंग शुरू करना
+    startRecBtn.addEventListener('click', () => {
+      if (!camStream) {
+        alert('कृपया पहले "कैमरा चालू करें" दबाएं ताकि वीडियो और आवाज़ रिकॉर्ड हो सके।');
+        return;
+      }
+
+      downloadBtn.style.display = 'none';
+      const canvasStream = canvas.captureStream(30);
+      const audioTracks = camStream.getAudioTracks();
+      const combinedStream = new MediaStream([
+        ...canvasStream.getVideoTracks(),
+        ...audioTracks
+      ]);
+
+      recordedChunks = [];
+      let mime = 'video/webm;codecs=vp8,opus';
+      if (!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm';
+
+      mediaRecorder = new MediaRecorder(combinedStream, {
+        mimeType: mime,
+        videoBitsPerSecond: 3500000
+      });
+
+      mediaRecorder.ondataavailable = (e) => {
+        if (e.data.size > 0) recordedChunks.push(e.data);
+      };
+
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(recordedChunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const fileName = 'live-studio-show.webm';
+        downloadBtn.href = url;
+        downloadBtn.download = fileName;
+        downloadBtn.style.display = 'flex';
+
+        downloadBtn.onclick = async (e) => {
+          const file = new File([blob], fileName, { type: 'video/webm' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            e.preventDefault();
+            try {
+              await navigator.share({ files: [file], title: 'Live Studio Show' });
+            } catch (err) {}
+          }
+        };
+      };
+
+      mediaRecorder.start();
+      startRecBtn.style.display = 'none';
+      stopRecBtn.style.display = 'flex';
+      recBadge.style.display = 'flex';
+
+      recSeconds = 0;
+      recTimer.textContent = 'REC 00:00';
+      recInterval = setInterval(() => {
+        recSeconds++;
+        const m = String(Math.floor(recSeconds / 60)).padStart(2, '0');
+        const s = String(recSeconds % 60).padStart(2, '0');
+        recTimer.textContent = `REC ${m}:${s}`;
+      }, 1000);
+    });
+
+    // रिकॉर्डिंग रोकना
+    stopRecBtn.addEventListener('click', () => {
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+      }
+      clearInterval(recInterval);
+      stopRecBtn.style.display = 'none';
+      startRecBtn.style.display = 'flex';
+      recBadge.style.display = 'none';
+    });
+  </script>
+</body>
+</html>
