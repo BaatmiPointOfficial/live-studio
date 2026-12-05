@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#050811">
 <title>Live Studio Pro</title>
-<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+  <link rel="manifest" href="manifest.json">
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 <style>
 :root{--bg:#050811;--surf:#0c1220;--card:#141d31;--bdr:rgba(255,255,255,.08);--blue:#0388fc;--gold:#fcba03;--cyan:#1ecbe1;--red:#ef4444;--grn:#10b981;--txt:#f8fafc;--mut:#8b9bb4}
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -501,6 +502,7 @@ document.getElementById('stopBtn').onclick=()=>{
   document.getElementById('recBtn').style.display='inline-flex';
   document.getElementById('recBadge').style.display='none';
 };
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
 </script>
 </body>
 </html>
