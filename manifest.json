@@ -1,0 +1,25 @@
+{
+  "name": "Live Studio Pro - Broadcast & Reels",
+  "short_name": "Studio Pro",
+  "description": "Mobile Live Broadcast Studio with Guest Invites, Breaking News Overlays & 9:16 Reels Support.",
+  "start_url": "/live-studio/",
+  "scope": "/live-studio/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050811",
+  "theme_color": "#050811",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
