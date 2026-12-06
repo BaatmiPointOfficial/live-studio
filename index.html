@@ -31,16 +31,17 @@ canvas#cv{width:100%;height:100%;display:block}
 .dbtn.rec{background:var(--red);color:#fff;border:none;width:auto;padding:0 16px;border-radius:22px;font-size:.78rem;font-weight:800;gap:5px;box-shadow:0 3px 10px rgba(220,38,38,.3)}
 .dbtn.save{background:var(--grn);color:#fff;border:none;width:auto;padding:0 13px;border-radius:22px;font-size:.75rem;font-weight:800;gap:4px;display:none}
 .dbtn.save-reel{background:var(--navy);color:#fff;border:none;width:auto;padding:0 13px;border-radius:22px;font-size:.75rem;font-weight:800;gap:4px;display:none}
-.dbtn.leave{background:var(--red);color:#fff;border:none;width:auto;padding:0 14px;border-radius:22px;font-size:.78rem;font-weight:700;gap:5px;display:none}
+.dbtn.leave{background:var(--red);color:#fff;border:none;width:auto;padding:0 18px;height:42px;border-radius:22px;font-size:.86rem;font-weight:800;gap:6px;display:none;box-shadow:0 4px 14px rgba(220,38,38,.35)}
 .body{flex:1;overflow-y:auto;padding:12px;max-width:720px;width:100%;margin:0 auto}
 .pane{display:none;flex-direction:column;gap:11px}
 .pane.active{display:flex}
 .card{background:var(--surf);border:1px solid var(--bdr);border-radius:14px;padding:14px;box-shadow:0 2px 8px rgba(15,23,42,.04)}
 .ctitle{font-size:.74rem;color:var(--navy);text-transform:uppercase;letter-spacing:.6px;font-weight:800;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;border-left:3.5px solid var(--red);padding-left:8px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.fcard{background:var(--card);border:1.5px solid var(--bdr);border-radius:12px;padding:13px 8px;color:var(--navy);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.78rem;font-weight:700;transition:.15s}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fcard{background:var(--card);border:1.5px solid var(--bdr);border-radius:12px;padding:12px 6px;color:var(--navy);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.75rem;font-weight:700;transition:.15s;text-align:center}
 .fcard.active{border-color:var(--red);background:#fef2f2;color:var(--red)}
-.ficon{width:38px;height:22px;border:1.5px solid currentColor;border-radius:4px;display:flex;gap:2px;padding:2px}
+.ficon{width:36px;height:21px;border:1.5px solid currentColor;border-radius:4px;display:flex;gap:2px;padding:2px}
 .ficon i{flex:1;background:currentColor;border-radius:2px;opacity:.8}
 .tchip{padding:11px 8px;border-radius:10px;border:2px solid transparent;font-size:.76rem;font-weight:800;color:#fff;cursor:pointer;text-align:center}
 .tchip.active{border-color:var(--red);box-shadow:0 0 0 2px #fecaca}
@@ -66,7 +67,7 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
   <div class="bicon" style="width:50px;height:50px;font-size:1.5rem;margin:0 auto 14px">🎙️</div>
   <h2 style="color:var(--navy);margin-bottom:6px;font-size:1.3rem">Live Studio Pro</h2>
   <p style="font-size:.85rem;color:var(--mut);margin-bottom:18px">लाइव शो में जुड़ने के लिए अपना नाम व पद लिखें</p>
-  <input type="text" id="gSelfName" placeholder="उदा. सलमान खान | विशेष अतिथि" style="width:100%;margin-bottom:14px;padding:12px">
+  <input type="text" id="gSelfName" placeholder="उदा. राजू परुलेकर | वरिष्ठ पत्रकार" style="width:100%;margin-bottom:14px;padding:12px">
   <button class="btn navy" id="gJoinBtn" style="width:100%;padding:14px;font-size:.92rem">📹 कैमरा चालू करें और जुड़ें</button>
   <p id="gMsg" style="color:var(--red);font-size:.82rem;font-weight:700;margin-top:12px"></p>
 </div>
@@ -95,7 +96,7 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
       <button class="dbtn" id="stopBtn" style="display:none;background:var(--navy);color:#fff;border:none;width:auto;padding:0 15px;border-radius:22px;font-size:.8rem;font-weight:800">⏹️ STOP</button>
       <a class="dbtn save" id="dlBtn" download="youtube-16x9.webm">⬇️ 16:9 YT</a>
       <a class="dbtn save-reel" id="dlReelBtn" download="reels-9x16.webm">⬇️ 9:16 Reel</a>
-      <button class="dbtn leave" id="leaveBtn">📞 कॉल काटें</button>
+      <button class="dbtn leave" id="leaveBtn">📞 कॉल काटें / End Call</button>
     </div>
   </section>
 
@@ -123,8 +124,9 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
     <div class="pane" id="tab-frames">
       <div class="card">
         <div class="ctitle">🖼️ 16:9 YouTube फ्रेम (Reels अपने आप Top-Bottom बनेगा)</div>
-        <div class="g2">
+        <div class="g3">
           <button class="fcard active" data-l="solo"><div class="ficon"><i></i></div>Solo Host</button>
+          <button class="fcard" data-l="editorial"><div class="ficon" style="border-color:#0f172a"><i></i><i></i></div>Editorial White</button>
           <button class="fcard" data-l="split"><div class="ficon"><i></i><i></i></div>Split Boxes</button>
           <button class="fcard" data-l="desk"><div class="ficon" style="padding:4px"><i></i><i></i></div>News Desk</button>
           <button class="fcard" data-l="guest"><div class="ficon"><i></i></div>Guest Full</button>
@@ -146,14 +148,14 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
       </div>
 
       <div class="card">
-        <div class="ctitle">📺 लाइव नाम पट्टी, सवाल व टिकर</div>
+        <div class="ctitle">📺 लाइव नाम पट्टी, हेडलाइन व टिकर</div>
         <div class="row">
           <input type="text" id="hName" value="मज़हर | संपादक">
           <input type="text" id="gName" value="गेस्ट | विशेष अतिथि">
           <button class="btn grn" id="tName">Names: ON</button>
         </div>
         <div class="row" style="margin-top:9px">
-          <input type="text" id="qTxt" value="आज का सवाल: इस फैसले पर आपकी क्या राय है?">
+          <input type="text" id="qTxt" value="Special Talk | आज की सबसे बड़ी राजनीतिक चर्चा...">
           <button class="btn" id="tQ">Topic: OFF</button>
         </div>
         <div class="row" style="margin-top:9px">
@@ -257,7 +259,7 @@ if(isGuest){
       remStream=s;vRem.srcObject=s;vRem.play().catch(()=>{});
       setupMeter(s,v=>remVol=v);
       document.getElementById('status').textContent='🟢 गेस्ट लाइव';
-      setLayout('split');
+      setLayout('editorial');
     });
     call.on('close',()=>{remStream=null;vRem.srcObject=null;document.getElementById('status').textContent='🟡 गेस्ट बाहर गए';});
   });
@@ -293,7 +295,7 @@ document.getElementById('gJoinBtn').onclick=async()=>{
       document.getElementById('appShell').style.display='flex';
       document.getElementById('camBtn').style.display='none';
       document.getElementById('status').textContent='🟢 लाइव जुड़े हैं';
-      layout='split';
+      layout='editorial';
     });
     activeCall.on('close',()=>endGuestSession('होस्ट ने कॉल समाप्त कर दी है।'));
   });
@@ -341,11 +343,11 @@ document.getElementById('logoFile').onchange=e=>{if(!e.target.files[0])return;co
 document.getElementById('bgmFile').onchange=e=>{if(!e.target.files[0])return;bgm.src=URL.createObjectURL(e.target.files[0]);bgm.volume=document.getElementById('bgmVol').value;bgm.play();document.getElementById('bgmPlayBtn').textContent='⏸️ Pause'};
 document.getElementById('bgmPlayBtn').onclick=()=>{if(!bgm.src)return alert('पहले MP3 चुनें');if(bgm.paused){bgm.play();document.getElementById('bgmPlayBtn').textContent='⏸️ Pause'}else{bgm.pause();document.getElementById('bgmPlayBtn').textContent='▶️ Play'}};
 document.getElementById('bgmVol').oninput=e=>bgm.volume=e.target.value;
-  function rRect(c,x,y,w,h,r){
+function rRect(c,x,y,w,h,r){
   c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();
 }
 
-function drawVid(c,v,x,y,w,h,mir,glow,col,rad=16,ph='कैमरा चालू करें'){
+function drawVid(c,v,x,y,w,h,mir,glow,col,rad=16,ph='कैमरा चालू करें',lw=3){
   const sw=v.videoWidth||v.width,sh=v.videoHeight||v.height;
   c.save();c.shadowColor='rgba(0,0,0,0.75)';c.shadowBlur=22;c.shadowOffsetY=8;
   rRect(c,x,y,w,h,rad);c.fillStyle='#0b1120';c.fill();c.restore();
@@ -360,10 +362,31 @@ function drawVid(c,v,x,y,w,h,mir,glow,col,rad=16,ph='कैमरा चाल�
     c.fillText(ph,x+w/2,y+h/2);c.textAlign='left';
   }
   c.restore();
-  rRect(c,x,y,w,h,rad);c.strokeStyle=glow?'#fcba03':col;c.lineWidth=glow?6:3;c.stroke();
+  if(lw>0){
+    rRect(c,x,y,w,h,rad);c.strokeStyle=glow?'#fcba03':col;c.lineWidth=glow?6:lw;c.stroke();
+  }
+}
+
+// Editorial 2-Layer Name Tag (ऊपर नीली पट्टी में नाम, नीचे सफ़ेद पट्टी में पद)
+function drawEditorialTag(c,rawTxt,x,y){
+  if(!sName||!rawTxt)return;
+  const parts=rawTxt.split('|'),mainName=parts[0].trim(),subRole=parts[1]?parts[1].trim():'';
+  c.font='800 24px sans-serif';const w1=c.measureText(mainName).width;
+  c.font='700 17px sans-serif';const w2=subRole?c.measureText(subRole).width:0;
+  const boxW=Math.max(w1,w2)+32;
+
+  c.fillStyle='#1e3a8a';c.fillRect(x,y,boxW,36);
+  c.fillStyle='#ffffff';c.font='800 24px sans-serif';c.fillText(mainName,x+14,y+26);
+
+  if(subRole){
+    c.fillStyle='#f8fafc';c.fillRect(x,y+36,boxW,26);
+    c.fillStyle='#0f172a';c.font='700 17px sans-serif';c.fillText(subRole,x+14,y+55);
+  }
+  c.strokeStyle='#ffffff';c.lineWidth=2;c.strokeRect(x,y,boxW,subRole?62:36);
 }
 
 function drawProTag(c,rawTxt,x,y,col){
+  if(layout==='editorial')return drawEditorialTag(c,rawTxt,x,y);
   if(!sName||!rawTxt)return;
   const parts=rawTxt.split('|'),mainName=parts[0].trim(),subRole=parts[1]?parts[1].trim():'';
   c.font='800 27px sans-serif';const w1=c.measureText(mainName).width;
@@ -378,23 +401,23 @@ function drawProTag(c,rawTxt,x,y,col){
 }
 
 function drawHeaderAndTicker(c,W,H,th,isR){
-  rRect(c,18,16,92,38,8);c.fillStyle='#dc2626';c.fill();
-  c.beginPath();c.arc(36,35,6,0,Math.PI*2);c.fillStyle='#fff';c.fill();
-  c.font='800 18px sans-serif';c.fillText('LIVE',50,41);
+  rRect(c,18,14,90,36,7);c.fillStyle='#dc2626';c.fill();
+  c.beginPath();c.arc(35,32,5.5,0,Math.PI*2);c.fillStyle='#fff';c.fill();
+  c.font='800 17px sans-serif';c.fillText('LIVE',49,38);
   if(sLogo){
     if(logoImg){
-      const lh=52,lw=(logoImg.width/logoImg.height)*lh;c.drawImage(logoImg,W-lw-20,12,lw,lh);
+      const lh=48,lw=(logoImg.width/logoImg.height)*lh;c.drawImage(logoImg,W-lw-20,10,lw,lh);
     }else{
       const bTxt=document.getElementById('brandTxt').value.trim();
       if(bTxt){
-        c.font='800 21px sans-serif';const tw=c.measureText(bTxt).width;
-        rRect(c,W-tw-48,16,tw+30,38,8);c.fillStyle=th.acc;c.fill();
-        c.strokeStyle='rgba(255,255,255,0.25)';c.lineWidth=1.5;c.stroke();
-        c.fillStyle='#fff';c.fillText(bTxt,W-tw-33,41);
+        c.font='800 20px sans-serif';const tw=c.measureText(bTxt).width;
+        rRect(c,W-tw-46,14,tw+28,36,7);c.fillStyle=layout==='editorial'?'#1e3a8a':th.acc;c.fill();
+        c.strokeStyle='#ffffff';c.lineWidth=1.5;c.stroke();
+        c.fillStyle='#fff';c.fillText(bTxt,W-tw-32,38);
       }
     }
   }
-  if(sQ){
+  if(sQ&&layout!=='editorial'){
     const qt=document.getElementById('qTxt').value.trim();
     if(qt){
       const qy=sTick?H-122:H-74;
@@ -403,7 +426,7 @@ function drawHeaderAndTicker(c,W,H,th,isR){
     }
   }
   const tTxt=document.getElementById('tickTxt').value.trim();
-  if(sTick&&tTxt){
+  if(sTick&&tTxt&&layout!=='editorial'){
     const lw=isR?145:180;
     c.fillStyle='#dc2626';c.fillRect(0,H-54,lw,54);
     c.fillStyle='#fff';c.font='800 20px sans-serif';c.fillText('BREAKING',20,H-20);
@@ -421,48 +444,94 @@ setInterval(()=>{
   const hv=isGuest?vRem:vLoc,gv=isGuest?vLoc:vRem,mir=facing==='user';
   const hg=gv.readyState>=2;
   const hSpeak=(isGuest?remVol:locVol)>18,gSpeak=(isGuest?locVol:remVol)>18;
-  const topH=74;
+  const topH=64;
 
   // 1. मुख्य 16:9 YouTube कैनवास
   const W=1280,H=720,botY=sTick?H-132:H-86;
-  const g1=ctx.createLinearGradient(0,0,W,H);g1.addColorStop(0,th.bg1);g1.addColorStop(1,th.bg2);
-  ctx.fillStyle=g1;ctx.fillRect(0,0,W,H);
+  if(layout==='editorial'){
+    ctx.fillStyle='#080b12';ctx.fillRect(0,0,W,H);
+    const bw=596,bh=465,by=62;
+    drawVid(ctx,hv,32,by,bw,bh,!isGuest&&mir,hSpeak,'#ffffff',0,'होस्ट कैमरा',5);
+    drawVid(ctx,gv,W-bw-32,by,bw,bh,isGuest&&mir,gSpeak,'#ffffff',0,'गेस्ट लिंक भेजें...',5);
+    drawEditorialTag(ctx,document.getElementById('hName').value,42,by+bh-74);
+    drawEditorialTag(ctx,document.getElementById('gName').value,W-bw-22,by+bh-74);
 
-  if(layout==='solo'){
-    drawVid(ctx,hv,0,0,W,H,!isGuest&&mir,false,th.acc,0,'नीचे 📷 बटन दबाकर कैमरा ऑन करें');
-    drawProTag(ctx,document.getElementById('hName').value,24,botY,th.acc);
-  }else if(layout==='guest'){
-    drawVid(ctx,gv,0,0,W,H,isGuest&&mir,false,'#dc2626',0,'गेस्ट के जुड़ने का इंतज़ार...');
-    drawProTag(ctx,document.getElementById('gName').value,24,botY,'#dc2626');
-  }else if(layout==='desk'){
-    ctx.strokeStyle='rgba(255,255,255,0.04)';ctx.lineWidth=1;
-    for(let i=0;i<W;i+=50){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,H);ctx.stroke()}
-    drawVid(ctx,hv,45,118,570,385,!isGuest&&mir,hSpeak,th.acc,18,'होस्ट कैमरा');
-    drawVid(ctx,gv,W-615,118,570,385,isGuest&&mir,gSpeak,th.acc2,18,'गेस्ट इंतज़ार...');
-    drawProTag(ctx,document.getElementById('hName').value,45,515,th.acc);
-    drawProTag(ctx,document.getElementById('gName').value,W-615,515,th.acc2);
+    // नीचे चौड़ा सफ़ेद Editorial Headline Banner
+    const banY=by+bh+18,banH=152;
+    const rawQ=document.getElementById('qTxt').value.split('|');
+    const subH=rawQ[0]?rawQ[0].trim():'SPECIAL TALK';
+    const mainH=rawQ[1]?rawQ[1].trim():document.getElementById('tickTxt').value.trim();
+
+    ctx.fillStyle='#1e293b';ctx.fillRect(32,banY,W-64,38);
+    ctx.fillStyle='#ffffff';ctx.font='800 21px sans-serif';ctx.textAlign='center';
+    ctx.fillText(subH,W/2,banY+26);
+
+    ctx.fillStyle='#ffffff';ctx.fillRect(32,banY+38,W-64,banH-38);
+    ctx.fillStyle='#0f172a';ctx.font='900 38px sans-serif';
+    ctx.fillText(mainH.slice(0,48),W/2,banY+106);
+    ctx.textAlign='left';
   }else{
-    const bw=W/2-26,bh=H-topH-(sTick?76:24);
-    drawVid(ctx,hv,18,topH,bw,bh,!isGuest&&mir,hSpeak,th.acc,18,'होस्ट कैमरा');
-    drawVid(ctx,gv,W/2+8,topH,bw,bh,isGuest&&mir,gSpeak,th.acc2,18,'गेस्ट लिंक भेजें...');
-    drawProTag(ctx,document.getElementById('hName').value,32,topH+bh-80,th.acc);
-    drawProTag(ctx,document.getElementById('gName').value,W/2+22,topH+bh-80,th.acc2);
+    const g1=ctx.createLinearGradient(0,0,W,H);g1.addColorStop(0,th.bg1);g1.addColorStop(1,th.bg2);
+    ctx.fillStyle=g1;ctx.fillRect(0,0,W,H);
+    if(layout==='solo'){
+      drawVid(ctx,hv,0,0,W,H,!isGuest&&mir,false,th.acc,0,'नीचे 📷 बटन दबाकर कैमरा ऑन करें',0);
+      drawProTag(ctx,document.getElementById('hName').value,24,botY,th.acc);
+    }else if(layout==='guest'){
+      drawVid(ctx,gv,0,0,W,H,isGuest&&mir,false,'#dc2626',0,'गेस्ट के जुड़ने का इंतज़ार...',0);
+      drawProTag(ctx,document.getElementById('gName').value,24,botY,'#dc2626');
+    }else if(layout==='desk'){
+      ctx.strokeStyle='rgba(255,255,255,0.04)';ctx.lineWidth=1;
+      for(let i=0;i<W;i+=50){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,H);ctx.stroke()}
+      drawVid(ctx,hv,45,118,570,385,!isGuest&&mir,hSpeak,th.acc,18,'होस्ट कैमरा',3);
+      drawVid(ctx,gv,W-615,118,570,385,isGuest&&mir,gSpeak,th.acc2,18,'गेस्ट इंतज़ार...',3);
+      drawProTag(ctx,document.getElementById('hName').value,45,515,th.acc);
+      drawProTag(ctx,document.getElementById('gName').value,W-615,515,th.acc2);
+    }else{
+      const bw=W/2-26,bh=H-topH-(sTick?76:24);
+      drawVid(ctx,hv,18,topH,bw,bh,!isGuest&&mir,hSpeak,th.acc,18,'होस्ट कैमरा',3);
+      drawVid(ctx,gv,W/2+8,topH,bw,bh,isGuest&&mir,gSpeak,th.acc2,18,'गेस्ट लिंक भेजें...',3);
+      drawProTag(ctx,document.getElementById('hName').value,32,topH+bh-80,th.acc);
+      drawProTag(ctx,document.getElementById('gName').value,W/2+22,topH+bh-80,th.acc2);
+    }
   }
   drawHeaderAndTicker(ctx,W,H,th,false);
 
   // 2. बैकग्राउंड 9:16 Top-Bottom Reels कैनवास
   const RW=720,RH=1280;
-  const g2=ctxR.createLinearGradient(0,0,RW,RH);g2.addColorStop(0,th.bg1);g2.addColorStop(1,th.bg2);
-  ctxR.fillStyle=g2;ctxR.fillRect(0,0,RW,RH);
-  if(layout==='solo'&&!hg){
-    drawVid(ctxR,hv,0,0,RW,RH,!isGuest&&mir,false,th.acc,0,'📷 कैमरा ऑन करें');
-    drawProTag(ctxR,document.getElementById('hName').value,24,sTick?RH-132:RH-86,th.acc);
+  if(layout==='editorial'){
+    ctxR.fillStyle='#080b12';ctxR.fillRect(0,0,RW,RH);
+    const bh=485,bw=RW-48;
+    drawVid(ctxR,hv,24,62,bw,bh,!isGuest&&mir,hSpeak,'#ffffff',0,'होस्ट कैमरा (ऊपर)',5);
+    drawVid(ctxR,gv,24,62+bh+18,bw,bh,isGuest&&mir,gSpeak,'#ffffff',0,'गेस्ट कैमरा (नीचे)',5);
+    drawEditorialTag(ctxR,document.getElementById('hName').value,36,62+bh-74);
+    drawEditorialTag(ctxR,document.getElementById('gName').value,36,62+bh*2-56);
+
+    const banY=62+bh*2+34,banH=175;
+    const rawQ=document.getElementById('qTxt').value.split('|');
+    const subH=rawQ[0]?rawQ[0].trim():'SPECIAL TALK';
+    const mainH=rawQ[1]?rawQ[1].trim():document.getElementById('tickTxt').value.trim();
+
+    ctxR.fillStyle='#1e293b';ctxR.fillRect(24,banY,bw,42);
+    ctxR.fillStyle='#ffffff';ctxR.font='800 22px sans-serif';ctxR.textAlign='center';
+    ctxR.fillText(subH,RW/2,banY+28);
+
+    ctxR.fillStyle='#ffffff';ctxR.fillRect(24,banY+42,bw,banH-42);
+    ctxR.fillStyle='#0f172a';ctxR.font='900 32px sans-serif';
+    ctxR.fillText(mainH.slice(0,32),RW/2,banY+116);
+    ctxR.textAlign='left';
   }else{
-    const availH=RH-topH-(sTick?76:24),bh=(availH-16)/2,bw=RW-32;
-    drawVid(ctxR,hv,16,topH,bw,bh,!isGuest&&mir,hSpeak,th.acc,18,'होस्ट कैमरा (ऊपर)');
-    drawVid(ctxR,gv,16,topH+bh+16,bw,bh,isGuest&&mir,gSpeak,th.acc2,18,'गेस्ट कैमरा (नीचे)');
-    drawProTag(ctxR,document.getElementById('hName').value,28,topH+bh-78,th.acc);
-    drawProTag(ctxR,document.getElementById('gName').value,28,topH+bh*2-62,th.acc2);
+    const g2=ctxR.createLinearGradient(0,0,RW,RH);g2.addColorStop(0,th.bg1);g2.addColorStop(1,th.bg2);
+    ctxR.fillStyle=g2;ctxR.fillRect(0,0,RW,RH);
+    if(layout==='solo'&&!hg){
+      drawVid(ctxR,hv,0,0,RW,RH,!isGuest&&mir,false,th.acc,0,'📷 कैमरा ऑन करें',0);
+      drawProTag(ctxR,document.getElementById('hName').value,24,sTick?RH-132:RH-86,th.acc);
+    }else{
+      const availH=RH-topH-(sTick?76:24),bh=(availH-16)/2,bw=RW-32;
+      drawVid(ctxR,hv,16,topH,bw,bh,!isGuest&&mir,hSpeak,th.acc,18,'होस्ट कैमरा (ऊपर)',3);
+      drawVid(ctxR,gv,16,topH+bh+16,bw,bh,isGuest&&mir,gSpeak,th.acc2,18,'गेस्ट कैमरा (नीचे)',3);
+      drawProTag(ctxR,document.getElementById('hName').value,28,topH+bh-78,th.acc);
+      drawProTag(ctxR,document.getElementById('gName').value,28,topH+bh*2-62,th.acc2);
+    }
   }
   drawHeaderAndTicker(ctxR,RW,RH,th,true);
 },33);
