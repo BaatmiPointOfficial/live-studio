@@ -3,61 +3,60 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#04070f">
+<meta name="theme-color" content="#ffffff">
 <title>Live Studio Pro</title>
 <link rel="manifest" href="manifest.json">
 <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 <style>
-:root{--bg:#04070f;--surf:#0b1120;--card:#131c31;--bdr:rgba(255,255,255,.1);--blue:#0388fc;--gold:#fcba03;--cyan:#1ecbe1;--red:#ef4444;--grn:#10b981;--txt:#f8fafc;--mut:#94a3b8}
+:root{--bg:#f1f5f9;--surf:#ffffff;--card:#f8fafc;--bdr:#e2e8f0;--navy:#0f172a;--red:#dc2626;--grn:#059669;--txt:#0f172a;--mut:#475569}
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:var(--bg);color:var(--txt);height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-.hdr{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:linear-gradient(180deg,#0f172a,#090e1a);border-bottom:1px solid var(--bdr)}
+.hdr{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--surf);border-bottom:1px solid var(--bdr);box-shadow:0 2px 8px rgba(15,23,42,.04)}
 .brand{display:flex;align-items:center;gap:8px}
-.bicon{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#ef4444,#fcba03);display:flex;align-items:center;justify-content:center;font-size:1rem;box-shadow:0 3px 12px rgba(239,68,68,.35)}
-.hdr h1{font-size:1rem;font-weight:800;letter-spacing:.2px}
-.pill{font-size:.66rem;padding:3px 9px;border-radius:20px;background:rgba(16,185,129,.15);color:var(--grn);font-weight:700;border:1px solid rgba(16,185,129,.35)}
-.dual-tag{font-size:.68rem;color:var(--gold);background:rgba(252,186,3,.12);border:1px solid rgba(252,186,3,.4);padding:4px 9px;border-radius:20px;font-weight:700}
-.rec-pill{display:none;align-items:center;gap:5px;background:rgba(239,68,68,.22);color:#fecaca;padding:4px 10px;border-radius:20px;font-size:.74rem;font-weight:800;border:1px solid var(--red)}
+.bicon{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--red),#991b1b);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1rem;box-shadow:0 3px 10px rgba(220,38,38,.25)}
+.hdr h1{font-size:1rem;font-weight:800;color:var(--navy);letter-spacing:-.2px}
+.pill{font-size:.66rem;padding:3px 9px;border-radius:20px;background:#ecfdf5;color:var(--grn);font-weight:700;border:1px solid #a7f3d0}
+.dual-tag{font-size:.68rem;color:var(--navy);background:#e2e8f0;border:1px solid #cbd5e1;padding:4px 9px;border-radius:20px;font-weight:700}
+.rec-pill{display:none;align-items:center;gap:5px;background:#fef2f2;color:var(--red);padding:4px 10px;border-radius:20px;font-size:.74rem;font-weight:800;border:1px solid #fecaca}
 .dot{width:7px;height:7px;background:var(--red);border-radius:50%;animation:blk 1s infinite}
 @keyframes blk{50%{opacity:.2}}
-.stage-wrap{padding:10px 12px;background:radial-gradient(circle at top,#131e36 0%,#03050a 100%);display:flex;flex-direction:column;align-items:center;gap:9px;border-bottom:1px solid var(--bdr)}
-.stage{width:100%;max-width:680px;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;border:1.5px solid rgba(255,255,255,.16);box-shadow:0 14px 36px rgba(0,0,0,.9)}
+.stage-wrap{padding:10px 12px;background:#e2e8f0;display:flex;flex-direction:column;align-items:center;gap:9px;border-bottom:1px solid #cbd5e1}
+.stage{width:100%;max-width:680px;aspect-ratio:16/9;background:#0f172a;border-radius:14px;overflow:hidden;border:2px solid var(--navy);box-shadow:0 10px 26px rgba(15,23,42,.22)}
 canvas#cv{width:100%;height:100%;display:block}
-.dock{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;background:rgba(15,23,42,.95);padding:7px 12px;border-radius:28px;border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 24px rgba(0,0,0,.6)}
-.dbtn{width:38px;height:38px;border-radius:50%;border:none;background:var(--card);color:#fff;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;text-decoration:none}
-.dbtn:active{transform:scale(.9)}
-.dbtn.on{background:var(--blue);box-shadow:0 0 14px rgba(3,136,252,.55)}
-.dbtn.off{background:var(--red)}
-.dbtn.rec{background:linear-gradient(135deg,#ef4444,#b91c1c);width:auto;padding:0 15px;border-radius:22px;font-size:.78rem;font-weight:800;gap:5px}
-.dbtn.save{background:linear-gradient(135deg,#10b981,#059669);width:auto;padding:0 13px;border-radius:22px;font-size:.75rem;font-weight:800;gap:4px;display:none}
-.dbtn.save-reel{background:linear-gradient(135deg,#e11d48,#9333ea);width:auto;padding:0 13px;border-radius:22px;font-size:.75rem;font-weight:800;gap:4px;display:none}
-.dbtn.leave{background:#dc2626;width:auto;padding:0 14px;border-radius:22px;font-size:.78rem;font-weight:700;gap:5px;display:none}
+.dock{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;background:var(--surf);padding:6px 12px;border-radius:30px;border:1px solid #cbd5e1;box-shadow:0 4px 14px rgba(15,23,42,.08)}
+.dbtn{width:38px;height:38px;border-radius:50%;border:1px solid #cbd5e1;background:#f1f5f9;color:var(--navy);font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;text-decoration:none}
+.dbtn:active{transform:scale(.92)}
+.dbtn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.dbtn.off{background:var(--red);color:#fff;border-color:var(--red)}
+.dbtn.rec{background:var(--red);color:#fff;border:none;width:auto;padding:0 16px;border-radius:22px;font-size:.78rem;font-weight:800;gap:5px;box-shadow:0 3px 10px rgba(220,38,38,.3)}
+.dbtn.save{background:var(--grn);color:#fff;border:none;width:auto;padding:0 13px;border-radius:22px;font-size:.75rem;font-weight:800;gap:4px;display:none}
+.dbtn.save-reel{background:var(--navy);color:#fff;border:none;width:auto;padding:0 13px;border-radius:22px;font-size:.75rem;font-weight:800;gap:4px;display:none}
+.dbtn.leave{background:var(--red);color:#fff;border:none;width:auto;padding:0 14px;border-radius:22px;font-size:.78rem;font-weight:700;gap:5px;display:none}
 .body{flex:1;overflow-y:auto;padding:12px;max-width:720px;width:100%;margin:0 auto}
 .pane{display:none;flex-direction:column;gap:11px}
 .pane.active{display:flex}
-.card{background:linear-gradient(180deg,#0f172a,#0a0f1d);border:1px solid var(--bdr);border-radius:16px;padding:14px;box-shadow:0 4px 16px rgba(0,0,0,.3)}
-.ctitle{font-size:.74rem;color:var(--gold);text-transform:uppercase;letter-spacing:.7px;font-weight:800;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.card{background:var(--surf);border:1px solid var(--bdr);border-radius:14px;padding:14px;box-shadow:0 2px 8px rgba(15,23,42,.04)}
+.ctitle{font-size:.74rem;color:var(--navy);text-transform:uppercase;letter-spacing:.6px;font-weight:800;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;border-left:3.5px solid var(--red);padding-left:8px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.fcard{background:var(--card);border:1.5px solid rgba(255,255,255,.06);border-radius:12px;padding:11px 6px;color:var(--txt);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.75rem;font-weight:700;transition:.15s}
-.fcard.active{border-color:var(--gold);background:rgba(252,186,3,.14);color:var(--gold)}
-.ficon{width:36px;height:22px;border:1.5px solid currentColor;border-radius:4px;display:flex;gap:2px;padding:2px}
-.ficon i{flex:1;background:currentColor;border-radius:2px;opacity:.75}
-.tchip{padding:11px 8px;border-radius:11px;border:2px solid transparent;font-size:.76rem;font-weight:800;color:#fff;cursor:pointer;text-align:center}
-.tchip.active{border-color:var(--gold);transform:scale(1.02)}
-.btn{padding:11px 13px;border:none;border-radius:11px;font-size:.82rem;font-weight:700;cursor:pointer;color:#fff;background:var(--card);display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
-.blue{background:linear-gradient(135deg,#0388fc,#025ea8)}
-.wa{background:linear-gradient(135deg,#16a34a,#15803d)}
-.grn{background:var(--grn)}
+.fcard{background:var(--card);border:1.5px solid var(--bdr);border-radius:12px;padding:13px 8px;color:var(--navy);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.78rem;font-weight:700;transition:.15s}
+.fcard.active{border-color:var(--red);background:#fef2f2;color:var(--red)}
+.ficon{width:38px;height:22px;border:1.5px solid currentColor;border-radius:4px;display:flex;gap:2px;padding:2px}
+.ficon i{flex:1;background:currentColor;border-radius:2px;opacity:.8}
+.tchip{padding:11px 8px;border-radius:10px;border:2px solid transparent;font-size:.76rem;font-weight:800;color:#fff;cursor:pointer;text-align:center}
+.tchip.active{border-color:var(--red);box-shadow:0 0 0 2px #fecaca}
+.btn{padding:10px 13px;border:1px solid #cbd5e1;border-radius:10px;font-size:.8rem;font-weight:700;cursor:pointer;color:var(--navy);background:#f1f5f9;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.navy{background:var(--navy);color:#fff;border-color:var(--navy)}
+.wa{background:#16a34a;color:#fff;border-color:#16a34a}
+.grn{background:var(--grn);color:#fff;border-color:var(--grn)}
 .row{display:flex;gap:8px;align-items:center}
-input[type=text]{flex:1;background:#060a14;border:1px solid #26334d;color:#fff;padding:10px 12px;border-radius:10px;font-size:.82rem;outline:none}
-input[type=text]:focus{border-color:var(--gold)}
-input[type=range]{width:100%;accent-color:var(--gold)}
-.bnav{display:grid;grid-template-columns:repeat(4,1fr);background:#090e1a;border-top:1px solid var(--bdr);padding:7px 4px}
+input[type=text]{flex:1;background:#f8fafc;border:1.5px solid #cbd5e1;color:var(--navy);padding:10px 12px;border-radius:10px;font-size:.82rem;font-weight:600;outline:none}
+input[type=text]:focus{border-color:var(--navy);background:#fff}
+input[type=range]{width:100%;accent-color:var(--red)}
+.bnav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--surf);border-top:1px solid var(--bdr);padding:7px 4px}
 .nitem{background:none;border:none;color:var(--mut);font-size:.72rem;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;padding:3px;cursor:pointer}
-.nitem span{font-size:1.2rem}
-.nitem.active{color:var(--gold)}
-.gbox{display:none;max-width:390px;margin:45px auto;padding:28px 22px;background:var(--surf);border-radius:20px;border:1.5px solid var(--gold);text-align:center;box-shadow:0 18px 45px rgba(0,0,0,.8)}
+.nitem span{font-size:1.18rem}
+.nitem.active{color:var(--red)}
+.gbox{display:none;max-width:390px;margin:45px auto;padding:28px 22px;background:var(--surf);border-radius:18px;border:2px solid var(--navy);text-align:center;box-shadow:0 16px 40px rgba(15,23,42,.15)}
 video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
 </style>
 </head>
@@ -65,11 +64,11 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
 
 <div class="gbox" id="gBox">
   <div class="bicon" style="width:50px;height:50px;font-size:1.5rem;margin:0 auto 14px">🎙️</div>
-  <h2 style="color:var(--gold);margin-bottom:6px;font-size:1.3rem">Live Studio Pro</h2>
+  <h2 style="color:var(--navy);margin-bottom:6px;font-size:1.3rem">Live Studio Pro</h2>
   <p style="font-size:.85rem;color:var(--mut);margin-bottom:18px">लाइव शो में जुड़ने के लिए अपना नाम व पद लिखें</p>
   <input type="text" id="gSelfName" placeholder="उदा. सलमान खान | विशेष अतिथि" style="width:100%;margin-bottom:14px;padding:12px">
-  <button class="btn blue" id="gJoinBtn" style="width:100%;padding:14px;font-size:.92rem">📹 कैमरा चालू करें और जुड़ें</button>
-  <p id="gMsg" style="color:var(--gold);font-size:.82rem;margin-top:12px"></p>
+  <button class="btn navy" id="gJoinBtn" style="width:100%;padding:14px;font-size:.92rem">📹 कैमरा चालू करें और जुड़ें</button>
+  <p id="gMsg" style="color:var(--red);font-size:.82rem;font-weight:700;margin-top:12px"></p>
 </div>
 
 <div id="appShell" style="display:flex;flex-direction:column;height:100dvh">
@@ -93,7 +92,7 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
       <button class="dbtn" id="flipBtn" title="Flip Camera">🔄</button>
       <button class="dbtn on" id="micBtn" title="Microphone">🎤</button>
       <button class="dbtn rec" id="recBtn">🔴 REC</button>
-      <button class="dbtn" id="stopBtn" style="display:none;background:#475569;width:auto;padding:0 15px;border-radius:22px;font-size:.8rem;font-weight:800">⏹️ STOP</button>
+      <button class="dbtn" id="stopBtn" style="display:none;background:var(--navy);color:#fff;border:none;width:auto;padding:0 15px;border-radius:22px;font-size:.8rem;font-weight:800">⏹️ STOP</button>
       <a class="dbtn save" id="dlBtn" download="youtube-16x9.webm">⬇️ 16:9 YT</a>
       <a class="dbtn save-reel" id="dlReelBtn" download="reels-9x16.webm">⬇️ 9:16 Reel</a>
       <button class="dbtn leave" id="leaveBtn">📞 कॉल काटें</button>
@@ -105,7 +104,7 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
       <div class="card" id="inviteCard">
         <div class="ctitle">👥 गेस्ट इनवाइट (1-Click Guest Link)</div>
         <div class="g2">
-          <button class="btn blue" id="invBtn">🔗 लिंक कॉपी करें</button>
+          <button class="btn navy" id="invBtn">🔗 लिंक कॉपी करें</button>
           <button class="btn wa" id="waBtn">📲 WhatsApp पर भेजें</button>
         </div>
       </div>
@@ -124,17 +123,11 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
     <div class="pane" id="tab-frames">
       <div class="card">
         <div class="ctitle">🖼️ 16:9 YouTube फ्रेम (Reels अपने आप Top-Bottom बनेगा)</div>
-        <div class="g3">
+        <div class="g2">
           <button class="fcard active" data-l="solo"><div class="ficon"><i></i></div>Solo Host</button>
           <button class="fcard" data-l="split"><div class="ficon"><i></i><i></i></div>Split Boxes</button>
           <button class="fcard" data-l="desk"><div class="ficon" style="padding:4px"><i></i><i></i></div>News Desk</button>
-          <button class="fcard" data-l="circle"><div class="ficon"><i></i></div>Circle PiP</button>
           <button class="fcard" data-l="guest"><div class="ficon"><i></i></div>Guest Full</button>
-          <button class="fcard" data-l="slide"><div class="ficon"><i></i></div>Slide + Cam</button>
-        </div>
-        <div class="row" style="margin-top:11px">
-          <label class="btn" style="flex:1;border:1px dashed var(--cyan);color:var(--cyan)" for="slideFile">📁 स्लाइड / न्यूज़ फोटो चुनें</label>
-          <input type="file" id="slideFile" accept="image/*">
         </div>
       </div>
     </div>
@@ -147,7 +140,7 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
           <button class="btn grn" id="tLogo">Logo: ON</button>
         </div>
         <div class="row" style="margin-top:9px">
-          <label class="btn" style="flex:1;border:1px dashed var(--gold);color:var(--gold)" for="logoFile">🖼️ PNG लोगो अपलोड करें</label>
+          <label class="btn" style="flex:1;border:1.5px dashed var(--navy);color:var(--navy);background:#fff" for="logoFile">🖼️ PNG लोगो अपलोड करें</label>
           <input type="file" id="logoFile" accept="image/*">
         </div>
       </div>
@@ -174,12 +167,12 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
       <div class="card">
         <div class="ctitle">🎵 बैकग्राउंड न्यूज़ / पॉडकास्ट म्यूजिक</div>
         <div class="row">
-          <label class="btn blue" style="flex:1" for="bgmFile">📁 MP3 म्यूजिक चुनें</label>
+          <label class="btn navy" style="flex:1" for="bgmFile">📁 MP3 म्यूजिक चुनें</label>
           <input type="file" id="bgmFile" accept="audio/*">
           <button class="btn" id="bgmPlayBtn">▶️ Play</button>
         </div>
         <div style="margin-top:11px">
-          <div style="font-size:.75rem;color:var(--mut);margin-bottom:4px">बैकग्राउंड म्यूजिक वॉल्यूम</div>
+          <div style="font-size:.75rem;color:var(--mut);font-weight:700;margin-bottom:4px">बैकग्राउंड म्यूजिक वॉल्यूम</div>
           <input type="range" id="bgmVol" min="0" max="1" step="0.05" value="0.2">
         </div>
       </div>
@@ -197,17 +190,17 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
 <video id="vLoc" autoplay playsinline muted></video>
 <video id="vRem" autoplay playsinline></video>
 <audio id="bgmAudio" loop></audio>
-   <script>
+<script>
 const room=new URLSearchParams(location.search).get('room'),isGuest=!!room;
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 const cvR=document.getElementById('cvReel'),ctxR=cvR.getContext('2d');
 const vLoc=document.getElementById('vLoc'),vRem=document.getElementById('vRem'),bgm=document.getElementById('bgmAudio');
 let locStream,remStream,peer,activeConn,activeCall,roomId,recYT,recReel,chunksYT=[],chunksReel=[],recSec=0,recInt;
 let facing='user',muted=false,layout='solo',sLogo=true,sName=true,sQ=false,sTick=true,txYT=1280,txReel=720;
-let slideImg=null,logoImg=null,locVol=0,remVol=0,curTheme='news';
+let logoImg=null,locVol=0,remVol=0,curTheme='news';
 
 const themes={
-  news:{bg1:'#060b19',bg2:'#172554',acc:'#0388fc',acc2:'#ef4444'},
+  news:{bg1:'#060b19',bg2:'#172554',acc:'#0388fc',acc2:'#dc2626'},
   gold:{bg1:'#0c0a09',bg2:'#451a03',acc:'#fcba03',acc2:'#f59e0b'},
   cyber:{bg1:'#041418',bg2:'#083344',acc:'#1ecbe1',acc2:'#06b6d4'},
   dark:{bg1:'#050811',bg2:'#1e293b',acc:'#3b82f6',acc2:'#94a3b8'}
@@ -344,12 +337,11 @@ tog('tName',()=>sName=!sName);
 tog('tQ',()=>sQ=!sQ);
 tog('tTick',()=>sTick=!sTick);
 
-document.getElementById('slideFile').onchange=e=>{if(!e.target.files[0])return;const img=new Image();img.onload=()=>{slideImg=img;setLayout('slide')};img.src=URL.createObjectURL(e.target.files[0])};
 document.getElementById('logoFile').onchange=e=>{if(!e.target.files[0])return;const img=new Image();img.onload=()=>logoImg=img;img.src=URL.createObjectURL(e.target.files[0])};
 document.getElementById('bgmFile').onchange=e=>{if(!e.target.files[0])return;bgm.src=URL.createObjectURL(e.target.files[0]);bgm.volume=document.getElementById('bgmVol').value;bgm.play();document.getElementById('bgmPlayBtn').textContent='⏸️ Pause'};
 document.getElementById('bgmPlayBtn').onclick=()=>{if(!bgm.src)return alert('पहले MP3 चुनें');if(bgm.paused){bgm.play();document.getElementById('bgmPlayBtn').textContent='⏸️ Pause'}else{bgm.pause();document.getElementById('bgmPlayBtn').textContent='▶️ Play'}};
 document.getElementById('bgmVol').oninput=e=>bgm.volume=e.target.value;
-   function rRect(c,x,y,w,h,r){
+  function rRect(c,x,y,w,h,r){
   c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();
 }
 
@@ -369,15 +361,6 @@ function drawVid(c,v,x,y,w,h,mir,glow,col,rad=16,ph='कैमरा चाल�
   }
   c.restore();
   rRect(c,x,y,w,h,rad);c.strokeStyle=glow?'#fcba03':col;c.lineWidth=glow?6:3;c.stroke();
-}
-
-function drawCircle(c,v,cx,cy,r,mir,col){
-  const sw=v.videoWidth,sh=v.videoHeight;if(!sw)return;
-  const sc=Math.max((r*2)/sw,(r*2)/sh),nw=sw*sc,nh=sh*sc;
-  c.save();c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.clip();
-  if(mir){c.translate(cx+r,cy-r);c.scale(-1,1);c.drawImage(v,(r*2-nw)/2,(r*2-nh)/2,nw,nh)}
-  else c.drawImage(v,cx-nw/2,cy-nh/2,nw,nh);
-  c.restore();c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.strokeStyle=col;c.lineWidth=6;c.stroke();
 }
 
 function drawProTag(c,rawTxt,x,y,col){
@@ -436,7 +419,7 @@ function drawHeaderAndTicker(c,W,H,th,isR){
 setInterval(()=>{
   const th=themes[curTheme];
   const hv=isGuest?vRem:vLoc,gv=isGuest?vLoc:vRem,mir=facing==='user';
-  const hh=hv.readyState>=2,hg=gv.readyState>=2;
+  const hg=gv.readyState>=2;
   const hSpeak=(isGuest?remVol:locVol)>18,gSpeak=(isGuest?locVol:remVol)>18;
   const topH=74;
 
@@ -449,13 +432,8 @@ setInterval(()=>{
     drawVid(ctx,hv,0,0,W,H,!isGuest&&mir,false,th.acc,0,'नीचे 📷 बटन दबाकर कैमरा ऑन करें');
     drawProTag(ctx,document.getElementById('hName').value,24,botY,th.acc);
   }else if(layout==='guest'){
-    drawVid(ctx,gv,0,0,W,H,isGuest&&mir,false,'#fcba03',0,'गेस्ट के जुड़ने का इंतज़ार...');
-    drawProTag(ctx,document.getElementById('gName').value,24,botY,'#fcba03');
-  }else if(layout==='circle'){
-    if(hg)drawVid(ctx,gv,0,0,W,H,isGuest&&mir,false,'#fcba03',0);
-    else drawVid(ctx,hv,0,0,W,H,!isGuest&&mir,false,th.acc,0,'📷 कैमरा ऑन करें');
-    if(hh&&hg)drawCircle(ctx,hv,W-142,botY-88,118,!isGuest&&mir,hSpeak?'#fcba03':th.acc);
-    drawProTag(ctx,hg?document.getElementById('gName').value:document.getElementById('hName').value,24,botY,th.acc);
+    drawVid(ctx,gv,0,0,W,H,isGuest&&mir,false,'#dc2626',0,'गेस्ट के जुड़ने का इंतज़ार...');
+    drawProTag(ctx,document.getElementById('gName').value,24,botY,'#dc2626');
   }else if(layout==='desk'){
     ctx.strokeStyle='rgba(255,255,255,0.04)';ctx.lineWidth=1;
     for(let i=0;i<W;i+=50){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,H);ctx.stroke()}
@@ -463,10 +441,6 @@ setInterval(()=>{
     drawVid(ctx,gv,W-615,118,570,385,isGuest&&mir,gSpeak,th.acc2,18,'गेस्ट इंतज़ार...');
     drawProTag(ctx,document.getElementById('hName').value,45,515,th.acc);
     drawProTag(ctx,document.getElementById('gName').value,W-615,515,th.acc2);
-  }else if(layout==='slide'){
-    if(slideImg)drawVid(ctx,slideImg,0,0,W,H,false,false,th.acc,0);
-    if(hh)drawVid(ctx,hv,W-332,botY-130,310,175,!isGuest&&mir,hSpeak,th.acc,16);
-    drawProTag(ctx,document.getElementById('hName').value,24,botY,th.acc);
   }else{
     const bw=W/2-26,bh=H-topH-(sTick?76:24);
     drawVid(ctx,hv,18,topH,bw,bh,!isGuest&&mir,hSpeak,th.acc,18,'होस्ट कैमरा');
