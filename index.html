@@ -67,7 +67,7 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
   <div class="bicon" style="width:50px;height:50px;font-size:1.5rem;margin:0 auto 14px">🎙️</div>
   <h2 style="color:var(--navy);margin-bottom:6px;font-size:1.3rem">Live Studio Pro</h2>
   <p style="font-size:.85rem;color:var(--mut);margin-bottom:18px">लाइव शो में जुड़ने के लिए अपना नाम व पद लिखें</p>
-  <input type="text" id="gSelfName" placeholder="उदा. राजू परुलेकर | वरिष्ठ पत्रकार" style="width:100%;margin-bottom:14px;padding:12px">
+  <input type="text" id="gSelfName" placeholder="उदा. निखिल वागले | वरिष्ठ पत्रकार" style="width:100%;margin-bottom:14px;padding:12px">
   <button class="btn navy" id="gJoinBtn" style="width:100%;padding:14px;font-size:.92rem">📹 कैमरा चालू करें और जुड़ें</button>
   <p id="gMsg" style="color:var(--red);font-size:.82rem;font-weight:700;margin-top:12px"></p>
 </div>
@@ -126,6 +126,7 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
         <div class="ctitle">🖼️ 16:9 YouTube फ्रेम (Reels अपने आप Top-Bottom बनेगा)</div>
         <div class="g3">
           <button class="fcard active" data-l="solo"><div class="ficon"><i></i></div>Solo Host</button>
+          <button class="fcard" data-l="clean50"><div class="ficon" style="gap:0;padding:0"><i></i><i></i></div>Clean 50-50</button>
           <button class="fcard" data-l="editorial"><div class="ficon" style="border-color:#0f172a"><i></i><i></i></div>Editorial White</button>
           <button class="fcard" data-l="split"><div class="ficon"><i></i><i></i></div>Split Boxes</button>
           <button class="fcard" data-l="desk"><div class="ficon" style="padding:4px"><i></i><i></i></div>News Desk</button>
@@ -260,7 +261,7 @@ if(isGuest){
     call.on('stream',s=>{
       remStream=s;vRem.srcObject=s;vRem.play().catch(()=>{});
       document.getElementById('status').textContent='🟢 गेस्ट लाइव';
-      setLayout('editorial');
+      setLayout('clean50');
     });
     call.on('close',()=>{remStream=null;vRem.srcObject=null;document.getElementById('status').textContent='🟡 गेस्ट बाहर गए';});
   });
@@ -296,7 +297,7 @@ document.getElementById('gJoinBtn').onclick=async()=>{
       document.getElementById('appShell').style.display='flex';
       document.getElementById('camBtn').style.display='none';
       document.getElementById('status').textContent='🟢 लाइव जुड़े हैं';
-      layout='editorial';
+      layout='clean50';
     });
     activeCall.on('close',()=>endGuestSession('होस्ट ने कॉल समाप्त कर दी है।'));
   });
@@ -337,7 +338,6 @@ document.getElementById('bgmVol').oninput=e=>bgm.volume=e.target.value;
   c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();
 }
 
-// 100% फिक्स और स्थिर बॉर्डर (बिना किसी रंग बदलाव या हिलने के)
 function drawVid(c,v,x,y,w,h,mir,col,rad=14,ph='कैमरा चालू करें',lw=4){
   const sw=v.videoWidth||v.width,sh=v.videoHeight||v.height;
   c.save();rRect(c,x,y,w,h,rad);c.fillStyle='#0b1120';c.fill();c.clip();
@@ -379,8 +379,8 @@ function drawProTag(c,rawTxt,x,y,col){
   c.font='800 27px sans-serif';const w1=c.measureText(mainName).width;
   c.font='700 18px sans-serif';const w2=subRole?c.measureText(subRole).width:0;
   const boxW=Math.max(w1,w2)+44,boxH=subRole?66:46;
-  rRect(c,x,y,boxW,boxH,10);c.fillStyle='rgba(6,11,25,0.92)';c.fill();
-  rRect(c,x,y,boxW,boxH,10);c.strokeStyle='#ffffff';c.lineWidth=1.5;c.stroke();
+  rRect(c,x,y,boxW,boxH,10);c.fillStyle='rgba(6,11,25,0.88)';c.fill();
+  rRect(c,x,y,boxW,boxH,10);c.strokeStyle='rgba(255,255,255,0.4)';c.lineWidth=1.5;c.stroke();
   rRect(c,x,y,8,boxH,4);c.fillStyle=col;c.fill();
   c.fillStyle='#ffffff';c.font='800 27px sans-serif';c.fillText(mainName,x+20,y+31);
   if(subRole){c.fillStyle='#fcba03';c.font='700 18px sans-serif';c.fillText(subRole,x+20,y+55);}
@@ -403,7 +403,7 @@ function drawHeaderAndTicker(c,W,H,th,isR){
       }
     }
   }
-  if(sQ&&layout!=='editorial'){
+  if(sQ&&layout!=='editorial'&&layout!=='clean50'){
     const qt=document.getElementById('qTxt').value.trim();
     if(qt){
       const qy=sTick?H-122:H-74;
@@ -412,7 +412,7 @@ function drawHeaderAndTicker(c,W,H,th,isR){
     }
   }
   const tTxt=document.getElementById('tickTxt').value.trim();
-  if(sTick&&tTxt&&layout!=='editorial'){
+  if(sTick&&tTxt&&layout!=='editorial'&&layout!=='clean50'){
     const lw=isR?145:180;
     c.fillStyle='#dc2626';c.fillRect(0,H-54,lw,54);
     c.fillStyle='#fff';c.font='800 20px sans-serif';c.fillText('BREAKING',20,H-20);
@@ -433,7 +433,14 @@ setInterval(()=>{
 
   // 1. मुख्य 16:9 YouTube कैनवास
   const W=1280,H=720,botY=sTick?H-132:H-86;
-  if(layout==='editorial'){
+  if(layout==='clean50'){
+    // फुल-स्क्रीन 50-50 बिना बॉर्डर (Arfa Khanum / The Wire स्टाइल)
+    drawVid(ctx,hv,0,0,W/2,H,!isGuest&&mir,'#fff',0,'होस्ट कैमरा',0);
+    drawVid(ctx,gv,W/2,0,W/2,H,isGuest&&mir,'#fff',0,'गेस्ट लिंक भेजें...',0);
+    ctx.fillStyle='rgba(255,255,255,0.22)';ctx.fillRect(W/2-1,0,2,H);
+    drawProTag(ctx,document.getElementById('hName').value,24,H-82,th.acc);
+    drawProTag(ctx,document.getElementById('gName').value,W/2+24,H-82,th.acc2);
+  }else if(layout==='editorial'){
     ctx.fillStyle='#080b12';ctx.fillRect(0,0,W,H);
     const bw=596,bh=465,by=62;
     drawVid(ctx,hv,32,by,bw,bh,!isGuest&&mir,'#ffffff',0,'होस्ट कैमरा',5);
@@ -482,7 +489,13 @@ setInterval(()=>{
 
   // 2. बैकग्राउंड 9:16 Top-Bottom Reels कैनवास
   const RW=720,RH=1280;
-  if(layout==='editorial'){
+  if(layout==='clean50'){
+    drawVid(ctxR,hv,0,0,RW,RH/2,!isGuest&&mir,'#fff',0,'होस्ट कैमरा (ऊपर)',0);
+    drawVid(ctxR,gv,0,RH/2,RW,RH/2,isGuest&&mir,'#fff',0,'गेस्ट कैमरा (नीचे)',0);
+    ctxR.fillStyle='rgba(255,255,255,0.22)';ctxR.fillRect(0,RH/2-1,RW,2);
+    drawProTag(ctxR,document.getElementById('hName').value,22,RH/2-82,th.acc);
+    drawProTag(ctxR,document.getElementById('gName').value,22,RH-82,th.acc2);
+  }else if(layout==='editorial'){
     ctxR.fillStyle='#080b12';ctxR.fillRect(0,0,RW,RH);
     const bh=485,bw=RW-48;
     drawVid(ctxR,hv,24,62,bw,bh,!isGuest&&mir,'#ffffff',0,'होस्ट कैमरा (ऊपर)',5);
