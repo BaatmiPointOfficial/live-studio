@@ -11,7 +11,7 @@
 :root{--bg:#f1f5f9;--surf:#ffffff;--card:#f8fafc;--bdr:#e2e8f0;--navy:#0f172a;--red:#dc2626;--grn:#059669;--txt:#0f172a;--mut:#475569}
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:var(--bg);color:var(--txt);height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-.hdr{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--surf);border-bottom:1px solid var(--bdr);box-shadow:0 2px 8px rgba(15,23,42,.04)}
+.hdr{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;background:var(--surf);border-bottom:1px solid var(--bdr);box-shadow:0 2px 8px rgba(15,23,42,.04)}
 .brand{display:flex;align-items:center;gap:8px}
 .bicon{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--red),#991b1b);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1rem;box-shadow:0 3px 10px rgba(220,38,38,.25)}
 .hdr h1{font-size:1rem;font-weight:800;color:var(--navy);letter-spacing:-.2px}
@@ -20,18 +20,28 @@ body{background:var(--bg);color:var(--txt);height:100dvh;display:flex;flex-direc
 .rec-pill{display:none;align-items:center;gap:5px;background:#fef2f2;color:var(--red);padding:4px 10px;border-radius:20px;font-size:.74rem;font-weight:800;border:1px solid #fecaca}
 .dot{width:7px;height:7px;background:var(--red);border-radius:50%;animation:blk 1s infinite}
 @keyframes blk{50%{opacity:.2}}
+
 .stage-wrap{padding:10px 12px;background:#e2e8f0;display:flex;flex-direction:column;align-items:center;gap:9px;border-bottom:1px solid #cbd5e1}
 .stage{width:100%;max-width:680px;aspect-ratio:16/9;background:#0f172a;border-radius:14px;overflow:hidden;border:2px solid var(--navy);box-shadow:0 10px 26px rgba(15,23,42,.22)}
 canvas#cv{width:100%;height:100%;display:block}
-.dock{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;background:var(--surf);padding:6px 12px;border-radius:30px;border:1px solid #cbd5e1;box-shadow:0 4px 14px rgba(15,23,42,.08)}
-.dbtn{width:38px;height:38px;border-radius:50%;border:1px solid #cbd5e1;background:#f1f5f9;color:var(--navy);font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;text-decoration:none}
-.dbtn:active{transform:scale(.92)}
+
+/* Broadcast Pill Switcher Dock */
+.dock{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--surf);padding:7px 11px;border-radius:16px;border:1px solid #cbd5e1;box-shadow:0 4px 14px rgba(15,23,42,.08)}
+.dock svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.dbtn{min-width:52px;height:48px;border-radius:11px;border:1px solid #e2e8f0;background:#f8fafc;color:var(--navy);font-size:.66rem;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transition:.15s;padding:0 8px}
+.dbtn:active{transform:scale(.94)}
 .dbtn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .dbtn.off{background:var(--red);color:#fff;border-color:var(--red)}
-.dbtn.rec{background:var(--red);color:#fff;border:none;width:auto;padding:0 16px;border-radius:22px;font-size:.78rem;font-weight:800;gap:5px;box-shadow:0 3px 10px rgba(220,38,38,.3)}
-.dbtn.save{background:var(--grn);color:#fff;border:none;width:auto;padding:0 13px;border-radius:22px;font-size:.75rem;font-weight:800;gap:4px;display:none}
-.dbtn.save-reel{background:var(--navy);color:#fff;border:none;width:auto;padding:0 13px;border-radius:22px;font-size:.75rem;font-weight:800;gap:4px;display:none}
-.dbtn.leave{background:var(--red);color:#fff;border:none;width:auto;padding:0 18px;height:42px;border-radius:22px;font-size:.86rem;font-weight:800;gap:6px;display:none;box-shadow:0 4px 14px rgba(220,38,38,.35)}
+.dbtn.rec{background:var(--red);color:#fff;border:none;flex-direction:row;padding:0 16px;font-size:.82rem;gap:6px;box-shadow:0 4px 12px rgba(220,38,38,.3)}
+.dbtn.stop{display:none;background:var(--navy);color:#fff;border:none;flex-direction:row;padding:0 16px;font-size:.82rem;gap:6px}
+.dbtn.leave{display:none;background:var(--red);color:#fff;border:none;flex-direction:row;padding:0 18px;font-size:.84rem;gap:6px;box-shadow:0 4px 14px rgba(220,38,38,.35)}
+
+/* Clean Download Bar */
+.dl-bar{display:none;gap:8px;width:100%;max-width:440px}
+.dl-link{flex:1;padding:9px 10px;border-radius:11px;font-size:.76rem;font-weight:800;text-decoration:none;color:#fff;display:flex;align-items:center;justify-content:center;gap:5px;box-shadow:0 3px 10px rgba(15,23,42,.15)}
+.dl-yt{background:var(--grn)}
+.dl-rl{background:var(--navy)}
+
 .body{flex:1;overflow-y:auto;padding:12px;max-width:720px;width:100%;margin:0 auto}
 .pane{display:none;flex-direction:column;gap:11px}
 .pane.active{display:flex}
@@ -88,15 +98,34 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
   <section class="stage-wrap">
     <div class="stage"><canvas id="cv" width="1280" height="720"></canvas></div>
     <canvas id="cvReel" width="720" height="1280" style="position:fixed;width:1px;height:1px;opacity:0.01;pointer-events:none"></canvas>
+
     <div class="dock">
-      <button class="dbtn on" id="camBtn" title="Camera">📷</button>
-      <button class="dbtn" id="flipBtn" title="Flip Camera">🔄</button>
-      <button class="dbtn on" id="micBtn" title="Microphone">🎤</button>
-      <button class="dbtn rec" id="recBtn">🔴 REC</button>
-      <button class="dbtn" id="stopBtn" style="display:none;background:var(--navy);color:#fff;border:none;width:auto;padding:0 15px;border-radius:22px;font-size:.8rem;font-weight:800">⏹️ STOP</button>
-      <a class="dbtn save" id="dlBtn" download="youtube-16x9.webm">⬇️ 16:9 YT</a>
-      <a class="dbtn save-reel" id="dlReelBtn" download="reels-9x16.webm">⬇️ 9:16 Reel</a>
+      <button class="dbtn on" id="camBtn" title="Camera">
+        <svg viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        <span>Cam</span>
+      </button>
+      <button class="dbtn" id="flipBtn" title="Flip Camera">
+        <svg viewBox="0 0 24 24"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+        <span>Flip</span>
+      </button>
+      <button class="dbtn on" id="micBtn" title="Microphone">
+        <svg id="micSvg" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+        <span id="micLbl">Mic</span>
+      </button>
+      <button class="dbtn rec" id="recBtn">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="currentColor"/></svg>
+        <span>REC</span>
+      </button>
+      <button class="dbtn stop" id="stopBtn">
+        <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
+        <span>STOP</span>
+      </button>
       <button class="dbtn leave" id="leaveBtn">📞 कॉल काटें / End Call</button>
+    </div>
+
+    <div class="dl-bar" id="dlBar">
+      <a class="dl-link dl-yt" id="dlBtn" download="youtube-16x9.webm">⬇️ YouTube (16:9)</a>
+      <a class="dl-link dl-rl" id="dlReelBtn" download="reels-9x16.webm">⬇️ Reels (9:16)</a>
     </div>
   </section>
 
@@ -202,7 +231,7 @@ ctxR.imageSmoothingEnabled=true;ctxR.imageSmoothingQuality='high';
 const vLoc=document.getElementById('vLoc'),vRem=document.getElementById('vRem'),bgm=document.getElementById('bgmAudio');
 let locStream,remStream,peer,activeConn,activeCall,roomId,recYT,recReel,chunksYT=[],chunksReel=[],recSec=0,recInt;
 let facing='user',muted=false,layout='solo',sLogo=true,sName=true,sQ=false,sTick=true,txYT=1280,txReel=720;
-let logoImg=null,curTheme='news';
+let logoImg=null,curTheme='news',lastDraw=0;
 
 const themes={
   news:{bg1:'#060b19',bg2:'#172554',acc:'#0388fc',acc2:'#dc2626'},
@@ -210,6 +239,9 @@ const themes={
   cyber:{bg1:'#041418',bg2:'#083344',acc:'#1ecbe1',acc2:'#06b6d4'},
   dark:{bg1:'#050811',bg2:'#1e293b',acc:'#3b82f6',acc2:'#94a3b8'}
 };
+
+// WebRTC HD Bandwidth Cap (2.5 Mbps Max — अच्छे नेटवर्क पर HD और 4G पर बिना रुके कॉल)
+const boostHD=sdp=>sdp.replace(/a=mid:video\r\n/g,'a=mid:video\r\nb=AS:2500\r\n');
 
 ['brandTxt','hName','tickTxt'].forEach(id=>{
   const el=document.getElementById(id),saved=localStorage.getItem('sp_'+id);
@@ -241,7 +273,7 @@ if(isGuest){
   document.getElementById('appShell').style.display='none';
   document.getElementById('gBox').style.display='block';
   ['inviteCard','recBtn','bottomNav','dualTag'].forEach(id=>document.getElementById(id).style.display='none');
-  document.getElementById('leaveBtn').style.display='inline-flex';
+  document.getElementById('leaveBtn').style.display='flex';
 }else{
   roomId='bp-'+Math.random().toString(36).slice(2,8);
   peer=new Peer(roomId);
@@ -257,7 +289,7 @@ if(isGuest){
   peer.on('call',async call=>{
     activeCall=call;
     if(!locStream)await startCam();
-    call.answer(locStream);
+    call.answer(locStream,{sdpTransform:boostHD});
     call.on('stream',s=>{
       remStream=s;vRem.srcObject=s;vRem.play().catch(()=>{});
       document.getElementById('status').textContent='🟢 गेस्ट लाइव';
@@ -290,7 +322,7 @@ document.getElementById('gJoinBtn').onclick=async()=>{
     activeConn=peer.connect(room);
     activeConn.on('open',()=>activeConn.send({name}));
     activeConn.on('close',()=>endGuestSession('होस्ट ने लाइव शो समाप्त कर दिया है।'));
-    activeCall=peer.call(room,locStream);
+    activeCall=peer.call(room,locStream,{sdpTransform:boostHD});
     activeCall.on('stream',s=>{
       remStream=s;vRem.srcObject=s;vRem.play().catch(()=>{});
       document.getElementById('gBox').style.display='none';
@@ -306,7 +338,7 @@ document.getElementById('gJoinBtn').onclick=async()=>{
 async function startCam(){
   if(locStream)locStream.getTracks().forEach(t=>t.stop());
   try{
-    locStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1920,min:1280},height:{ideal:1080,min:720}},audio:{echoCancellation:true,noiseSuppression:true}});
+    locStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}},audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
     vLoc.srcObject=locStream;await vLoc.play();
     document.getElementById('camBtn').classList.add('on');
   }catch(e){alert('कृपया कैमरा और माइक की अनुमति दें');}
@@ -317,8 +349,12 @@ document.getElementById('flipBtn').onclick=()=>{facing=facing==='user'?'environm
 document.getElementById('micBtn').onclick=()=>{
   if(!locStream)return;muted=!muted;
   locStream.getAudioTracks().forEach(t=>t.enabled=!muted);
-  const mb=document.getElementById('micBtn');
-  mb.textContent=muted?'🔇':'🎤';mb.classList.toggle('off',muted);mb.classList.toggle('on',!muted);
+  const mb=document.getElementById('micBtn'),lbl=document.getElementById('micLbl'),svg=document.getElementById('micSvg');
+  mb.classList.toggle('off',muted);mb.classList.toggle('on',!muted);
+  lbl.textContent=muted?'Muted':'Mic';
+  svg.innerHTML=muted
+    ?'<line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/><line x1="12" y1="19" x2="12" y2="23"/>'
+    :'<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/>';
 };
 
 function setLayout(l){layout=l;document.querySelectorAll('[data-l]').forEach(b=>b.classList.toggle('active',b.dataset.l===l))}
@@ -338,7 +374,7 @@ document.getElementById('bgmVol').oninput=e=>bgm.volume=e.target.value;
   c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();
 }
 
-function drawVid(c,v,x,y,w,h,mir,col,rad=14,ph='कैमरा चालू करें',lw=4){
+function drawVid(c,v,x,y,w,h,mir,col,rad=14,ph='Cam बटन दबाएं',lw=4){
   const sw=v.videoWidth||v.width,sh=v.videoHeight||v.height;
   c.save();rRect(c,x,y,w,h,rad);c.fillStyle='#0b1120';c.fill();c.clip();
   if(sw){
@@ -425,7 +461,8 @@ function drawHeaderAndTicker(c,W,H,th,isR){
   }
 }
 
-setInterval(()=>{
+function renderFrame(){
+  lastDraw=Date.now();
   const th=themes[curTheme];
   const hv=isGuest?vRem:vLoc,gv=isGuest?vLoc:vRem,mir=facing==='user';
   const hg=gv.readyState>=2;
@@ -434,7 +471,6 @@ setInterval(()=>{
   // 1. मुख्य 16:9 YouTube कैनवास
   const W=1280,H=720,botY=sTick?H-132:H-86;
   if(layout==='clean50'){
-    // फुल-स्क्रीन 50-50 बिना बॉर्डर (Arfa Khanum / The Wire स्टाइल)
     drawVid(ctx,hv,0,0,W/2,H,!isGuest&&mir,'#fff',0,'होस्ट कैमरा',0);
     drawVid(ctx,gv,W/2,0,W/2,H,isGuest&&mir,'#fff',0,'गेस्ट लिंक भेजें...',0);
     ctx.fillStyle='rgba(255,255,255,0.22)';ctx.fillRect(W/2-1,0,2,H);
@@ -465,7 +501,7 @@ setInterval(()=>{
     const g1=ctx.createLinearGradient(0,0,W,H);g1.addColorStop(0,th.bg1);g1.addColorStop(1,th.bg2);
     ctx.fillStyle=g1;ctx.fillRect(0,0,W,H);
     if(layout==='solo'){
-      drawVid(ctx,hv,0,0,W,H,!isGuest&&mir,th.acc,0,'नीचे 📷 बटन दबाकर कैमरा ऑन करें',0);
+      drawVid(ctx,hv,0,0,W,H,!isGuest&&mir,th.acc,0,'नीचे Cam बटन दबाकर कैमरा ऑन करें',0);
       drawProTag(ctx,document.getElementById('hName').value,24,botY,th.acc);
     }else if(layout==='guest'){
       drawVid(ctx,gv,0,0,W,H,isGuest&&mir,'#dc2626',0,'गेस्ट के जुड़ने का इंतज़ार...',0);
@@ -520,7 +556,7 @@ setInterval(()=>{
     const g2=ctxR.createLinearGradient(0,0,RW,RH);g2.addColorStop(0,th.bg1);g2.addColorStop(1,th.bg2);
     ctxR.fillStyle=g2;ctxR.fillRect(0,0,RW,RH);
     if(layout==='solo'&&!hg){
-      drawVid(ctxR,hv,0,0,RW,RH,!isGuest&&mir,th.acc,0,'📷 कैमरा ऑन करें',0);
+      drawVid(ctxR,hv,0,0,RW,RH,!isGuest&&mir,th.acc,0,'Cam ऑन करें',0);
       drawProTag(ctxR,document.getElementById('hName').value,24,sTick?RH-132:RH-86,th.acc);
     }else{
       const availH=RH-topH-(sTick?76:24),bh=(availH-16)/2,bw=RW-32;
@@ -531,12 +567,16 @@ setInterval(()=>{
     }
   }
   drawHeaderAndTicker(ctxR,RW,RH,th,true);
-},33);
+}
+
+// Smooth requestAnimationFrame + Background Fallback
+function loop(){renderFrame();requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+setInterval(()=>{if(Date.now()-lastDraw>90)renderFrame();},100);
 
 document.getElementById('recBtn').onclick=()=>{
-  if(!locStream)return alert('पहले 📷 बटन से कैमरा ऑन करें');
-  document.getElementById('dlBtn').style.display='none';
-  document.getElementById('dlReelBtn').style.display='none';
+  if(!locStream)return alert('पहले Cam बटन से कैमरा ऑन करें');
+  document.getElementById('dlBar').style.display='none';
   const ac=new (window.AudioContext||window.webkitAudioContext)(),dest=ac.createMediaStreamDestination();
   if(locStream.getAudioTracks().length)ac.createMediaStreamSource(locStream).connect(dest);
   if(remStream&&remStream.getAudioTracks().length)ac.createMediaStreamSource(remStream).connect(dest);
@@ -547,26 +587,24 @@ document.getElementById('recBtn').onclick=()=>{
   const stReel=new MediaStream([...cvR.captureStream(30).getVideoTracks(),...audTracks]);
 
   chunksYT=[];chunksReel=[];
-  recYT=new MediaRecorder(stYT,{videoBitsPerSecond:6000000});
-  recReel=new MediaRecorder(stReel,{videoBitsPerSecond:6000000});
+  recYT=new MediaRecorder(stYT,{videoBitsPerSecond:5000000});
+  recReel=new MediaRecorder(stReel,{videoBitsPerSecond:4000000});
 
   recYT.ondataavailable=e=>{if(e.data.size)chunksYT.push(e.data)};
   recReel.ondataavailable=e=>{if(e.data.size)chunksReel.push(e.data)};
 
   recYT.onstop=()=>{
-    const dl=document.getElementById('dlBtn');
-    dl.href=URL.createObjectURL(new Blob(chunksYT,{type:'video/webm'}));
-    dl.style.display='inline-flex';
+    document.getElementById('dlBtn').href=URL.createObjectURL(new Blob(chunksYT,{type:'video/webm'}));
+    document.getElementById('dlBar').style.display='flex';
   };
   recReel.onstop=()=>{
-    const dlR=document.getElementById('dlReelBtn');
-    dlR.href=URL.createObjectURL(new Blob(chunksReel,{type:'video/webm'}));
-    dlR.style.display='inline-flex';
+    document.getElementById('dlReelBtn').href=URL.createObjectURL(new Blob(chunksReel,{type:'video/webm'}));
+    document.getElementById('dlBar').style.display='flex';
   };
 
   recYT.start();recReel.start();
   document.getElementById('recBtn').style.display='none';
-  document.getElementById('stopBtn').style.display='inline-flex';
+  document.getElementById('stopBtn').style.display='flex';
   document.getElementById('recBadge').style.display='flex';
   recSec=0;recInt=setInterval(()=>{recSec++;document.getElementById('recTime').textContent=String(Math.floor(recSec/60)).padStart(2,'0')+':'+String(recSec%60).padStart(2,'0')},1000);
 };
@@ -576,7 +614,7 @@ document.getElementById('stopBtn').onclick=()=>{
   if(recReel&&recReel.state==='recording')recReel.stop();
   clearInterval(recInt);
   document.getElementById('stopBtn').style.display='none';
-  document.getElementById('recBtn').style.display='inline-flex';
+  document.getElementById('recBtn').style.display='flex';
   document.getElementById('recBadge').style.display='none';
 };
 
