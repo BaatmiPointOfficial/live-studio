@@ -80,7 +80,7 @@ input[type=range]{width:100%;accent-color:var(--red)}
 video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
 </style>
 </head>
-<body>
+  <body>
 
 <div class="gbox" id="gBox">
   <div class="bicon" style="width:50px;height:50px;font-size:1.5rem;margin:0 auto 14px">🎙️</div>
@@ -181,6 +181,12 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
           <button class="tchip" data-t="dark" style="background:linear-gradient(135deg,#090d16,#1e293b)">🌑 Midnight Pro</button>
         </div>
       </div>
+
+      <div style="text-align:center;font-size:.75rem;color:var(--mut);padding:4px 0 8px">
+        <a href="about.html" style="color:var(--navy);font-weight:700;text-decoration:none">ℹ️ Guide</a> • 
+        <a href="privacy.html" style="color:var(--navy);font-weight:700;text-decoration:none">🔒 Privacy</a> • 
+        <a href="terms.html" style="color:var(--navy);font-weight:700;text-decoration:none">📜 Terms</a>
+      </div>
     </div>
 
     <div class="pane" id="tab-frames">
@@ -255,7 +261,7 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
 <video id="vLoc" autoplay playsinline muted></video>
 <video id="vRem" autoplay playsinline></video>
 <audio id="bgmAudio" loop></audio>
-<script>
+    <script>
 // अपना WhatsApp नंबर यहाँ डालें (91 के साथ, बिना + के)
 const ADMIN_WA = '919800000000';
 const VALID_KEYS = ['PRO-LIVE-2026','STUDIO-VIP-99','BAATMI-PRO-01','NEWS-PRO-2026'];
@@ -453,7 +459,7 @@ document.getElementById('bgmPickBtn').onclick=()=>{
 document.getElementById('bgmFile').onchange=e=>{if(!e.target.files[0])return;bgm.src=URL.createObjectURL(e.target.files[0]);bgm.volume=document.getElementById('bgmVol').value;bgm.play();document.getElementById('bgmPlayBtn').textContent='⏸️ Pause'};
 document.getElementById('bgmPlayBtn').onclick=()=>{if(!bgm.src)return alert('पहले MP3 चुनें');if(bgm.paused){bgm.play();document.getElementById('bgmPlayBtn').textContent='⏸️ Pause'}else{bgm.pause();document.getElementById('bgmPlayBtn').textContent='▶️ Play'}};
 document.getElementById('bgmVol').oninput=e=>bgm.volume=e.target.value;
-  function rRect(c,x,y,w,h,r){
+      function rRect(c,x,y,w,h,r){
   c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();
 }
 
@@ -510,7 +516,7 @@ function drawHeaderAndTicker(c,W,H,th,isR){
   c.beginPath();c.arc(35,32,5.5,0,Math.PI*2);c.fillStyle='#fff';c.fill();
   c.font='800 17px sans-serif';c.fillText('LIVE',49,38);
 
-  // Free User Watermark (Viral Marketing)
+  // Free User Watermark
   if(!isPro){
     c.fillStyle='rgba(15,23,42,0.68)';rRect(c,116,16,178,30,6);c.fill();
     c.fillStyle='#f8fafc';c.font='700 14px sans-serif';c.fillText('Studio Pro • Free',128,36);
@@ -711,3 +717,4 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch
 </script>
 </body>
 </html>
+
