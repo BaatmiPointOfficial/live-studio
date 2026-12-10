@@ -8,16 +8,18 @@
 <link rel="manifest" href="manifest.json">
 <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 <style>
-:root{--bg:#f1f5f9;--surf:#ffffff;--card:#f8fafc;--bdr:#e2e8f0;--navy:#0f172a;--red:#dc2626;--grn:#059669;--txt:#0f172a;--mut:#475569}
+:root{--bg:#f1f5f9;--surf:#ffffff;--card:#f8fafc;--bdr:#e2e8f0;--navy:#0f172a;--red:#dc2626;--grn:#059669;--gold:#d97706;--txt:#0f172a;--mut:#475569}
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:var(--bg);color:var(--txt);height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-.hdr{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;background:var(--surf);border-bottom:1px solid var(--bdr);box-shadow:0 2px 8px rgba(15,23,42,.04)}
-.brand{display:flex;align-items:center;gap:8px}
-.bicon{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--red),#991b1b);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1rem;box-shadow:0 3px 10px rgba(220,38,38,.25)}
-.hdr h1{font-size:1rem;font-weight:800;color:var(--navy);letter-spacing:-.2px}
-.pill{font-size:.66rem;padding:3px 9px;border-radius:20px;background:#ecfdf5;color:var(--grn);font-weight:700;border:1px solid #a7f3d0}
-.dual-tag{font-size:.68rem;color:var(--navy);background:#e2e8f0;border:1px solid #cbd5e1;padding:4px 9px;border-radius:20px;font-weight:700}
-.rec-pill{display:none;align-items:center;gap:5px;background:#fef2f2;color:var(--red);padding:4px 10px;border-radius:20px;font-size:.74rem;font-weight:800;border:1px solid #fecaca}
+.hdr{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:var(--surf);border-bottom:1px solid var(--bdr);box-shadow:0 2px 8px rgba(15,23,42,.04)}
+.brand{display:flex;align-items:center;gap:7px}
+.bicon{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--red),#991b1b);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.95rem;box-shadow:0 3px 10px rgba(220,38,38,.25)}
+.hdr h1{font-size:.96rem;font-weight:800;color:var(--navy);letter-spacing:-.2px}
+.pill{font-size:.64rem;padding:3px 8px;border-radius:20px;background:#ecfdf5;color:var(--grn);font-weight:700;border:1px solid #a7f3d0}
+.pro-badge{font-size:.68rem;padding:4px 10px;border-radius:20px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;font-weight:800;border:none;cursor:pointer;box-shadow:0 2px 8px rgba(217,119,6,.3)}
+.pro-badge.unlocked{background:#059669;box-shadow:none}
+.inst-btn{font-size:.68rem;padding:4px 9px;border-radius:20px;background:var(--navy);color:#fff;font-weight:700;border:none;cursor:pointer}
+.rec-pill{display:none;align-items:center;gap:5px;background:#fef2f2;color:var(--red);padding:4px 9px;border-radius:20px;font-size:.72rem;font-weight:800;border:1px solid #fecaca}
 .dot{width:7px;height:7px;background:var(--red);border-radius:50%;animation:blk 1s infinite}
 @keyframes blk{50%{opacity:.2}}
 
@@ -36,7 +38,6 @@ canvas#cv{width:100%;height:100%;display:block}
 .dbtn.stop{display:none;background:var(--navy);color:#fff;border:none;flex-direction:row;padding:0 16px;font-size:.82rem;gap:6px}
 .dbtn.leave{display:none;background:var(--red);color:#fff;border:none;flex-direction:row;padding:0 18px;font-size:.84rem;gap:6px;box-shadow:0 4px 14px rgba(220,38,38,.35)}
 
-/* Clean Download Bar */
 .dl-bar{display:none;gap:8px;width:100%;max-width:440px}
 .dl-link{flex:1;padding:9px 10px;border-radius:11px;font-size:.76rem;font-weight:800;text-decoration:none;color:#fff;display:flex;align-items:center;justify-content:center;gap:5px;box-shadow:0 3px 10px rgba(15,23,42,.15)}
 .dl-yt{background:var(--grn)}
@@ -68,6 +69,14 @@ input[type=range]{width:100%;accent-color:var(--red)}
 .nitem span{font-size:1.18rem}
 .nitem.active{color:var(--red)}
 .gbox{display:none;max-width:390px;margin:45px auto;padding:28px 22px;background:var(--surf);border-radius:18px;border:2px solid var(--navy);text-align:center;box-shadow:0 16px 40px rgba(15,23,42,.15)}
+
+/* Pro Upgrade Modal */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.72);z-index:50;align-items:center;justify-content:center;padding:16px}
+.modal{background:#fff;border-radius:18px;max-width:400px;width:100%;padding:22px;border:2px solid var(--navy);box-shadow:0 20px 50px rgba(0,0,0,.3);text-align:center}
+.modal h3{font-size:1.2rem;color:var(--navy);margin-bottom:6px}
+.modal p{font-size:.82rem;color:var(--mut);line-height:1.45;margin-bottom:14px}
+.plan-box{background:#fffbeb;border:1.5px solid #f59e0b;border-radius:12px;padding:12px;margin-bottom:14px;text-align:left;font-size:.8rem;color:#78350f}
+.plan-box li{margin:4px 0 4px 16px;font-weight:600}
 video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
 </style>
 </head>
@@ -82,6 +91,29 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
   <p id="gMsg" style="color:var(--red);font-size:.82rem;font-weight:700;margin-top:12px"></p>
 </div>
 
+<!-- Pro License Key Modal -->
+<div class="modal-bg" id="proModal">
+  <div class="modal">
+    <div style="font-size:2rem;margin-bottom:6px">👑</div>
+    <h3>Studio Pro अनलॉक करें</h3>
+    <p>वॉटरमार्क हटाएं और अपने चैनल का कस्टम PNG लोगो व बैकग्राउंड म्यूजिक चालू करें।</p>
+    <div class="plan-box">
+      <div style="font-weight:800;font-size:.86rem;color:#92400e;margin-bottom:4px">🔥 Founder Launch Offer:</div>
+      <ul>
+        <li>मासिक प्लान: <b>₹499 / महीना</b></li>
+        <li>वार्षिक प्लान: <b>₹1,499 / साल</b> (बचत ₹4,489)</li>
+        <li>100% वॉटरमार्क फ्री + कस्टम PNG लोगो</li>
+      </ul>
+    </div>
+    <button class="btn wa" id="buyWaBtn" style="width:100%;padding:12px;margin-bottom:12px;font-size:.86rem">📲 WhatsApp पर License Key लें</button>
+    <div class="row" style="margin-bottom:10px">
+      <input type="text" id="keyInput" placeholder="यहाँ Key डालें (उदा. PRO-LIVE-2026)" style="text-transform:uppercase">
+      <button class="btn navy" id="activateKeyBtn">Unlock</button>
+    </div>
+    <button class="btn" onclick="document.getElementById('proModal').style.display='none'" style="width:100%;font-size:.76rem">अभी फ्री वर्ज़न ही चलाएं</button>
+  </div>
+</div>
+
 <div id="appShell" style="display:flex;flex-direction:column;height:100dvh">
   <header class="hdr">
     <div class="brand">
@@ -90,7 +122,8 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
       <span class="pill" id="status">तैयार</span>
     </div>
     <div style="display:flex;align-items:center;gap:6px">
-      <span class="dual-tag" id="dualTag">🎬 16:9 + 9:16 Dual</span>
+      <button class="inst-btn" id="installBtn">📲 Install</button>
+      <button class="pro-badge" id="proBtn">👑 Go Pro</button>
       <div class="rec-pill" id="recBadge"><span class="dot"></span><span id="recTime">00:00</span></div>
     </div>
   </header>
@@ -172,7 +205,7 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
           <button class="btn grn" id="tLogo">Logo: ON</button>
         </div>
         <div class="row" style="margin-top:9px">
-          <label class="btn" style="flex:1;border:1.5px dashed var(--navy);color:var(--navy);background:#fff" for="logoFile">🖼️ PNG लोगो अपलोड करें</label>
+          <button class="btn" id="logoPickBtn" style="flex:1;border:1.5px dashed var(--navy);color:var(--navy);background:#fff">🖼️ PNG लोगो अपलोड करें <span id="lockLogo">🔒 Pro</span></button>
           <input type="file" id="logoFile" accept="image/*">
         </div>
       </div>
@@ -199,7 +232,7 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
       <div class="card">
         <div class="ctitle">🎵 बैकग्राउंड न्यूज़ / पॉडकास्ट म्यूजिक</div>
         <div class="row">
-          <label class="btn navy" style="flex:1" for="bgmFile">📁 MP3 म्यूजिक चुनें</label>
+          <button class="btn navy" id="bgmPickBtn" style="flex:1">📁 MP3 म्यूजिक चुनें <span id="lockBgm">🔒 Pro</span></button>
           <input type="file" id="bgmFile" accept="audio/*">
           <button class="btn" id="bgmPlayBtn">▶️ Play</button>
         </div>
@@ -223,6 +256,10 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
 <video id="vRem" autoplay playsinline></video>
 <audio id="bgmAudio" loop></audio>
 <script>
+// अपना WhatsApp नंबर यहाँ डालें (91 के साथ, बिना + के)
+const ADMIN_WA = '919800000000';
+const VALID_KEYS = ['PRO-LIVE-2026','STUDIO-VIP-99','BAATMI-PRO-01','NEWS-PRO-2026'];
+
 const room=new URLSearchParams(location.search).get('room'),isGuest=!!room;
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 const cvR=document.getElementById('cvReel'),ctxR=cvR.getContext('2d');
@@ -231,7 +268,44 @@ ctxR.imageSmoothingEnabled=true;ctxR.imageSmoothingQuality='high';
 const vLoc=document.getElementById('vLoc'),vRem=document.getElementById('vRem'),bgm=document.getElementById('bgmAudio');
 let locStream,remStream,peer,activeConn,activeCall,roomId,recYT,recReel,chunksYT=[],chunksReel=[],recSec=0,recInt;
 let facing='user',muted=false,layout='solo',sLogo=true,sName=true,sQ=false,sTick=true,txYT=1280,txReel=720;
-let logoImg=null,curTheme='news',lastDraw=0;
+let logoImg=null,curTheme='news',lastDraw=0,deferredPrompt=null;
+let isPro=localStorage.getItem('sp_pro')==='1';
+
+function updateProUI(){
+  const pb=document.getElementById('proBtn');
+  if(isPro){
+    pb.textContent='✅ PRO';pb.classList.add('unlocked');
+    document.getElementById('lockLogo').style.display='none';
+    document.getElementById('lockBgm').style.display='none';
+  }
+}
+updateProUI();
+
+document.getElementById('proBtn').onclick=()=>{
+  if(isPro)return alert('आपका Studio Pro प्लान पहले से सक्रिय है! धन्यवाद।');
+  document.getElementById('proModal').style.display='flex';
+};
+document.getElementById('buyWaBtn').onclick=()=>{
+  const txt=encodeURIComponent('नमस्ते! मुझे Live Studio Pro की License Key खरीदनी है। कृपया पेमेंट डिटेल्स भेजें।');
+  window.open(`https://wa.me/${ADMIN_WA}?text=${txt}`,'_blank');
+};
+document.getElementById('activateKeyBtn').onclick=()=>{
+  const val=document.getElementById('keyInput').value.trim().toUpperCase();
+  if(VALID_KEYS.includes(val)||/^PRO-[A-Z0-9]{4}-2026$/.test(val)){
+    isPro=true;localStorage.setItem('sp_pro','1');updateProUI();
+    document.getElementById('proModal').style.display='none';
+    alert('🎉 बधाई हो! Studio Pro अनलॉक हो गया है। अब वॉटरमार्क हट गया है और सभी फीचर्स चालू हैं।');
+  }else{
+    alert('❌ गलत License Key! कृपया सही Key डालें या WhatsApp पर प्राप्त करें।');
+  }
+};
+
+// PWA Install Prompt
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;});
+document.getElementById('installBtn').onclick=async()=>{
+  if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;}
+  else alert('मोबाइल में ऐप इंस्टॉल करने के लिए ऊपर Chrome के 3 डॉट्स (⋮) दबाएं और "Add to Home screen / Install app" चुनें।');
+};
 
 const themes={
   news:{bg1:'#060b19',bg2:'#172554',acc:'#0388fc',acc2:'#dc2626'},
@@ -240,7 +314,6 @@ const themes={
   dark:{bg1:'#050811',bg2:'#1e293b',acc:'#3b82f6',acc2:'#94a3b8'}
 };
 
-// WebRTC HD Bandwidth Cap (2.5 Mbps Max — अच्छे नेटवर्क पर HD और 4G पर बिना रुके कॉल)
 const boostHD=sdp=>sdp.replace(/a=mid:video\r\n/g,'a=mid:video\r\nb=AS:2500\r\n');
 
 ['brandTxt','hName','tickTxt'].forEach(id=>{
@@ -272,7 +345,7 @@ function endGuestSession(msg){
 if(isGuest){
   document.getElementById('appShell').style.display='none';
   document.getElementById('gBox').style.display='block';
-  ['inviteCard','recBtn','bottomNav','dualTag'].forEach(id=>document.getElementById(id).style.display='none');
+  ['inviteCard','recBtn','bottomNav','proBtn','installBtn'].forEach(id=>document.getElementById(id).style.display='none');
   document.getElementById('leaveBtn').style.display='flex';
 }else{
   roomId='bp-'+Math.random().toString(36).slice(2,8);
@@ -366,7 +439,17 @@ tog('tName',()=>sName=!sName);
 tog('tQ',()=>sQ=!sQ);
 tog('tTick',()=>sTick=!sTick);
 
+// Pro-Gated Logo & BGM
+document.getElementById('logoPickBtn').onclick=()=>{
+  if(!isPro){document.getElementById('proModal').style.display='flex';return;}
+  document.getElementById('logoFile').click();
+};
 document.getElementById('logoFile').onchange=e=>{if(!e.target.files[0])return;const img=new Image();img.onload=()=>logoImg=img;img.src=URL.createObjectURL(e.target.files[0])};
+
+document.getElementById('bgmPickBtn').onclick=()=>{
+  if(!isPro){document.getElementById('proModal').style.display='flex';return;}
+  document.getElementById('bgmFile').click();
+};
 document.getElementById('bgmFile').onchange=e=>{if(!e.target.files[0])return;bgm.src=URL.createObjectURL(e.target.files[0]);bgm.volume=document.getElementById('bgmVol').value;bgm.play();document.getElementById('bgmPlayBtn').textContent='⏸️ Pause'};
 document.getElementById('bgmPlayBtn').onclick=()=>{if(!bgm.src)return alert('पहले MP3 चुनें');if(bgm.paused){bgm.play();document.getElementById('bgmPlayBtn').textContent='⏸️ Pause'}else{bgm.pause();document.getElementById('bgmPlayBtn').textContent='▶️ Play'}};
 document.getElementById('bgmVol').oninput=e=>bgm.volume=e.target.value;
@@ -426,8 +509,15 @@ function drawHeaderAndTicker(c,W,H,th,isR){
   rRect(c,18,14,90,36,7);c.fillStyle='#dc2626';c.fill();
   c.beginPath();c.arc(35,32,5.5,0,Math.PI*2);c.fillStyle='#fff';c.fill();
   c.font='800 17px sans-serif';c.fillText('LIVE',49,38);
+
+  // Free User Watermark (Viral Marketing)
+  if(!isPro){
+    c.fillStyle='rgba(15,23,42,0.68)';rRect(c,116,16,178,30,6);c.fill();
+    c.fillStyle='#f8fafc';c.font='700 14px sans-serif';c.fillText('Studio Pro • Free',128,36);
+  }
+
   if(sLogo){
-    if(logoImg){
+    if(isPro&&logoImg){
       const lh=48,lw=(logoImg.width/logoImg.height)*lh;c.drawImage(logoImg,W-lw-20,10,lw,lh);
     }else{
       const bTxt=document.getElementById('brandTxt').value.trim();
@@ -569,7 +659,6 @@ function renderFrame(){
   drawHeaderAndTicker(ctxR,RW,RH,th,true);
 }
 
-// Smooth requestAnimationFrame + Background Fallback
 function loop(){renderFrame();requestAnimationFrame(loop);}
 requestAnimationFrame(loop);
 setInterval(()=>{if(Date.now()-lastDraw>90)renderFrame();},100);
