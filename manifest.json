@@ -1,25 +1,22 @@
 {
-  "name": "Live Studio Pro - Broadcast & Reels",
+  "name": "Live Studio Pro - Mobile Broadcast Studio",
   "short_name": "Studio Pro",
-  "description": "Mobile Live Broadcast Studio with Guest Invites, Breaking News Overlays & 9:16 Reels Support.",
-  "start_url": "/live-studio/",
-  "scope": "/live-studio/",
+  "description": "पत्रकारों और क्रिएटर्स के लिए मोबाइल लाइव ब्रॉडकास्ट और डुअल रिकॉर्डिंग स्टूडियो",
+  "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#050811",
-  "theme_color": "#050811",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "https://cdn-icons-png.flaticon.com/512/3163/3163478.png",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/png"
     },
     {
-      "src": "icon-512.png",
+      "src": "https://cdn-icons-png.flaticon.com/512/3163/3163478.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/png"
     }
   ]
 }
