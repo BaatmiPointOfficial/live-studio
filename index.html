@@ -80,7 +80,7 @@ input[type=range]{width:100%;accent-color:var(--red)}
 video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
 </style>
 </head>
-  <body>
+<body>
 
 <div class="gbox" id="gBox">
   <div class="bicon" style="width:50px;height:50px;font-size:1.5rem;margin:0 auto 14px">🎙️</div>
@@ -261,10 +261,22 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
 <video id="vLoc" autoplay playsinline muted></video>
 <video id="vRem" autoplay playsinline></video>
 <audio id="bgmAudio" loop></audio>
-    <script>
+<script>
 // अपना WhatsApp नंबर यहाँ डालें (91 के साथ, बिना + के)
 const ADMIN_WA = '919800000000';
 const VALID_KEYS = ['PRO-LIVE-2026','STUDIO-VIP-99','BAATMI-PRO-01','NEWS-PRO-2026'];
+
+// WebRTC STUN + TURN Configuration (Metered.ca के फ्री क्रेडेंशियल यहाँ जोड़ सकते हैं)
+const peerConfig = {
+  debug: 1,
+  config: {
+    iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' },
+      { urls: 'stun:stun2.l.google.com:19302' }
+    ]
+  }
+};
 
 const room=new URLSearchParams(location.search).get('room'),isGuest=!!room;
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
@@ -276,6 +288,14 @@ let locStream,remStream,peer,activeConn,activeCall,roomId,recYT,recReel,chunksYT
 let facing='user',muted=false,layout='solo',sLogo=true,sName=true,sQ=false,sTick=true,txYT=1280,txReel=720;
 let logoImg=null,curTheme='news',lastDraw=0,deferredPrompt=null;
 let isPro=localStorage.getItem('sp_pro')==='1';
+
+const stEl=document.getElementById('status');
+const setStatus=(txt,isErr=false)=>{
+  stEl.textContent=txt;
+  stEl.style.background=isErr?'#fef2f2':'#ecfdf5';
+  stEl.style.color=isErr?'#dc2626':'#059669';
+  stEl.style.borderColor=isErr?'#fecaca':'#a7f3d0';
+};
 
 function updateProUI(){
   const pb=document.getElementById('proBtn');
@@ -320,7 +340,8 @@ const themes={
   dark:{bg1:'#050811',bg2:'#1e293b',acc:'#3b82f6',acc2:'#94a3b8'}
 };
 
-const boostHD=sdp=>sdp.replace(/a=mid:video\r\n/g,'a=mid:video\r\nb=AS:2500\r\n');
+// 1.5 Mbps संतुलित HD बिटरेट (धीमे मोबाइल डेटा पर भी बिना अटके चलेगा)
+const boostHD=sdp=>sdp.replace(/a=mid:video\r\n/g,'a=mid:video\r\nb=AS:1500\r\n');
 
 ['brandTxt','hName','tickTxt'].forEach(id=>{
   const el=document.getElementById(id),saved=localStorage.getItem('sp_'+id);
@@ -339,6 +360,17 @@ document.querySelectorAll('.nitem').forEach(btn=>btn.onclick=()=>{
   btn.classList.add('active');document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
 });
 
+function monitorIce(pc){
+  if(!pc)return;
+  pc.oniceconnectionstatechange=()=>{
+    const s=pc.iceConnectionState;
+    if(s==='connected'||s==='completed')setStatus('🟢 HD लाइव');
+    else if(s==='checking')setStatus('🟡 जुड़ रहा है...');
+    else if(s==='disconnected')setStatus('🟡 नेटवर्क धीमा...',true);
+    else if(s==='failed')setStatus('🔴 नेटवर्क ब्लॉक (TURN चाहिए)',true);
+  };
+}
+
 function endGuestSession(msg){
   if(activeCall)try{activeCall.close()}catch(e){}
   if(activeConn)try{activeConn.close()}catch(e){}
@@ -355,26 +387,29 @@ if(isGuest){
   document.getElementById('leaveBtn').style.display='flex';
 }else{
   roomId='bp-'+Math.random().toString(36).slice(2,8);
-  peer=new Peer(roomId);
-  peer.on('open',()=>document.getElementById('status').textContent='🟢 रूम लाइव');
+  peer=new Peer(roomId,peerConfig);
+  peer.on('open',()=>setStatus('🟢 रूम लाइव'));
+  peer.on('disconnected',()=>{setStatus('🟡 रिकनेक्ट हो रहा है...',true);peer.reconnect();});
+  peer.on('error',err=>setStatus('🔴 Err: '+err.type,true));
   peer.on('connection',c=>{
     activeConn=c;
     c.on('data',d=>{
       if(d.name)document.getElementById('gName').value=d.name;
-      if(d.bye){remStream=null;vRem.srcObject=null;document.getElementById('status').textContent='🟡 गेस्ट बाहर गए';}
+      if(d.bye){remStream=null;vRem.srcObject=null;setStatus('🟡 गेस्ट बाहर गए');}
     });
-    c.on('close',()=>{remStream=null;vRem.srcObject=null;document.getElementById('status').textContent='🟡 गेस्ट बाहर गए';});
+    c.on('close',()=>{remStream=null;vRem.srcObject=null;setStatus('🟡 गेस्ट बाहर गए');});
   });
   peer.on('call',async call=>{
     activeCall=call;
     if(!locStream)await startCam();
     call.answer(locStream,{sdpTransform:boostHD});
+    monitorIce(call.peerConnection);
     call.on('stream',s=>{
       remStream=s;vRem.srcObject=s;vRem.play().catch(()=>{});
-      document.getElementById('status').textContent='🟢 गेस्ट लाइव';
+      setStatus('🟢 गेस्ट लाइव');
       setLayout('clean50');
     });
-    call.on('close',()=>{remStream=null;vRem.srcObject=null;document.getElementById('status').textContent='🟡 गेस्ट बाहर गए';});
+    call.on('close',()=>{remStream=null;vRem.srcObject=null;setStatus('🟡 गेस्ट बाहर गए');});
   });
 }
 
@@ -396,18 +431,20 @@ document.getElementById('gJoinBtn').onclick=async()=>{
   const name=document.getElementById('gSelfName').value.trim()||'विशेष अतिथि';
   document.getElementById('gMsg').textContent='⏳ स्टूडियो से जुड़ रहे हैं...';
   await startCam();if(!locStream)return;
-  peer=new Peer();
+  peer=new Peer(peerConfig);
+  peer.on('error',err=>{document.getElementById('gMsg').textContent='❌ कनेक्शन एरर: '+err.type;});
   peer.on('open',()=>{
     activeConn=peer.connect(room);
     activeConn.on('open',()=>activeConn.send({name}));
     activeConn.on('close',()=>endGuestSession('होस्ट ने लाइव शो समाप्त कर दिया है।'));
     activeCall=peer.call(room,locStream,{sdpTransform:boostHD});
+    monitorIce(activeCall.peerConnection);
     activeCall.on('stream',s=>{
       remStream=s;vRem.srcObject=s;vRem.play().catch(()=>{});
       document.getElementById('gBox').style.display='none';
       document.getElementById('appShell').style.display='flex';
       document.getElementById('camBtn').style.display='none';
-      document.getElementById('status').textContent='🟢 लाइव जुड़े हैं';
+      setStatus('🟢 लाइव जुड़े हैं');
       layout='clean50';
     });
     activeCall.on('close',()=>endGuestSession('होस्ट ने कॉल समाप्त कर दी है।'));
@@ -420,7 +457,10 @@ async function startCam(){
     locStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}},audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
     vLoc.srcObject=locStream;await vLoc.play();
     document.getElementById('camBtn').classList.add('on');
-  }catch(e){alert('कृपया कैमरा और माइक की अनुमति दें');}
+  }catch(e){
+    setStatus('🔴 कैमरा ब्लॉक',true);
+    alert('कृपया ब्राउज़र सेटिंग में कैमरा और माइक की अनुमति दें (Error: '+e.name+')');
+  }
 }
 
 document.getElementById('camBtn').onclick=startCam;
@@ -459,7 +499,7 @@ document.getElementById('bgmPickBtn').onclick=()=>{
 document.getElementById('bgmFile').onchange=e=>{if(!e.target.files[0])return;bgm.src=URL.createObjectURL(e.target.files[0]);bgm.volume=document.getElementById('bgmVol').value;bgm.play();document.getElementById('bgmPlayBtn').textContent='⏸️ Pause'};
 document.getElementById('bgmPlayBtn').onclick=()=>{if(!bgm.src)return alert('पहले MP3 चुनें');if(bgm.paused){bgm.play();document.getElementById('bgmPlayBtn').textContent='⏸️ Pause'}else{bgm.pause();document.getElementById('bgmPlayBtn').textContent='▶️ Play'}};
 document.getElementById('bgmVol').oninput=e=>bgm.volume=e.target.value;
-      function rRect(c,x,y,w,h,r){
+  function rRect(c,x,y,w,h,r){
   c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();
 }
 
@@ -717,4 +757,3 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch
 </script>
 </body>
 </html>
-
