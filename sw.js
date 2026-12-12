@@ -1,33 +1,38 @@
-const CACHE = 'studio-pro-v4';
+const CACHE = 'studio-pro-v7';
 const ASSETS = [
   './',
   './index.html',
+  './about.html',
+  './privacy.html',
+  './terms.html',
   './manifest.json'
 ];
 
-self.addEventListener('install', (e) => {
+// इंस्टॉल होते ही नई फ़ाइलें कैश करें और तुरंत सक्रिय हों
+self.addEventListener('install', e => {
   self.skipWaiting();
   e.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(ASSETS)).catch(() => {})
+    caches.open(CACHE).then(cache => cache.addAll(ASSETS)).catch(() => {})
   );
 });
 
-self.addEventListener('activate', (e) => {
+// पुराने कैश (v1-v6) को अपने आप साफ़ करें
+self.addEventListener('activate', e => {
   e.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
-    )
+    caches.keys().then(keys =>
+      Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
+    ).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
-self.addEventListener('fetch', (e) => {
+// नेटवर्क-फ़र्स्ट रणनीति: ताकि यूज़र को हमेशा सबसे नया अपडेट दिखे
+self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   e.respondWith(
     fetch(e.request)
-      .then((res) => {
+      .then(res => {
         const copy = res.clone();
-        caches.open(CACHE).then((cache) => cache.put(e.request, copy)).catch(() => {});
+        caches.open(CACHE).then(cache => cache.put(e.request, copy)).catch(() => {});
         return res;
       })
       .catch(() => caches.match(e.request))
