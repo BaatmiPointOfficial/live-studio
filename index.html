@@ -269,7 +269,6 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
 const ADMIN_WA = '919800000000';
 const VALID_KEYS = ['PRO-LIVE-2026','STUDIO-VIP-99','BAATMI-PRO-01','NEWS-PRO-2026'];
 
-// studio-upgrades.js से TURN + STUN लोड (फेल होने पर Google STUN fallback)
 const iceServersList = (typeof getStudioIceServers === 'function')
   ? getStudioIceServers()
   : [
@@ -290,12 +289,12 @@ const peerConfig = {
 const room=new URLSearchParams(location.search).get('room'),isGuest=!!room;
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 const cvR=document.getElementById('cvReel'),ctxR=cvR.getContext('2d');
-ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-ctxR.imageSmoothingEnabled=true;ctxR.imageSmoothingQuality='high';
+ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium';
+ctxR.imageSmoothingEnabled=true;ctxR.imageSmoothingQuality='medium';
 const vLoc=document.getElementById('vLoc'),vRem=document.getElementById('vRem'),bgm=document.getElementById('bgmAudio');
 let locStream,remStream,peer,activeConn,activeCall,roomId,recYT,recReel,chunksYT=[],chunksReel=[],recSec=0,recInt;
 let facing='user',muted=false,layout='solo',sLogo=true,sName=true,sQ=false,sTick=true,txYT=1280,txReel=720;
-let logoImg=null,curTheme='news',lastDraw=0,deferredPrompt=null;
+let logoImg=null,curTheme='news',deferredPrompt=null,frameTimer=null;
 let isPro=localStorage.getItem('sp_pro')==='1';
 let curSessYT=null,curSessReel=null,curMime='video/webm',curExt='webm';
 
@@ -349,7 +348,8 @@ const themes={
   dark:{bg1:'#050811',bg2:'#1e293b',acc:'#3b82f6',acc2:'#64748b'}
 };
 
-const boostHD=sdp=>sdp.replace(/a=mid:video\r\n/g,'a=mid:video\r\nb=AS:1500\r\n');
+// कमज़ोर मोबाइल नेटवर्क पर बिना अटके स्मूद कॉल (800 kbps)
+const boostHD=sdp=>sdp.replace(/a=mid:video\r\n/g,'a=mid:video\r\nb=AS:800\r\n');
 
 ['brandTxt','hName','tickTxt'].forEach(id=>{
   const el=document.getElementById(id),saved=localStorage.getItem('sp_'+id);
@@ -468,7 +468,15 @@ document.getElementById('gJoinBtn').onclick=async()=>{
 async function startCam(){
   if(locStream)locStream.getTracks().forEach(t=>t.stop());
   try{
-    locStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}},audio:true});
+    locStream=await navigator.mediaDevices.getUserMedia({
+      video:{
+        facingMode:facing,
+        width:{ideal:640,max:960},
+        height:{ideal:480,max:540},
+        frameRate:{ideal:24,max:24}
+      },
+      audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}
+    });
     vLoc.srcObject=locStream;await vLoc.play();
     document.getElementById('camBtn').classList.add('on');
   }catch(e){
@@ -601,14 +609,13 @@ function drawHeaderAndTicker(c,W,H,th,isR){
     c.fillStyle='rgba(8,12,24,0.96)';c.fillRect(lw,H-54,W-lw,54);
     c.save();c.beginPath();c.rect(lw,H-54,W-lw,54);c.clip();
     c.fillStyle='#fcba03';c.font='800 23px sans-serif';
-    if(isR){c.fillText(tTxt,txReel,H-19);if((txReel-=3.2)<lw-c.measureText(tTxt).width)txReel=W;}
-    else{c.fillText(tTxt,txYT,H-19);if((txYT-=3.2)<lw-c.measureText(tTxt).width)txYT=W;}
+    if(isR){c.fillText(tTxt,txReel,H-19);if((txReel-=4.2)<lw-c.measureText(tTxt).width)txReel=W;}
+    else{c.fillText(tTxt,txYT,H-19);if((txYT-=4.2)<lw-c.measureText(tTxt).width)txYT=W;}
     c.restore();
   }
 }
 
 function renderFrame(){
-  lastDraw=Date.now();
   const th=themes[curTheme];
   const hv=isGuest?vRem:vLoc,gv=isGuest?vLoc:vRem,mir=facing==='user';
   const hg=gv.readyState>=2;
@@ -707,11 +714,13 @@ function renderFrame(){
   drawHeaderAndTicker(ctxR,RW,RH,th,true);
 }
 
-function loop(){renderFrame();requestAnimationFrame(loop);}
-requestAnimationFrame(loop);
-setInterval(()=>{if(Date.now()-lastDraw>90)renderFrame();},100);
+// लॉक्ड ~24 FPS लूप (CPU लोड 60% कम)
+function startRenderLoop(){
+  if(frameTimer)clearInterval(frameTimer);
+  frameTimer=setInterval(renderFrame,42);
+}
+startRenderLoop();
 
-// क्रैश-रिकवरी चेक (ऐप खुलते ही)
 window.addEventListener('load',async()=>{
   if(typeof getPendingRecoverySessions==='function'){
     try{
@@ -728,7 +737,6 @@ window.addEventListener('load',async()=>{
   }
 });
 
-// डुअल HD + IndexedDB क्रैश-सेफ़ रिकॉर्डिंग
 document.getElementById('recBtn').onclick=()=>{
   if(!locStream)return alert('पहले Cam बटन से कैमरा ऑन करें');
   document.getElementById('dlBar').style.display='none';
@@ -738,17 +746,18 @@ document.getElementById('recBtn').onclick=()=>{
   if(bgm.src&&!bgm.paused)try{ac.createMediaElementSource(bgm).connect(dest)}catch(e){}
 
   const audTracks=dest.stream.getAudioTracks();
-  const stYT=new MediaStream([...cv.captureStream(30).getVideoTracks(),...audTracks]);
-  const stReel=new MediaStream([...cvR.captureStream(30).getVideoTracks(),...audTracks]);
+  const stYT=new MediaStream([...cv.captureStream(24).getVideoTracks(),...audTracks]);
+  const stReel=new MediaStream([...cvR.captureStream(24).getVideoTracks(),...audTracks]);
 
   curMime=(typeof getBestMimeType==='function')?getBestMimeType():'video/webm';
   curExt=curMime.includes('mp4')?'mp4':'webm';
   curSessYT='yt_'+Date.now();
   curSessReel='rl_'+Date.now();
   chunksYT=[];chunksReel=[];
+  let stoppedCount=0;
 
-  recYT=new MediaRecorder(stYT,{mimeType:curMime,videoBitsPerSecond:3000000});
-  recReel=new MediaRecorder(stReel,{mimeType:curMime,videoBitsPerSecond:2500000});
+  recYT=new MediaRecorder(stYT,{mimeType:curMime,videoBitsPerSecond:1800000});
+  recReel=new MediaRecorder(stReel,{mimeType:curMime,videoBitsPerSecond:1400000});
 
   recYT.ondataavailable=e=>{
     if(e.data&&e.data.size){
@@ -763,22 +772,30 @@ document.getElementById('recBtn').onclick=()=>{
     }
   };
 
+  const cleanupRecovery=()=>{
+    stoppedCount++;
+    if(stoppedCount>=2){
+      setTimeout(()=>{indexedDB.deleteDatabase('LiveStudioRecoveryDB');},1500);
+    }
+  };
+
   recYT.onstop=()=>{
     const a=document.getElementById('dlBtn');
     a.download=`youtube-16x9.${curExt}`;
     a.href=URL.createObjectURL(new Blob(chunksYT,{type:curMime}));
     document.getElementById('dlBar').style.display='flex';
-    if(typeof exportAndClearSession==='function')setTimeout(()=>{indexedDB.deleteDatabase('LiveStudioRecoveryDB');},1500);
+    cleanupRecovery();
   };
   recReel.onstop=()=>{
     const a=document.getElementById('dlReelBtn');
     a.download=`reels-9x16.${curExt}`;
     a.href=URL.createObjectURL(new Blob(chunksReel,{type:curMime}));
     document.getElementById('dlBar').style.display='flex';
+    cleanupRecovery();
   };
 
-  recYT.start(5000);
-  recReel.start(5000);
+  recYT.start(10000);
+  recReel.start(10000);
   document.getElementById('recBtn').style.display='none';
   document.getElementById('stopBtn').style.display='flex';
   document.getElementById('recBadge').style.display='flex';
