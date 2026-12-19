@@ -1,40 +1,55 @@
-const CACHE = 'studio-pro-v7';
+const CACHE_NAME = 'studio-pro-v8';
+
 const ASSETS = [
   './',
   './index.html',
   './about.html',
   './privacy.html',
   './terms.html',
-  './manifest.json'
+  './manifest.json',
+  './studio-upgrades.js'
 ];
 
-// इंस्टॉल होते ही नई फ़ाइलें कैश करें और तुरंत सक्रिय हों
-self.addEventListener('install', e => {
+// इंस्टॉल: नई फ़ाइलें कैश करें और तुरंत एक्टिव हों
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+  );
   self.skipWaiting();
-  e.waitUntil(
-    caches.open(CACHE).then(cache => cache.addAll(ASSETS)).catch(() => {})
-  );
 });
 
-// पुराने कैश (v1-v6) को अपने आप साफ़ करें
-self.addEventListener('activate', e => {
-  e.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
-    ).then(() => self.clients.claim())
+// एक्टिवेट: पुराने कैश (जैसे studio-pro-v7) साफ़ करें
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys
+          .filter((key) => key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
+      )
+    )
   );
+  self.clients.claim();
 });
 
-// नेटवर्क-फ़र्स्ट रणनीति: ताकि यूज़र को हमेशा सबसे नया अपडेट दिखे
-self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(
-    fetch(e.request)
-      .then(res => {
-        const copy = res.clone();
-        caches.open(CACHE).then(cache => cache.put(e.request, copy)).catch(() => {});
+// फ़ेच: Network-First (ताकि हमेशा ताज़ा अपडेट लोड हो)
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+
+  // केवल अपनी साइट की GET रिक्वेस्ट हैंडल करें (WebRTC / API / बाहरी CDN छोड़ दें)
+  if (req.method !== 'GET' || !req.url.startsWith(self.location.origin)) {
+    return;
+  }
+
+  event.respondWith(
+    fetch(req)
+      .then((res) => {
+        if (res && res.status === 200) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+        }
         return res;
       })
-      .catch(() => caches.match(e.request))
+      .catch(() => caches.match(req))
   );
 });
