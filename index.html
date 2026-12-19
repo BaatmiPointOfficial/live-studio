@@ -7,6 +7,7 @@
 <title>Live Studio Pro</title>
 <link rel="manifest" href="manifest.json">
 <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<script src="studio-upgrades.js"></script>
 <style>
 :root{--bg:#f1f5f9;--surf:#ffffff;--card:#f8fafc;--bdr:#e2e8f0;--navy:#0f172a;--red:#dc2626;--grn:#059669;--gold:#d97706;--txt:#0f172a;--mut:#475569}
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -27,7 +28,6 @@ body{background:var(--bg);color:var(--txt);height:100dvh;display:flex;flex-direc
 .stage{width:100%;max-width:680px;aspect-ratio:16/9;background:#0f172a;border-radius:14px;overflow:hidden;border:2px solid var(--navy);box-shadow:0 10px 26px rgba(15,23,42,.22)}
 canvas#cv{width:100%;height:100%;display:block}
 
-/* Broadcast Pill Switcher Dock */
 .dock{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--surf);padding:7px 11px;border-radius:16px;border:1px solid #cbd5e1;box-shadow:0 4px 14px rgba(15,23,42,.08)}
 .dock svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .dbtn{min-width:52px;height:48px;border-radius:11px;border:1px solid #e2e8f0;background:#f8fafc;color:var(--navy);font-size:.66rem;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transition:.15s;padding:0 8px}
@@ -42,6 +42,8 @@ canvas#cv{width:100%;height:100%;display:block}
 .dl-link{flex:1;padding:9px 10px;border-radius:11px;font-size:.76rem;font-weight:800;text-decoration:none;color:#fff;display:flex;align-items:center;justify-content:center;gap:5px;box-shadow:0 3px 10px rgba(15,23,42,.15)}
 .dl-yt{background:var(--grn)}
 .dl-rl{background:var(--navy)}
+
+.recov-bar{display:none;width:100%;max-width:440px;background:#fef3c7;border:1.5px solid #f59e0b;border-radius:10px;padding:8px 10px;align-items:center;justify-content:space-between;gap:8px;font-size:.74rem;color:#78350f;font-weight:700}
 
 .body{flex:1;overflow-y:auto;padding:12px;max-width:720px;width:100%;margin:0 auto}
 .pane{display:none;flex-direction:column;gap:11px}
@@ -70,7 +72,6 @@ input[type=range]{width:100%;accent-color:var(--red)}
 .nitem.active{color:var(--red)}
 .gbox{display:none;max-width:390px;margin:45px auto;padding:28px 22px;background:var(--surf);border-radius:18px;border:2px solid var(--navy);text-align:center;box-shadow:0 16px 40px rgba(15,23,42,.15)}
 
-/* Pro Upgrade Modal */
 .modal-bg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.72);z-index:50;align-items:center;justify-content:center;padding:16px}
 .modal{background:#fff;border-radius:18px;max-width:400px;width:100%;padding:22px;border:2px solid var(--navy);box-shadow:0 20px 50px rgba(0,0,0,.3);text-align:center}
 .modal h3{font-size:1.2rem;color:var(--navy);margin-bottom:6px}
@@ -81,7 +82,6 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
 </style>
 </head>
 <body>
-
 <div class="gbox" id="gBox">
   <div class="bicon" style="width:50px;height:50px;font-size:1.5rem;margin:0 auto 14px">🎙️</div>
   <h2 style="color:var(--navy);margin-bottom:6px;font-size:1.3rem">Live Studio Pro</h2>
@@ -91,7 +91,6 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
   <p id="gMsg" style="color:var(--red);font-size:.82rem;font-weight:700;margin-top:12px"></p>
 </div>
 
-<!-- Pro License Key Modal -->
 <div class="modal-bg" id="proModal">
   <div class="modal">
     <div style="font-size:2rem;margin-bottom:6px">👑</div>
@@ -131,6 +130,11 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
   <section class="stage-wrap">
     <div class="stage"><canvas id="cv" width="1280" height="720"></canvas></div>
     <canvas id="cvReel" width="720" height="1280" style="position:fixed;width:1px;height:1px;opacity:0.01;pointer-events:none"></canvas>
+
+    <div class="recov-bar" id="recovBar">
+      <span>⚠️ पिछली अधूरी रिकॉर्डिंग मिली</span>
+      <button class="btn navy" id="recovBtn" style="padding:6px 10px;font-size:.72rem">रिकवर करें</button>
+    </div>
 
     <div class="dock">
       <button class="dbtn on" id="camBtn" title="Camera">
@@ -262,19 +266,24 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
 <video id="vRem" autoplay playsinline></video>
 <audio id="bgmAudio" loop></audio>
 <script>
-// अपना WhatsApp नंबर यहाँ डालें (91 के साथ, बिना + के)
 const ADMIN_WA = '919800000000';
 const VALID_KEYS = ['PRO-LIVE-2026','STUDIO-VIP-99','BAATMI-PRO-01','NEWS-PRO-2026'];
 
-// WebRTC STUN + TURN Configuration (Metered.ca के फ्री क्रेडेंशियल यहाँ जोड़ सकते हैं)
-const peerConfig = {
-  debug: 1,
-  config: {
-    iceServers: [
+// studio-upgrades.js से TURN + STUN लोड (फेल होने पर Google STUN fallback)
+const iceServersList = (typeof getStudioIceServers === 'function')
+  ? getStudioIceServers()
+  : [
       { urls: 'stun:stun.l.google.com:19302' },
       { urls: 'stun:stun1.l.google.com:19302' },
       { urls: 'stun:stun2.l.google.com:19302' }
-    ]
+    ];
+
+const peerConfig = {
+  debug: 1,
+  config: {
+    iceServers: iceServersList,
+    iceTransportPolicy: 'all',
+    sdpSemantics: 'unified-plan'
   }
 };
 
@@ -288,6 +297,7 @@ let locStream,remStream,peer,activeConn,activeCall,roomId,recYT,recReel,chunksYT
 let facing='user',muted=false,layout='solo',sLogo=true,sName=true,sQ=false,sTick=true,txYT=1280,txReel=720;
 let logoImg=null,curTheme='news',lastDraw=0,deferredPrompt=null;
 let isPro=localStorage.getItem('sp_pro')==='1';
+let curSessYT=null,curSessReel=null,curMime='video/webm',curExt='webm';
 
 const stEl=document.getElementById('status');
 const setStatus=(txt,isErr=false)=>{
@@ -326,21 +336,19 @@ document.getElementById('activateKeyBtn').onclick=()=>{
   }
 };
 
-// PWA Install Prompt
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;});
 document.getElementById('installBtn').onclick=async()=>{
   if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;}
-  else alert('मोबाइल में ऐप इंस्टॉल करने के लिए ऊपर Chrome के 3 डॉट्स (⋮) दबाएं और "Add to Home screen / Install app" चुनें।');
+  else alert('मोबाइल में ऐप इंस्टॉल करने के लिए ऊपर Chrome के 3 डॉट (⋮) दबाएं और "Add to Home screen / Install app" चुनें।');
 };
 
 const themes={
-  news:{bg1:'#060b19',bg2:'#172554',acc:'#0388fc',acc2:'#dc2626'},
-  gold:{bg1:'#0c0a09',bg2:'#451a03',acc:'#fcba03',acc2:'#f59e0b'},
-  cyber:{bg1:'#041418',bg2:'#083344',acc:'#1ecbe1',acc2:'#06b6d4'},
-  dark:{bg1:'#050811',bg2:'#1e293b',acc:'#3b82f6',acc2:'#94a3b8'}
+  news:{bg1:'#060b19',bg2:'#172554',acc:'#0369a1',acc2:'#dc2626'},
+  gold:{bg1:'#1c0a00',bg2:'#451a03',acc:'#f59e0b',acc2:'#d97706'},
+  cyber:{bg1:'#041418',bg2:'#083344',acc:'#06b6d4',acc2:'#0e7490'},
+  dark:{bg1:'#050811',bg2:'#1e293b',acc:'#3b82f6',acc2:'#64748b'}
 };
 
-// 1.5 Mbps संतुलित HD बिटरेट (धीमे मोबाइल डेटा पर भी बिना अटके चलेगा)
 const boostHD=sdp=>sdp.replace(/a=mid:video\r\n/g,'a=mid:video\r\nb=AS:1500\r\n');
 
 ['brandTxt','hName','tickTxt'].forEach(id=>{
@@ -366,8 +374,12 @@ function monitorIce(pc){
     const s=pc.iceConnectionState;
     if(s==='connected'||s==='completed')setStatus('🟢 HD लाइव');
     else if(s==='checking')setStatus('🟡 जुड़ रहा है...');
-    else if(s==='disconnected')setStatus('🟡 नेटवर्क धीमा...',true);
-    else if(s==='failed')setStatus('🔴 नेटवर्क ब्लॉक (TURN चाहिए)',true);
+    else if(s==='disconnected'){
+      setStatus('🟡 नेटवर्क धीमा... रीकनेक्ट',true);
+      setTimeout(()=>{
+        if(pc.iceConnectionState==='disconnected'&&typeof pc.restartIce==='function')pc.restartIce();
+      },3000);
+    }else if(s==='failed')setStatus('🔴 नेटवर्क ब्लॉक (TURN चाहिए)',true);
   };
 }
 
@@ -387,9 +399,11 @@ if(isGuest){
   document.getElementById('leaveBtn').style.display='flex';
 }else{
   roomId='bp-'+Math.random().toString(36).slice(2,8);
-  peer=new Peer(roomId,peerConfig);
-  peer.on('open',()=>setStatus('🟢 रूम लाइव'));
-  peer.on('disconnected',()=>{setStatus('🟡 रिकनेक्ट हो रहा है...',true);peer.reconnect();});
+  peer=(typeof initStudioPeer==='function')
+    ? initStudioPeer(roomId,txt=>setStatus('🟢 '+txt))
+    : new Peer(roomId,peerConfig);
+  peer.on('open',()=>setStatus('🟢 रूम तैयार'));
+  peer.on('disconnected',()=>{setStatus('🟡 रीकनेक्ट हो रहा है...',true);if(!peer.destroyed)peer.reconnect();});
   peer.on('error',err=>setStatus('🔴 Err: '+err.type,true));
   peer.on('connection',c=>{
     activeConn=c;
@@ -436,7 +450,7 @@ document.getElementById('gJoinBtn').onclick=async()=>{
   peer.on('open',()=>{
     activeConn=peer.connect(room);
     activeConn.on('open',()=>activeConn.send({name}));
-    activeConn.on('close',()=>endGuestSession('होस्ट ने लाइव शो समाप्त कर दिया है।'));
+    activeConn.on('close',()=>endGuestSession('होस्ट ने लाइव को समाप्त कर दिया है।'));
     activeCall=peer.call(room,locStream,{sdpTransform:boostHD});
     monitorIce(activeCall.peerConnection);
     activeCall.on('stream',s=>{
@@ -454,7 +468,7 @@ document.getElementById('gJoinBtn').onclick=async()=>{
 async function startCam(){
   if(locStream)locStream.getTracks().forEach(t=>t.stop());
   try{
-    locStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}},audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    locStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}},audio:true});
     vLoc.srcObject=locStream;await vLoc.play();
     document.getElementById('camBtn').classList.add('on');
   }catch(e){
@@ -464,7 +478,7 @@ async function startCam(){
 }
 
 document.getElementById('camBtn').onclick=startCam;
-document.getElementById('flipBtn').onclick=()=>{facing=facing==='user'?'environment':'user';startCam()};
+document.getElementById('flipBtn').onclick=()=>{facing=facing==='user'?'environment':'user';startCam();};
 document.getElementById('micBtn').onclick=()=>{
   if(!locStream)return;muted=!muted;
   locStream.getAudioTracks().forEach(t=>t.enabled=!muted);
@@ -472,34 +486,33 @@ document.getElementById('micBtn').onclick=()=>{
   mb.classList.toggle('off',muted);mb.classList.toggle('on',!muted);
   lbl.textContent=muted?'Muted':'Mic';
   svg.innerHTML=muted
-    ?'<line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/><line x1="12" y1="19" x2="12" y2="23"/>'
+    ?'<line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/>'
     :'<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/>';
 };
 
-function setLayout(l){layout=l;document.querySelectorAll('[data-l]').forEach(b=>b.classList.toggle('active',b.dataset.l===l))}
+function setLayout(l){layout=l;document.querySelectorAll('[data-l]').forEach(b=>b.classList.toggle('active',b.dataset.l===l));}
 document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>setLayout(b.dataset.l));
 
-const tog=(id,fn)=>document.getElementById(id).onclick=e=>{const v=fn();e.target.classList.toggle('grn',v);e.target.textContent=e.target.textContent.split(':')[0]+(v?': ON':': OFF')};
+const tog=(id,fn)=>document.getElementById(id).onclick=e=>{const v=fn();e.target.classList.toggle('grn',v);e.target.textContent=e.target.textContent.split(':')[0]+': '+(v?'ON':'OFF');};
 tog('tLogo',()=>sLogo=!sLogo);
 tog('tName',()=>sName=!sName);
 tog('tQ',()=>sQ=!sQ);
 tog('tTick',()=>sTick=!sTick);
 
-// Pro-Gated Logo & BGM
 document.getElementById('logoPickBtn').onclick=()=>{
   if(!isPro){document.getElementById('proModal').style.display='flex';return;}
   document.getElementById('logoFile').click();
 };
-document.getElementById('logoFile').onchange=e=>{if(!e.target.files[0])return;const img=new Image();img.onload=()=>logoImg=img;img.src=URL.createObjectURL(e.target.files[0])};
+document.getElementById('logoFile').onchange=e=>{if(!e.target.files[0])return;const img=new Image();img.onload=()=>logoImg=img;img.src=URL.createObjectURL(e.target.files[0]);};
 
 document.getElementById('bgmPickBtn').onclick=()=>{
   if(!isPro){document.getElementById('proModal').style.display='flex';return;}
   document.getElementById('bgmFile').click();
 };
-document.getElementById('bgmFile').onchange=e=>{if(!e.target.files[0])return;bgm.src=URL.createObjectURL(e.target.files[0]);bgm.volume=document.getElementById('bgmVol').value;bgm.play();document.getElementById('bgmPlayBtn').textContent='⏸️ Pause'};
-document.getElementById('bgmPlayBtn').onclick=()=>{if(!bgm.src)return alert('पहले MP3 चुनें');if(bgm.paused){bgm.play();document.getElementById('bgmPlayBtn').textContent='⏸️ Pause'}else{bgm.pause();document.getElementById('bgmPlayBtn').textContent='▶️ Play'}};
+document.getElementById('bgmFile').onchange=e=>{if(!e.target.files[0])return;bgm.src=URL.createObjectURL(e.target.files[0]);};
+document.getElementById('bgmPlayBtn').onclick=()=>{if(!bgm.src)return alert('पहले MP3 चुनें');if(bgm.paused){bgm.play();document.getElementById('bgmPlayBtn').textContent='⏸️ Pause';}else{bgm.pause();document.getElementById('bgmPlayBtn').textContent='▶️ Play';}};
 document.getElementById('bgmVol').oninput=e=>bgm.volume=e.target.value;
-  function rRect(c,x,y,w,h,r){
+function rRect(c,x,y,w,h,r){
   c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();
 }
 
@@ -508,7 +521,7 @@ function drawVid(c,v,x,y,w,h,mir,col,rad=14,ph='Cam बटन दबाएं',l
   c.save();rRect(c,x,y,w,h,rad);c.fillStyle='#0b1120';c.fill();c.clip();
   if(sw){
     const sc=Math.max(w/sw,h/sh),nw=sw*sc,nh=sh*sc,ox=(w-nw)/2,oy=(h-nh)/2;
-    if(mir){c.translate(x+w,y);c.scale(-1,1);c.drawImage(v,ox,oy,nw,nh)}
+    if(mir){c.translate(x+w,y);c.scale(-1,1);c.drawImage(v,ox,oy,nw,nh);}
     else c.drawImage(v,x+ox,y+oy,nw,nh);
   }else{
     c.fillStyle='#94a3b8';c.font='bold 24px sans-serif';c.textAlign='center';
@@ -526,10 +539,8 @@ function drawEditorialTag(c,rawTxt,x,y){
   c.font='800 24px sans-serif';const w1=c.measureText(mainName).width;
   c.font='700 17px sans-serif';const w2=subRole?c.measureText(subRole).width:0;
   const boxW=Math.max(w1,w2)+32;
-
   c.fillStyle='#1e3a8a';c.fillRect(x,y,boxW,36);
   c.fillStyle='#ffffff';c.font='800 24px sans-serif';c.fillText(mainName,x+14,y+26);
-
   if(subRole){
     c.fillStyle='#f8fafc';c.fillRect(x,y+36,boxW,26);
     c.fillStyle='#0f172a';c.font='700 17px sans-serif';c.fillText(subRole,x+14,y+55);
@@ -544,7 +555,7 @@ function drawProTag(c,rawTxt,x,y,col){
   c.font='800 27px sans-serif';const w1=c.measureText(mainName).width;
   c.font='700 18px sans-serif';const w2=subRole?c.measureText(subRole).width:0;
   const boxW=Math.max(w1,w2)+44,boxH=subRole?66:46;
-  rRect(c,x,y,boxW,boxH,10);c.fillStyle='rgba(6,11,25,0.88)';c.fill();
+  rRect(c,x,y,boxW,boxH,10);c.fillStyle='rgba(8,12,24,0.88)';c.fill();
   rRect(c,x,y,boxW,boxH,10);c.strokeStyle='rgba(255,255,255,0.4)';c.lineWidth=1.5;c.stroke();
   rRect(c,x,y,8,boxH,4);c.fillStyle=col;c.fill();
   c.fillStyle='#ffffff';c.font='800 27px sans-serif';c.fillText(mainName,x+20,y+31);
@@ -556,15 +567,14 @@ function drawHeaderAndTicker(c,W,H,th,isR){
   c.beginPath();c.arc(35,32,5.5,0,Math.PI*2);c.fillStyle='#fff';c.fill();
   c.font='800 17px sans-serif';c.fillText('LIVE',49,38);
 
-  // Free User Watermark
   if(!isPro){
-    c.fillStyle='rgba(15,23,42,0.68)';rRect(c,116,16,178,30,6);c.fill();
+    c.fillStyle='rgba(15,23,42,0.68)';rRect(c,116,14,178,36,6);c.fill();
     c.fillStyle='#f8fafc';c.font='700 14px sans-serif';c.fillText('Studio Pro • Free',128,36);
   }
 
   if(sLogo){
     if(isPro&&logoImg){
-      const lh=48,lw=(logoImg.width/logoImg.height)*lh;c.drawImage(logoImg,W-lw-20,10,lw,lh);
+      const lh=40,lw=(logoImg.width/logoImg.height)*lh;c.drawImage(logoImg,W-lw-20,10,lw,lh);
     }else{
       const bTxt=document.getElementById('brandTxt').value.trim();
       if(bTxt){
@@ -604,7 +614,6 @@ function renderFrame(){
   const hg=gv.readyState>=2;
   const topH=64;
 
-  // 1. मुख्य 16:9 YouTube कैनवास
   const W=1280,H=720,botY=sTick?H-132:H-86;
   if(layout==='clean50'){
     drawVid(ctx,hv,0,0,W/2,H,!isGuest&&mir,'#fff',0,'होस्ट कैमरा',0);
@@ -613,22 +622,19 @@ function renderFrame(){
     drawProTag(ctx,document.getElementById('hName').value,24,H-82,th.acc);
     drawProTag(ctx,document.getElementById('gName').value,W/2+24,H-82,th.acc2);
   }else if(layout==='editorial'){
-    ctx.fillStyle='#080b12';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#0b1120';ctx.fillRect(0,0,W,H);
     const bw=596,bh=465,by=62;
     drawVid(ctx,hv,32,by,bw,bh,!isGuest&&mir,'#ffffff',0,'होस्ट कैमरा',5);
     drawVid(ctx,gv,W-bw-32,by,bw,bh,isGuest&&mir,'#ffffff',0,'गेस्ट लिंक भेजें...',5);
     drawEditorialTag(ctx,document.getElementById('hName').value,42,by+bh-74);
     drawEditorialTag(ctx,document.getElementById('gName').value,W-bw-22,by+bh-74);
-
     const banY=by+bh+18,banH=152;
     const rawQ=document.getElementById('qTxt').value.split('|');
     const subH=rawQ[0]?rawQ[0].trim():'SPECIAL TALK';
     const mainH=rawQ[1]?rawQ[1].trim():document.getElementById('tickTxt').value.trim();
-
     ctx.fillStyle='#1e293b';ctx.fillRect(32,banY,W-64,38);
     ctx.fillStyle='#ffffff';ctx.font='800 21px sans-serif';ctx.textAlign='center';
     ctx.fillText(subH,W/2,banY+26);
-
     ctx.fillStyle='#ffffff';ctx.fillRect(32,banY+38,W-64,banH-38);
     ctx.fillStyle='#0f172a';ctx.font='900 38px sans-serif';
     ctx.fillText(mainH.slice(0,48),W/2,banY+106);
@@ -644,7 +650,7 @@ function renderFrame(){
       drawProTag(ctx,document.getElementById('gName').value,24,botY,'#dc2626');
     }else if(layout==='desk'){
       ctx.strokeStyle='rgba(255,255,255,0.04)';ctx.lineWidth=1;
-      for(let i=0;i<W;i+=50){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,H);ctx.stroke()}
+      for(let i=0;i<W;i+=50){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,H);ctx.stroke();}
       drawVid(ctx,hv,45,118,570,385,!isGuest&&mir,'#ffffff',14,'होस्ट कैमरा',4);
       drawVid(ctx,gv,W-615,118,570,385,isGuest&&mir,'#ffffff',14,'गेस्ट इंतज़ार...',4);
       drawProTag(ctx,document.getElementById('hName').value,45,515,th.acc);
@@ -659,7 +665,6 @@ function renderFrame(){
   }
   drawHeaderAndTicker(ctx,W,H,th,false);
 
-  // 2. बैकग्राउंड 9:16 Top-Bottom Reels कैनवास
   const RW=720,RH=1280;
   if(layout==='clean50'){
     drawVid(ctxR,hv,0,0,RW,RH/2,!isGuest&&mir,'#fff',0,'होस्ट कैमरा (ऊपर)',0);
@@ -668,22 +673,19 @@ function renderFrame(){
     drawProTag(ctxR,document.getElementById('hName').value,22,RH/2-82,th.acc);
     drawProTag(ctxR,document.getElementById('gName').value,22,RH-82,th.acc2);
   }else if(layout==='editorial'){
-    ctxR.fillStyle='#080b12';ctxR.fillRect(0,0,RW,RH);
+    ctxR.fillStyle='#0b1120';ctxR.fillRect(0,0,RW,RH);
     const bh=485,bw=RW-48;
     drawVid(ctxR,hv,24,62,bw,bh,!isGuest&&mir,'#ffffff',0,'होस्ट कैमरा (ऊपर)',5);
     drawVid(ctxR,gv,24,62+bh+18,bw,bh,isGuest&&mir,'#ffffff',0,'गेस्ट कैमरा (नीचे)',5);
     drawEditorialTag(ctxR,document.getElementById('hName').value,36,62+bh-74);
     drawEditorialTag(ctxR,document.getElementById('gName').value,36,62+bh*2-56);
-
     const banY=62+bh*2+34,banH=175;
     const rawQ=document.getElementById('qTxt').value.split('|');
     const subH=rawQ[0]?rawQ[0].trim():'SPECIAL TALK';
     const mainH=rawQ[1]?rawQ[1].trim():document.getElementById('tickTxt').value.trim();
-
     ctxR.fillStyle='#1e293b';ctxR.fillRect(24,banY,bw,42);
     ctxR.fillStyle='#ffffff';ctxR.font='800 22px sans-serif';ctxR.textAlign='center';
     ctxR.fillText(subH,RW/2,banY+28);
-
     ctxR.fillStyle='#ffffff';ctxR.fillRect(24,banY+42,bw,banH-42);
     ctxR.fillStyle='#0f172a';ctxR.font='900 32px sans-serif';
     ctxR.fillText(mainH.slice(0,32),RW/2,banY+116);
@@ -709,39 +711,82 @@ function loop(){renderFrame();requestAnimationFrame(loop);}
 requestAnimationFrame(loop);
 setInterval(()=>{if(Date.now()-lastDraw>90)renderFrame();},100);
 
+// क्रैश-रिकवरी चेक (ऐप खुलते ही)
+window.addEventListener('load',async()=>{
+  if(typeof getPendingRecoverySessions==='function'){
+    try{
+      const pending=await getPendingRecoverySessions();
+      if(pending.length){
+        const bar=document.getElementById('recovBar');
+        bar.style.display='flex';
+        document.getElementById('recovBtn').onclick=async()=>{
+          for(const s of pending) await exportAndClearSession(s);
+          bar.style.display='none';
+        };
+      }
+    }catch(e){}
+  }
+});
+
+// डुअल HD + IndexedDB क्रैश-सेफ़ रिकॉर्डिंग
 document.getElementById('recBtn').onclick=()=>{
   if(!locStream)return alert('पहले Cam बटन से कैमरा ऑन करें');
   document.getElementById('dlBar').style.display='none';
   const ac=new (window.AudioContext||window.webkitAudioContext)(),dest=ac.createMediaStreamDestination();
   if(locStream.getAudioTracks().length)ac.createMediaStreamSource(locStream).connect(dest);
   if(remStream&&remStream.getAudioTracks().length)ac.createMediaStreamSource(remStream).connect(dest);
-  if(bgm.src&&!bgm.paused){try{ac.createMediaElementSource(bgm).connect(dest)}catch(e){}}
+  if(bgm.src&&!bgm.paused)try{ac.createMediaElementSource(bgm).connect(dest)}catch(e){}
 
   const audTracks=dest.stream.getAudioTracks();
   const stYT=new MediaStream([...cv.captureStream(30).getVideoTracks(),...audTracks]);
   const stReel=new MediaStream([...cvR.captureStream(30).getVideoTracks(),...audTracks]);
 
+  curMime=(typeof getBestMimeType==='function')?getBestMimeType():'video/webm';
+  curExt=curMime.includes('mp4')?'mp4':'webm';
+  curSessYT='yt_'+Date.now();
+  curSessReel='rl_'+Date.now();
   chunksYT=[];chunksReel=[];
-  recYT=new MediaRecorder(stYT,{videoBitsPerSecond:5000000});
-  recReel=new MediaRecorder(stReel,{videoBitsPerSecond:4000000});
 
-  recYT.ondataavailable=e=>{if(e.data.size)chunksYT.push(e.data)};
-  recReel.ondataavailable=e=>{if(e.data.size)chunksReel.push(e.data)};
+  recYT=new MediaRecorder(stYT,{mimeType:curMime,videoBitsPerSecond:3000000});
+  recReel=new MediaRecorder(stReel,{mimeType:curMime,videoBitsPerSecond:2500000});
+
+  recYT.ondataavailable=e=>{
+    if(e.data&&e.data.size){
+      chunksYT.push(e.data);
+      if(typeof saveChunkToDB==='function')saveChunkToDB(curSessYT,curMime,e.data).catch(()=>{});
+    }
+  };
+  recReel.ondataavailable=e=>{
+    if(e.data&&e.data.size){
+      chunksReel.push(e.data);
+      if(typeof saveChunkToDB==='function')saveChunkToDB(curSessReel,curMime,e.data).catch(()=>{});
+    }
+  };
 
   recYT.onstop=()=>{
-    document.getElementById('dlBtn').href=URL.createObjectURL(new Blob(chunksYT,{type:'video/webm'}));
+    const a=document.getElementById('dlBtn');
+    a.download=`youtube-16x9.${curExt}`;
+    a.href=URL.createObjectURL(new Blob(chunksYT,{type:curMime}));
     document.getElementById('dlBar').style.display='flex';
+    if(typeof exportAndClearSession==='function')setTimeout(()=>{indexedDB.deleteDatabase('LiveStudioRecoveryDB');},1500);
   };
   recReel.onstop=()=>{
-    document.getElementById('dlReelBtn').href=URL.createObjectURL(new Blob(chunksReel,{type:'video/webm'}));
+    const a=document.getElementById('dlReelBtn');
+    a.download=`reels-9x16.${curExt}`;
+    a.href=URL.createObjectURL(new Blob(chunksReel,{type:curMime}));
     document.getElementById('dlBar').style.display='flex';
   };
 
-  recYT.start();recReel.start();
+  recYT.start(5000);
+  recReel.start(5000);
   document.getElementById('recBtn').style.display='none';
   document.getElementById('stopBtn').style.display='flex';
   document.getElementById('recBadge').style.display='flex';
-  recSec=0;recInt=setInterval(()=>{recSec++;document.getElementById('recTime').textContent=String(Math.floor(recSec/60)).padStart(2,'0')+':'+String(recSec%60).padStart(2,'0')},1000);
+  recSec=0;
+  recInt=setInterval(()=>{
+    recSec++;
+    document.getElementById('recTime').textContent=String(Math.floor(recSec/60)).padStart(2,'0')+':'+String(recSec%60).padStart(2,'0');
+  },1000);
 };
 
 document.getElementById('stopBtn').onclick=()=>{
@@ -753,7 +798,7 @@ document.getElementById('stopBtn').onclick=()=>{
   document.getElementById('recBadge').style.display='none';
 };
 
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
