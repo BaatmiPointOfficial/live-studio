@@ -673,11 +673,11 @@ function drawVid(c,v,x,y,w,h,mir,col,rad=14,ph='Cam ऑन दबाएं',lw=4
 function drawOverlayMedia(c,W,H){
   if(!showMedia||!overlayImg)return;
   const isR=H>W;
-  const maxW=isR?360:420,maxH=isR?250:280;
+    const maxW=isR?340:380,maxH=isR?230:240;
   const sc=Math.min(maxW/overlayImg.width,maxH/overlayImg.height);
   const dw=overlayImg.width*sc,dh=overlayImg.height*sc;
-  const dx=isR?(W-dw)/2:(W-dw-28);
-  const dy=isR?(H-dh)/2:78;
+  const dx=(W-dw)/2;
+  const dy=isR?(H-dh)/2:(H-dh-(sTick?76:24));
   c.save();
   rRect(c,dx-6,dy-6,dw+12,dh+12,12);
   c.fillStyle='rgba(15,23,42,0.88)';c.fill();
