@@ -35,6 +35,10 @@ canvas#mainCv,canvas#reelsCv{width:100%;height:100%;display:block;object-fit:con
 .mode-bar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-top:7px}
 .mode-btn{padding:6px 4px;border-radius:7px;border:1px solid var(--bd);background:#0f172a;color:var(--mu);font-size:11px;font-weight:700;cursor:pointer;text-align:center}
 .mode-btn.act{background:#1d4ed8;border-color:#60a5fa;color:#fff}
+.gr-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;padding:8px 10px;border-radius:9px;background:#0f172a;border:1px solid #334155}
+.gr-info{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.gr-info b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gr-info span{font-size:10px;color:#fcd34d;font-weight:700}
 .tabs{display:flex;gap:4px;padding:8px 10px;background:#0b1220;border-bottom:1px solid var(--bd);overflow-x:auto;scrollbar-width:none}
 .tab{flex:1;min-width:68px;padding:8px 6px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--mu);font-size:11px;font-weight:700;text-align:center;cursor:pointer;white-space:nowrap}
 .tab.act{background:var(--bl);color:#fff;border-color:#60a5fa}
@@ -91,6 +95,13 @@ label{font-size:11px;color:var(--mu);font-weight:600}
     <button id="viewModeBtn" class="btn sm hidden">16:9</button>
     <button id="recBtn" class="btn red">⏺ Record</button>
   </div>
+  <div class="gr-bar hidden" id="greenRoomCard">
+    <div class="gr-info">
+      <b id="grGuestName">गेस्ट</b>
+      <span id="grStatus">🟡 Backstage में आ रहे हैं...</span>
+    </div>
+    <button id="stageToggleBtn" class="btn sm gn">🎥 Stage पर लाएं</button>
+  </div>
   <div id="dlBox" class="dl-box"></div>
 </div>
 
@@ -145,11 +156,6 @@ label{font-size:11px;color:var(--mu);font-weight:600}
         <button id="hangupBtn" class="btn sm red">✖ कॉल काटें</button>
       </div>
     </div>
-  </div>
-
-  <div class="card hidden" id="greenRoomCard">
-    <div class="ct"><span>Green Room / Backstage</span><span id="grStatus" class="badge">Backstage</span></div>
-    <button id="stageToggleBtn" class="btn gn">🎥 Stage पर लाएं</button>
   </div>
 
   <div class="card hidden" id="guestJoinCard">
@@ -268,11 +274,14 @@ const fmtTime=sec=>{
   return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
 };
 
-document.querySelectorAll('.tab').forEach(el=>el.onclick=()=>{
+const openTab=name=>{
   document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('act'));
-  el.classList.add('act');
-  $('tab-'+el.dataset.tab).classList.add('act');
-});
+  const tb=document.querySelector(`.tab[data-tab="${name}"]`);
+  const pn=$('tab-'+name);
+  if(tb)tb.classList.add('act');
+  if(pn)pn.classList.add('act');
+};
+document.querySelectorAll('.tab').forEach(el=>el.onclick=()=>openTab(el.dataset.tab));
 
 const setLayout=(l,fromRemote=false)=>{
   layout=l;
@@ -313,6 +322,12 @@ if(isGuestMode){
 }
 
 const setNet=(cls,txt)=>{const n=$('netBadge');n.className='net-pill '+cls;n.textContent=txt;};
+const showHostGuestBar=(name,statusTxt)=>{
+  if(isGuestMode)return;
+  $('grGuestName').textContent=name||$('gName').value||'विशेष अतिथि';
+  $('grStatus').textContent=statusTxt;
+  $('greenRoomCard').classList.remove('hidden');
+};
 
 const boostIceBandwidth=sdp=>{
   if(!sdp)return sdp;
@@ -400,12 +415,25 @@ $('gVol').oninput=e=>{
 };
 
 async function initPeerInstance(){
-  if(typeof window.initStudioPeer==='function'){
-    peer=await window.initStudioPeer();
-  }else{
-    const ice=typeof window.getStudioIceServers==='function'?await window.getStudioIceServers():[{urls:'stun:stun.l.google.com:19302'}];
-    peer=new Peer({config:{iceServers:ice}});
-  }
+  if(peer){try{peer.destroy();}catch(e){}peer=null;}
+  let ice=[{urls:'stun:stun.l.google.com:19302'}];
+  try{
+    if(typeof window.getStudioIceServers==='function'){
+      const s=await window.getStudioIceServers();
+      if(Array.isArray(s)&&s.length)ice=s;
+    }
+  }catch(e){}
+  try{
+    if(typeof window.initStudioPeer==='function'){
+      const p=await window.initStudioPeer();
+      if(p&&typeof p.on==='function')peer=p;
+    }
+  }catch(e){}
+  if(!peer)peer=new Peer({config:{iceServers:ice}});
+  peer.on('error',err=>{
+    setNet('bad','● Net Error');
+    toast('कनेक्शन त्रुटि: '+(err&&err.type||'retry'));
+  });
   return peer;
 }
 
@@ -413,7 +441,9 @@ function attachRemoteStream(call){
   activeCall=call;
   if(call.peerConnection){
     monitorIce(call.peerConnection);
-    if(typeof window.attachCallResilience==='function')window.attachCallResilience(call);
+    if(typeof window.attachCallResilience==='function'){
+      try{window.attachCallResilience(call);}catch(e){}
+    }
   }
   call.on('stream',async stream=>{
     remoteStream=stream;guestConnected=true;
@@ -429,6 +459,7 @@ function attachRemoteStream(call){
         s.connect(hGain);hGain.connect(hAc.destination);
         vr.muted=true;
       }catch(e){vr.muted=false;vr.volume=1;}
+      setNet('ok','● Live');
     }else{
       vr.muted=false;vr.volume=1;
       try{if(guestSrc)guestSrc.disconnect();}catch(e){}
@@ -437,9 +468,8 @@ function attachRemoteStream(call){
         guestSrc=ac.createMediaStreamSource(new MediaStream(aTracks));
         guestSrc.connect(guestGainNode);
       }
-      $('greenRoomCard').classList.remove('hidden');
-      $('grStatus').textContent=guestOnStage?'On Stage':'Backstage';
-      toast('गेस्ट Backstage में जुड़ा! Stage बटन दबाएं');
+      showHostGuestBar($('gName').value,guestOnStage?'🔴 On Stage (LIVE)':'🟢 Backstage में तैयार');
+      toast('गेस्ट मेन स्क्रीन पर जुड़ गए! Stage बटन दबाएं');
     }
     await vr.play().catch(()=>{});
     if(call.peerConnection)monitorIce(call.peerConnection);
@@ -453,6 +483,7 @@ function attachRemoteStream(call){
 
 $('createRoomBtn').onclick=async()=>{
   if(!localStream)await startCam();
+  setNet('warn','● Creating...');
   await initPeerInstance();
   peer.on('open',id=>{
     const url=location.origin+location.pathname+'?room='+encodeURIComponent(id);
@@ -462,13 +493,15 @@ $('createRoomBtn').onclick=async()=>{
   });
   peer.on('connection',conn=>{
     activeConn=conn;
+    showHostGuestBar($('gName').value,'🟡 गेस्ट जुड़ रहे हैं...');
     conn.on('data',d=>{
-      if(d&&d.name)$('gName').value=d.name;
+      if(d&&d.name){$('gName').value=d.name;showHostGuestBar(d.name,guestConnected?(guestOnStage?'🔴 On Stage (LIVE)':'🟢 Backstage में तैयार'):'🟡 गेस्ट जुड़ रहे हैं...');}
       if(d&&d.layout)setLayout(d.layout,true);
     });
     conn.on('open',()=>{try{conn.send({layout});}catch(e){}});
   });
   peer.on('call',call=>{
+    showHostGuestBar($('gName').value,'🟡 वीडियो कनेक्ट हो रहा है...');
     call.answer(localStream,{sdpTransform:boostIceBandwidth});
     attachRemoteStream(call);
   });
@@ -477,13 +510,18 @@ $('createRoomBtn').onclick=async()=>{
 $('copyLinkBtn').onclick=()=>{
   const v=$('inviteUrl').value;
   if(!v)return toast('पहले लिंक बनाएं');
-  navigator.clipboard.writeText(v).then(()=>toast('लिंक कॉपी हो गया!'));
+  navigator.clipboard.writeText(v).then(()=>{
+    showHostGuestBar('गेस्ट का इंतज़ार...','⏳ लिंक भेज दिया गया — जुड़ते ही यहाँ दिखेगा');
+    openTab('layout');
+    toast('लिंक कॉपी! अब गेस्ट मेन स्क्रीन पर दिखेंगे');
+  }).catch(()=>toast('लिंक कॉपी नहीं हुआ, बॉक्स से चुनें'));
 };
 $('stageToggleBtn').onclick=()=>{
+  if(!guestConnected)return toast('अभी गेस्ट का वीडियो जुड़ रहा है, थोड़ा रुकें');
   guestOnStage=!guestOnStage;
-  $('grStatus').textContent=guestOnStage?'On Stage':'Backstage';
+  $('grStatus').textContent=guestOnStage?'🔴 On Stage (LIVE)':'🟢 Backstage में तैयार';
   $('stageToggleBtn').textContent=guestOnStage?'⬅ Backstage भेजें':'🎥 Stage पर लाएं';
-  $('stageToggleBtn').className='btn '+(guestOnStage?'gd':'gn');
+  $('stageToggleBtn').className='btn sm '+(guestOnStage?'gd':'gn');
   toast(guestOnStage?'गेस्ट लाइव स्क्रीन पर आया':'गेस्ट Backstage में गया');
 };
 $('hangupBtn').onclick=()=>{
@@ -495,6 +533,7 @@ $('hangupBtn').onclick=()=>{
 
 $('guestJoinBtn').onclick=async()=>{
   if(!localStream)await startCam();
+  setNet('warn','● Connecting');
   await initPeerInstance();
   peer.on('open',()=>{
     const conn=peer.connect(roomFromUrl);activeConn=conn;
