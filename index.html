@@ -23,11 +23,9 @@ body{background:var(--bg);color:var(--txt);height:100dvh;display:flex;flex-direc
 .rec-pill{display:none;align-items:center;gap:5px;background:#fef2f2;color:var(--red);padding:4px 9px;border-radius:20px;font-size:.72rem;font-weight:800;border:1px solid #fecaca}
 .dot{width:7px;height:7px;background:var(--red);border-radius:50%;animation:blk 1s infinite}
 @keyframes blk{50%{opacity:.2}}
-
 .stage-wrap{padding:10px 12px;background:#e2e8f0;display:flex;flex-direction:column;align-items:center;gap:9px;border-bottom:1px solid #cbd5e1}
 .stage{width:100%;max-width:680px;aspect-ratio:16/9;background:#0f172a;border-radius:14px;overflow:hidden;border:2px solid var(--navy);box-shadow:0 10px 26px rgba(15,23,42,.22)}
 canvas#cv{width:100%;height:100%;display:block}
-
 .dock{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--surf);padding:7px 11px;border-radius:16px;border:1px solid #cbd5e1;box-shadow:0 4px 14px rgba(15,23,42,.08)}
 .dock svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .dbtn{min-width:52px;height:48px;border-radius:11px;border:1px solid #e2e8f0;background:#f8fafc;color:var(--navy);font-size:.66rem;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transition:.15s;padding:0 8px}
@@ -37,14 +35,11 @@ canvas#cv{width:100%;height:100%;display:block}
 .dbtn.rec{background:var(--red);color:#fff;border:none;flex-direction:row;padding:0 16px;font-size:.82rem;gap:6px;box-shadow:0 4px 12px rgba(220,38,38,.3)}
 .dbtn.stop{display:none;background:var(--navy);color:#fff;border:none;flex-direction:row;padding:0 16px;font-size:.82rem;gap:6px}
 .dbtn.leave{display:none;background:var(--red);color:#fff;border:none;flex-direction:row;padding:0 18px;font-size:.84rem;gap:6px;box-shadow:0 4px 14px rgba(220,38,38,.35)}
-
 .dl-bar{display:none;gap:8px;width:100%;max-width:440px}
 .dl-link{flex:1;padding:9px 10px;border-radius:11px;font-size:.76rem;font-weight:800;text-decoration:none;color:#fff;display:flex;align-items:center;justify-content:center;gap:5px;box-shadow:0 3px 10px rgba(15,23,42,.15)}
 .dl-yt{background:var(--grn)}
 .dl-rl{background:var(--navy)}
-
-.recov-bar{display:none;width:100%;max-width:440px;background:#fef3c7;border:1.5px solid #f59e0b;border-radius:10px;padding:8px 10px;align-items:center;justify-content:space-between;gap:8px;font-size:.74rem;color:#78350f;font-weight:700}
-
+.recov-bar{display:none;align-items:center;justify-content:space-between;gap:8px;width:100%;max-width:680px;background:#fffbeb;border:1.5px solid #f59e0b;color:#78350f;padding:8px 12px;border-radius:11px;font-size:.76rem;font-weight:700}
 .body{flex:1;overflow-y:auto;padding:12px;max-width:720px;width:100%;margin:0 auto}
 .pane{display:none;flex-direction:column;gap:11px}
 .pane.active{display:flex}
@@ -71,7 +66,6 @@ input[type=range]{width:100%;accent-color:var(--red)}
 .nitem span{font-size:1.18rem}
 .nitem.active{color:var(--red)}
 .gbox{display:none;max-width:390px;margin:45px auto;padding:28px 22px;background:var(--surf);border-radius:18px;border:2px solid var(--navy);text-align:center;box-shadow:0 16px 40px rgba(15,23,42,.15)}
-
 .modal-bg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.72);z-index:50;align-items:center;justify-content:center;padding:16px}
 .modal{background:#fff;border-radius:18px;max-width:400px;width:100%;padding:22px;border:2px solid var(--navy);box-shadow:0 20px 50px rgba(0,0,0,.3);text-align:center}
 .modal h3{font-size:1.2rem;color:var(--navy);margin-bottom:6px}
@@ -95,7 +89,7 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
   <div class="modal">
     <div style="font-size:2rem;margin-bottom:6px">👑</div>
     <h3>Studio Pro अनलॉक करें</h3>
-    <p>वॉटरमार्क हटाएं और अपने चैनल का कस्टम PNG लोगो व बैकग्राउंड म्यूजिक चालू करें।</p>
+    <p>वॉटरमार्क हटाएं और अपने चैनल का कस्टम PNG लोगो व बैकग्राउंड म्यूजिक चालू करें</p>
     <div class="plan-box">
       <div style="font-weight:800;font-size:.86rem;color:#92400e;margin-bottom:4px">🔥 Founder Launch Offer:</div>
       <ul>
@@ -104,12 +98,11 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
         <li>100% वॉटरमार्क फ्री + कस्टम PNG लोगो</li>
       </ul>
     </div>
-    <button class="btn wa" id="buyWaBtn" style="width:100%;padding:12px;margin-bottom:12px;font-size:.86rem">📲 WhatsApp पर License Key लें</button>
     <div class="row" style="margin-bottom:10px">
       <input type="text" id="keyInput" placeholder="यहाँ Key डालें (उदा. PRO-LIVE-2026)" style="text-transform:uppercase">
       <button class="btn navy" id="activateKeyBtn">Unlock</button>
     </div>
-    <button class="btn" onclick="document.getElementById('proModal').style.display='none'" style="width:100%;font-size:.76rem">अभी फ्री वर्ज़न ही चलाएं</button>
+    <button class="btn" onclick="document.getElementById('proModal').style.display='none'" style="width:100%;font-size:.76rem">बंद करें</button>
   </div>
 </div>
 
@@ -128,13 +121,12 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
   </header>
 
   <section class="stage-wrap">
+    <div class="recov-bar" id="recovBar">
+      <span>⚠️ पिछली अधूरी रिकॉर्डिंग मिली है</span>
+      <button class="btn navy" id="recovBtn" style="padding:6px 10px;font-size:.72rem">डाउनलोड करें</button>
+    </div>
     <div class="stage"><canvas id="cv" width="1280" height="720"></canvas></div>
     <canvas id="cvReel" width="720" height="1280" style="position:fixed;width:1px;height:1px;opacity:0.01;pointer-events:none"></canvas>
-
-    <div class="recov-bar" id="recovBar">
-      <span>⚠️ पिछली अधूरी रिकॉर्डिंग मिली</span>
-      <button class="btn navy" id="recovBtn" style="padding:6px 10px;font-size:.72rem">रिकवर करें</button>
-    </div>
 
     <div class="dock">
       <button class="dbtn on" id="camBtn" title="Camera">
@@ -146,7 +138,7 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
         <span>Flip</span>
       </button>
       <button class="dbtn on" id="micBtn" title="Microphone">
-        <svg id="micSvg" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+        <svg id="micSvg" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
         <span id="micLbl">Mic</span>
       </button>
       <button class="dbtn rec" id="recBtn">
@@ -175,20 +167,18 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
           <button class="btn wa" id="waBtn">📲 WhatsApp पर भेजें</button>
         </div>
       </div>
-
       <div class="card">
         <div class="ctitle">🎨 स्टूडियो थीम और बैकग्राउंड</div>
         <div class="g2">
-          <button class="tchip active" data-t="news" style="background:linear-gradient(135deg,#0f172a,#1e3a8a)">📰 Breaking News</button>
-          <button class="tchip" data-t="gold" style="background:linear-gradient(135deg,#18181b,#78350f)">🎙️ Royal Podcast</button>
+          <button class="tchip active" data-t="news" style="background:linear-gradient(135deg,#0f172a,#1e3a8a)">🔴 Breaking News</button>
+          <button class="tchip" data-t="gold" style="background:linear-gradient(135deg,#18181b,#78350f)">🏆 Royal Podcast</button>
           <button class="tchip" data-t="cyber" style="background:linear-gradient(135deg,#042f2e,#0e7490)">💠 Cyber Studio</button>
           <button class="tchip" data-t="dark" style="background:linear-gradient(135deg,#090d16,#1e293b)">🌑 Midnight Pro</button>
         </div>
       </div>
-
-      <div style="text-align:center;font-size:.75rem;color:var(--mut);padding:4px 0 8px">
-        <a href="about.html" style="color:var(--navy);font-weight:700;text-decoration:none">ℹ️ Guide</a> • 
-        <a href="privacy.html" style="color:var(--navy);font-weight:700;text-decoration:none">🔒 Privacy</a> • 
+      <div style="text-align:center;font-size:.75rem;color:var(--mut);padding:4px 8px">
+        <a href="about.html" style="color:var(--navy);font-weight:700;text-decoration:none">📖 Guide</a> •
+        <a href="privacy.html" style="color:var(--navy);font-weight:700;text-decoration:none">🔒 Privacy</a> •
         <a href="terms.html" style="color:var(--navy);font-weight:700;text-decoration:none">📜 Terms</a>
       </div>
     </div>
@@ -199,7 +189,7 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
         <div class="g3">
           <button class="fcard active" data-l="solo"><div class="ficon"><i></i></div>Solo Host</button>
           <button class="fcard" data-l="clean50"><div class="ficon" style="gap:0;padding:0"><i></i><i></i></div>Clean 50-50</button>
-          <button class="fcard" data-l="editorial"><div class="ficon" style="border-color:#0f172a"><i></i><i></i></div>Editorial White</button>
+          <button class="fcard" data-l="editorial"><div class="ficon" style="border-color:#0f172a"><i></i><i></i></div>Editorial</button>
           <button class="fcard" data-l="split"><div class="ficon"><i></i><i></i></div>Split Boxes</button>
           <button class="fcard" data-l="desk"><div class="ficon" style="padding:4px"><i></i><i></i></div>News Desk</button>
           <button class="fcard" data-l="guest"><div class="ficon"><i></i></div>Guest Full</button>
@@ -215,11 +205,10 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
           <button class="btn grn" id="tLogo">Logo: ON</button>
         </div>
         <div class="row" style="margin-top:9px">
-          <button class="btn" id="logoPickBtn" style="flex:1;border:1.5px dashed var(--navy);color:var(--navy);background:#fff">🖼️ PNG लोगो अपलोड करें <span id="lockLogo">🔒 Pro</span></button>
+          <button class="btn" id="logoPickBtn" style="flex:1;border:1.5px dashed var(--navy);color:var(--navy);background:#fff">🖼️ कस्टम PNG लोगो चुनें <span id="lockLogo">🔒 Pro</span></button>
           <input type="file" id="logoFile" accept="image/*">
         </div>
       </div>
-
       <div class="card">
         <div class="ctitle">📺 लाइव नाम पट्टी, हेडलाइन व टिकर</div>
         <div class="row">
@@ -240,7 +229,7 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
 
     <div class="pane" id="tab-audio">
       <div class="card">
-        <div class="ctitle">🎵 बैकग्राउंड न्यूज़ / पॉडकास्ट म्यूजिक</div>
+        <div class="ctitle">🎵 बैकग्राउंड म्यूजिक / पॉडकास्ट म्यूजिक</div>
         <div class="row">
           <button class="btn navy" id="bgmPickBtn" style="flex:1">📁 MP3 म्यूजिक चुनें <span id="lockBgm">🔒 Pro</span></button>
           <input type="file" id="bgmFile" accept="audio/*">
@@ -249,6 +238,17 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
         <div style="margin-top:11px">
           <div style="font-size:.75rem;color:var(--mut);font-weight:700;margin-bottom:4px">बैकग्राउंड म्यूजिक वॉल्यूम</div>
           <input type="range" id="bgmVol" min="0" max="1" step="0.05" value="0.2">
+        </div>
+      </div>
+      <div class="card">
+        <div class="ctitle">🎙️ गेस्ट ऑडियो कंट्रोल</div>
+        <div class="row">
+          <button class="btn grn" id="gMuteBtn" style="flex:1">🔊 Guest ON</button>
+          <span id="gVolVal" style="font-size:.82rem;font-weight:800;color:var(--navy);min-width:44px;text-align:right">100%</span>
+        </div>
+        <div style="margin-top:11px">
+          <div style="font-size:.75rem;color:var(--mut);font-weight:700;margin-bottom:4px">गेस्ट आवाज़ (200% तक बूस्ट)</div>
+          <input type="range" id="gVol" min="0" max="2" step="0.1" value="1">
         </div>
       </div>
     </div>
@@ -262,27 +262,21 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
   </nav>
 </div>
 
-<video id="vLoc" autoplay playsinline muted></video>
+<video id="vLoc" muted autoplay playsinline></video>
 <video id="vRem" autoplay playsinline></video>
 <audio id="bgmAudio" loop></audio>
 <script>
-const ADMIN_WA = '919800000000';
 const VALID_KEYS = ['PRO-LIVE-2026','STUDIO-VIP-99','BAATMI-PRO-01','NEWS-PRO-2026'];
 
-const iceServersList = (typeof getStudioIceServers === 'function')
-  ? getStudioIceServers()
-  : [
-      { urls: 'stun:stun.l.google.com:19302' },
-      { urls: 'stun:stun1.l.google.com:19302' },
-      { urls: 'stun:stun2.l.google.com:19302' }
-    ];
-
+const defaultIce = [
+  {urls:'stun:stun.l.google.com:19302'},
+  {urls:'stun:stun1.l.google.com:19302'},
+  {urls:'stun:stun2.l.google.com:19302'}
+];
 const peerConfig = {
   debug: 1,
   config: {
-    iceServers: iceServersList,
-    iceTransportPolicy: 'all',
-    sdpSemantics: 'unified-plan'
+    iceServers: (typeof getStudioIceServers==='function') ? getStudioIceServers() : defaultIce
   }
 };
 
@@ -291,12 +285,13 @@ const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 const cvR=document.getElementById('cvReel'),ctxR=cvR.getContext('2d');
 ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium';
 ctxR.imageSmoothingEnabled=true;ctxR.imageSmoothingQuality='medium';
+
 const vLoc=document.getElementById('vLoc'),vRem=document.getElementById('vRem'),bgm=document.getElementById('bgmAudio');
 let locStream,remStream,peer,activeConn,activeCall,roomId,recYT,recReel,chunksYT=[],chunksReel=[],recSec=0,recInt;
 let facing='user',muted=false,layout='solo',sLogo=true,sName=true,sQ=false,sTick=true,txYT=1280,txReel=720;
-let logoImg=null,curTheme='news',deferredPrompt=null,frameTimer=null;
+let logoImg=null,curTheme='news',lastDraw=0,deferredPrompt=null;
 let isPro=localStorage.getItem('sp_pro')==='1';
-let curSessYT=null,curSessReel=null,curMime='video/webm',curExt='webm';
+let guestMuted=false,guestGain=1.0,guestGainNode=null;
 
 const stEl=document.getElementById('status');
 const setStatus=(txt,isErr=false)=>{
@@ -320,10 +315,6 @@ document.getElementById('proBtn').onclick=()=>{
   if(isPro)return alert('आपका Studio Pro प्लान पहले से सक्रिय है! धन्यवाद।');
   document.getElementById('proModal').style.display='flex';
 };
-document.getElementById('buyWaBtn').onclick=()=>{
-  const txt=encodeURIComponent('नमस्ते! मुझे Live Studio Pro की License Key खरीदनी है। कृपया पेमेंट डिटेल्स भेजें।');
-  window.open(`https://wa.me/${ADMIN_WA}?text=${txt}`,'_blank');
-};
 document.getElementById('activateKeyBtn').onclick=()=>{
   const val=document.getElementById('keyInput').value.trim().toUpperCase();
   if(VALID_KEYS.includes(val)||/^PRO-[A-Z0-9]{4}-2026$/.test(val)){
@@ -331,24 +322,23 @@ document.getElementById('activateKeyBtn').onclick=()=>{
     document.getElementById('proModal').style.display='none';
     alert('🎉 बधाई हो! Studio Pro अनलॉक हो गया है। अब वॉटरमार्क हट गया है और सभी फीचर्स चालू हैं।');
   }else{
-    alert('❌ गलत License Key! कृपया सही Key डालें या WhatsApp पर प्राप्त करें।');
+    alert('❌ गलत License Key! कृपया सही Key डालें।');
   }
 };
 
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;});
 document.getElementById('installBtn').onclick=async()=>{
   if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;}
-  else alert('मोबाइल में ऐप इंस्टॉल करने के लिए ऊपर Chrome के 3 डॉट (⋮) दबाएं और "Add to Home screen / Install app" चुनें।');
+  else alert('मोबाइल में ऐप इंस्टॉल करने के लिए ऊपर Chrome के 3 डॉट्स (⋮) दबाएं और "Add to Home screen / Install app" चुनें।');
 };
 
 const themes={
   news:{bg1:'#060b19',bg2:'#172554',acc:'#0369a1',acc2:'#dc2626'},
-  gold:{bg1:'#1c0a00',bg2:'#451a03',acc:'#f59e0b',acc2:'#d97706'},
-  cyber:{bg1:'#041418',bg2:'#083344',acc:'#06b6d4',acc2:'#0e7490'},
-  dark:{bg1:'#050811',bg2:'#1e293b',acc:'#3b82f6',acc2:'#64748b'}
+  gold:{bg1:'#0c0a09',bg2:'#451a03',acc:'#f59e0b',acc2:'#d97706'},
+  cyber:{bg1:'#041418',bg2:'#083344',acc:'#06b6d4',acc2:'#0284c7'},
+  dark:{bg1:'#050811',bg2:'#1e293b',acc:'#3b82f6',acc2:'#94a3b8'}
 };
 
-// कमज़ोर मोबाइल नेटवर्क पर बिना अटके स्मूद कॉल (800 kbps)
 const boostHD=sdp=>sdp.replace(/a=mid:video\r\n/g,'a=mid:video\r\nb=AS:800\r\n');
 
 ['brandTxt','hName','tickTxt'].forEach(id=>{
@@ -372,14 +362,12 @@ function monitorIce(pc){
   if(!pc)return;
   pc.oniceconnectionstatechange=()=>{
     const s=pc.iceConnectionState;
-    if(s==='connected'||s==='completed')setStatus('🟢 HD लाइव');
-    else if(s==='checking')setStatus('🟡 जुड़ रहा है...');
+    if(s==='connected'||s==='completed')setStatus('📶 सिग्नल: अच्छा (HD)');
+    else if(s==='checking')setStatus('🟡 कनेक्ट हो रहा है...');
     else if(s==='disconnected'){
-      setStatus('🟡 नेटवर्क धीमा... रीकनेक्ट',true);
-      setTimeout(()=>{
-        if(pc.iceConnectionState==='disconnected'&&typeof pc.restartIce==='function')pc.restartIce();
-      },3000);
-    }else if(s==='failed')setStatus('🔴 नेटवर्क ब्लॉक (TURN चाहिए)',true);
+      setStatus('🟡 धीमा • रीकनेक्ट...',true);
+      setTimeout(()=>{if(pc.iceConnectionState==='disconnected'&&pc.restartIce)pc.restartIce();},3000);
+    }else if(s==='failed')setStatus('🔴 कॉल ड्रॉप (नेटवर्क ब्लॉक)',true);
   };
 }
 
@@ -399,11 +387,9 @@ if(isGuest){
   document.getElementById('leaveBtn').style.display='flex';
 }else{
   roomId='bp-'+Math.random().toString(36).slice(2,8);
-  peer=(typeof initStudioPeer==='function')
-    ? initStudioPeer(roomId,txt=>setStatus('🟢 '+txt))
-    : new Peer(roomId,peerConfig);
-  peer.on('open',()=>setStatus('🟢 रूम तैयार'));
-  peer.on('disconnected',()=>{setStatus('🟡 रीकनेक्ट हो रहा है...',true);if(!peer.destroyed)peer.reconnect();});
+  peer=(typeof initStudioPeer==='function')?initStudioPeer(roomId,peerConfig):new Peer(roomId,peerConfig);
+  peer.on('open',()=>setStatus('🟢 रूम लाइव'));
+  peer.on('disconnected',()=>{setStatus('🟡 रीकनेक्ट हो रहा है...',true);peer.reconnect();});
   peer.on('error',err=>setStatus('🔴 Err: '+err.type,true));
   peer.on('connection',c=>{
     activeConn=c;
@@ -418,9 +404,10 @@ if(isGuest){
     if(!locStream)await startCam();
     call.answer(locStream,{sdpTransform:boostHD});
     monitorIce(call.peerConnection);
+    if(typeof attachCallResilience==='function')attachCallResilience(call);
     call.on('stream',s=>{
-      remStream=s;vRem.srcObject=s;vRem.play().catch(()=>{});
-      setStatus('🟢 गेस्ट लाइव');
+      remStream=s;vRem.srcObject=s;vRem.muted=guestMuted;vRem.volume=Math.min(1,guestGain);vRem.play().catch(()=>{});
+      setStatus('🟢 गेस्ट लाइव!');
       setLayout('clean50');
     });
     call.on('close',()=>{remStream=null;vRem.srcObject=null;setStatus('🟡 गेस्ट बाहर गए');});
@@ -432,7 +419,7 @@ document.getElementById('leaveBtn').onclick=()=>{
   setTimeout(()=>endGuestSession('आप लाइव शो से बाहर आ गए हैं।'),150);
 };
 
-function getInviteUrl(){return `${location.origin}${location.pathname}?room=${roomId}`}
+function getInviteUrl(){return `${location.origin}${location.pathname}?room=${roomId}`;}
 document.getElementById('invBtn').onclick=()=>{
   navigator.clipboard.writeText(getInviteUrl()).then(()=>alert('गेस्ट लिंक कॉपी हो गया!')).catch(()=>prompt('कॉपी करें:',getInviteUrl()));
 };
@@ -445,20 +432,21 @@ document.getElementById('gJoinBtn').onclick=async()=>{
   const name=document.getElementById('gSelfName').value.trim()||'विशेष अतिथि';
   document.getElementById('gMsg').textContent='⏳ स्टूडियो से जुड़ रहे हैं...';
   await startCam();if(!locStream)return;
-  peer=new Peer(peerConfig);
+  peer=(typeof initStudioPeer==='function')?initStudioPeer(undefined,peerConfig):new Peer(peerConfig);
   peer.on('error',err=>{document.getElementById('gMsg').textContent='❌ कनेक्शन एरर: '+err.type;});
   peer.on('open',()=>{
     activeConn=peer.connect(room);
     activeConn.on('open',()=>activeConn.send({name}));
-    activeConn.on('close',()=>endGuestSession('होस्ट ने लाइव को समाप्त कर दिया है।'));
+    activeConn.on('close',()=>endGuestSession('होस्ट ने लाइव शो समाप्त कर दिया है।'));
     activeCall=peer.call(room,locStream,{sdpTransform:boostHD});
     monitorIce(activeCall.peerConnection);
+    if(typeof attachCallResilience==='function')attachCallResilience(activeCall);
     activeCall.on('stream',s=>{
-      remStream=s;vRem.srcObject=s;vRem.play().catch(()=>{});
+      remStream=s;vRem.srcObject=s;vRem.muted=false;vRem.volume=1;vRem.play().catch(()=>{});
       document.getElementById('gBox').style.display='none';
       document.getElementById('appShell').style.display='flex';
       document.getElementById('camBtn').style.display='none';
-      setStatus('🟢 लाइव जुड़े हैं');
+      setStatus('🟢 लाइव जुड़े हैं!');
       layout='clean50';
     });
     activeCall.on('close',()=>endGuestSession('होस्ट ने कॉल समाप्त कर दी है।'));
@@ -469,12 +457,7 @@ async function startCam(){
   if(locStream)locStream.getTracks().forEach(t=>t.stop());
   try{
     locStream=await navigator.mediaDevices.getUserMedia({
-      video:{
-        facingMode:facing,
-        width:{ideal:640,max:960},
-        height:{ideal:480,max:540},
-        frameRate:{ideal:24,max:24}
-      },
+      video:{facingMode:facing,width:{ideal:640,max:960},height:{ideal:480,max:540},frameRate:{ideal:24,max:24}},
       audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}
     });
     vLoc.srcObject=locStream;await vLoc.play();
@@ -494,8 +477,8 @@ document.getElementById('micBtn').onclick=()=>{
   mb.classList.toggle('off',muted);mb.classList.toggle('on',!muted);
   lbl.textContent=muted?'Muted':'Mic';
   svg.innerHTML=muted
-    ?'<line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/>'
-    :'<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/>';
+    ?'<line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>'
+    :'<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>';
 };
 
 function setLayout(l){layout=l;document.querySelectorAll('[data-l]').forEach(b=>b.classList.toggle('active',b.dataset.l===l));}
@@ -517,16 +500,35 @@ document.getElementById('bgmPickBtn').onclick=()=>{
   if(!isPro){document.getElementById('proModal').style.display='flex';return;}
   document.getElementById('bgmFile').click();
 };
-document.getElementById('bgmFile').onchange=e=>{if(!e.target.files[0])return;bgm.src=URL.createObjectURL(e.target.files[0]);};
+document.getElementById('bgmFile').onchange=e=>{if(!e.target.files[0])return;bgm.src=URL.createObjectURL(e.target.files[0]);bgm.volume=document.getElementById('bgmVol').value;};
 document.getElementById('bgmPlayBtn').onclick=()=>{if(!bgm.src)return alert('पहले MP3 चुनें');if(bgm.paused){bgm.play();document.getElementById('bgmPlayBtn').textContent='⏸️ Pause';}else{bgm.pause();document.getElementById('bgmPlayBtn').textContent='▶️ Play';}};
 document.getElementById('bgmVol').oninput=e=>bgm.volume=e.target.value;
+
+document.getElementById('gVol').oninput=e=>{
+  guestGain=parseFloat(e.target.value);
+  document.getElementById('gVolVal').textContent=Math.round(guestGain*100)+'%';
+  if(!guestMuted){
+    vRem.volume=Math.min(1,guestGain);
+    if(guestGainNode)guestGainNode.gain.value=guestGain;
+  }
+};
+document.getElementById('gMuteBtn').onclick=()=>{
+  guestMuted=!guestMuted;
+  vRem.muted=guestMuted;
+  if(guestGainNode)guestGainNode.gain.value=guestMuted?0:guestGain;
+  const gb=document.getElementById('gMuteBtn');
+  gb.textContent=guestMuted?'🔇 Guest Muted':'🔊 Guest ON';
+  gb.classList.toggle('grn',!guestMuted);
+  gb.style.background=guestMuted?'#dc2626':'';
+  gb.style.color=guestMuted?'#fff':'';
+};
 function rRect(c,x,y,w,h,r){
   c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();
 }
 
-function drawVid(c,v,x,y,w,h,mir,col,rad=14,ph='Cam बटन दबाएं',lw=4){
+function drawVid(c,v,x,y,w,h,mir,col,rad=14,ph='Cam ऑन दबाएं',lw=4){
   const sw=v.videoWidth||v.width,sh=v.videoHeight||v.height;
-  c.save();rRect(c,x,y,w,h,rad);c.fillStyle='#0b1120';c.fill();c.clip();
+  c.save();rRect(c,x,y,w,h,rad);c.fillStyle='#0b1220';c.fill();c.clip();
   if(sw){
     const sc=Math.max(w/sw,h/sh),nw=sw*sc,nh=sh*sc,ox=(w-nw)/2,oy=(h-nh)/2;
     if(mir){c.translate(x+w,y);c.scale(-1,1);c.drawImage(v,ox,oy,nw,nh);}
@@ -536,9 +538,7 @@ function drawVid(c,v,x,y,w,h,mir,col,rad=14,ph='Cam बटन दबाएं',l
     c.fillText(ph,x+w/2,y+h/2);c.textAlign='left';
   }
   c.restore();
-  if(lw>0){
-    rRect(c,x,y,w,h,rad);c.strokeStyle=col;c.lineWidth=lw;c.stroke();
-  }
+  if(lw>0){rRect(c,x,y,w,h,rad);c.strokeStyle=col;c.lineWidth=lw;c.stroke();}
 }
 
 function drawEditorialTag(c,rawTxt,x,y){
@@ -563,8 +563,8 @@ function drawProTag(c,rawTxt,x,y,col){
   c.font='800 27px sans-serif';const w1=c.measureText(mainName).width;
   c.font='700 18px sans-serif';const w2=subRole?c.measureText(subRole).width:0;
   const boxW=Math.max(w1,w2)+44,boxH=subRole?66:46;
-  rRect(c,x,y,boxW,boxH,10);c.fillStyle='rgba(8,12,24,0.88)';c.fill();
-  rRect(c,x,y,boxW,boxH,10);c.strokeStyle='rgba(255,255,255,0.4)';c.lineWidth=1.5;c.stroke();
+  rRect(c,x,y,boxW,boxH,10);c.fillStyle='rgba(6,11,25,0.88)';c.fill();
+  c.strokeStyle='rgba(255,255,255,0.4)';c.lineWidth=1.5;c.stroke();
   rRect(c,x,y,8,boxH,4);c.fillStyle=col;c.fill();
   c.fillStyle='#ffffff';c.font='800 27px sans-serif';c.fillText(mainName,x+20,y+31);
   if(subRole){c.fillStyle='#fcba03';c.font='700 18px sans-serif';c.fillText(subRole,x+20,y+55);}
@@ -574,15 +574,13 @@ function drawHeaderAndTicker(c,W,H,th,isR){
   rRect(c,18,14,90,36,7);c.fillStyle='#dc2626';c.fill();
   c.beginPath();c.arc(35,32,5.5,0,Math.PI*2);c.fillStyle='#fff';c.fill();
   c.font='800 17px sans-serif';c.fillText('LIVE',49,38);
-
   if(!isPro){
-    c.fillStyle='rgba(15,23,42,0.68)';rRect(c,116,14,178,36,6);c.fill();
+    c.fillStyle='rgba(15,23,42,0.68)';rRect(c,116,16,178,30,6);c.fill();
     c.fillStyle='#f8fafc';c.font='700 14px sans-serif';c.fillText('Studio Pro • Free',128,36);
   }
-
   if(sLogo){
     if(isPro&&logoImg){
-      const lh=40,lw=(logoImg.width/logoImg.height)*lh;c.drawImage(logoImg,W-lw-20,10,lw,lh);
+      const lh=48,lw=(logoImg.width/logoImg.height)*lh;c.drawImage(logoImg,W-lw-20,10,lw,lh);
     }else{
       const bTxt=document.getElementById('brandTxt').value.trim();
       if(bTxt){
@@ -616,6 +614,7 @@ function drawHeaderAndTicker(c,W,H,th,isR){
 }
 
 function renderFrame(){
+  lastDraw=Date.now();
   const th=themes[curTheme];
   const hv=isGuest?vRem:vLoc,gv=isGuest?vLoc:vRem,mir=facing==='user';
   const hg=gv.readyState>=2;
@@ -629,7 +628,7 @@ function renderFrame(){
     drawProTag(ctx,document.getElementById('hName').value,24,H-82,th.acc);
     drawProTag(ctx,document.getElementById('gName').value,W/2+24,H-82,th.acc2);
   }else if(layout==='editorial'){
-    ctx.fillStyle='#0b1120';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#080b12';ctx.fillRect(0,0,W,H);
     const bw=596,bh=465,by=62;
     drawVid(ctx,hv,32,by,bw,bh,!isGuest&&mir,'#ffffff',0,'होस्ट कैमरा',5);
     drawVid(ctx,gv,W-bw-32,by,bw,bh,isGuest&&mir,'#ffffff',0,'गेस्ट लिंक भेजें...',5);
@@ -639,70 +638,58 @@ function renderFrame(){
     const rawQ=document.getElementById('qTxt').value.split('|');
     const subH=rawQ[0]?rawQ[0].trim():'SPECIAL TALK';
     const mainH=rawQ[1]?rawQ[1].trim():document.getElementById('tickTxt').value.trim();
-    ctx.fillStyle='#1e293b';ctx.fillRect(32,banY,W-64,38);
-    ctx.fillStyle='#ffffff';ctx.font='800 21px sans-serif';ctx.textAlign='center';
-    ctx.fillText(subH,W/2,banY+26);
-    ctx.fillStyle='#ffffff';ctx.fillRect(32,banY+38,W-64,banH-38);
-    ctx.fillStyle='#0f172a';ctx.font='900 38px sans-serif';
-    ctx.fillText(mainH.slice(0,48),W/2,banY+106);
-    ctx.textAlign='left';
+    ctx.fillStyle='#1e3a8a';ctx.fillRect(32,banY,W-64,38);
+    ctx.fillStyle='#fff';ctx.font='800 22px sans-serif';ctx.fillText(subH,48,banY+27);
+    ctx.fillStyle='#f8fafc';ctx.fillRect(32,banY+38,W-64,banH-38);
+    ctx.fillStyle='#0f172a';ctx.font='900 34px sans-serif';ctx.fillText(mainH.slice(0,52),48,banY+98);
   }else{
     const g1=ctx.createLinearGradient(0,0,W,H);g1.addColorStop(0,th.bg1);g1.addColorStop(1,th.bg2);
     ctx.fillStyle=g1;ctx.fillRect(0,0,W,H);
-    if(layout==='solo'){
-      drawVid(ctx,hv,0,0,W,H,!isGuest&&mir,th.acc,0,'नीचे Cam बटन दबाकर कैमरा ऑन करें',0);
-      drawProTag(ctx,document.getElementById('hName').value,24,botY,th.acc);
+    if(layout==='solo'||(!hg&&layout!=='guest')){
+      drawVid(ctx,hv,0,0,W,H,!isGuest&&mir,th.acc,0,'Cam ऑन दबाएं',0);
+      drawProTag(ctx,document.getElementById('hName').value,24,sTick?H-148:H-98,th.acc);
     }else if(layout==='guest'){
-      drawVid(ctx,gv,0,0,W,H,isGuest&&mir,'#dc2626',0,'गेस्ट के जुड़ने का इंतज़ार...',0);
-      drawProTag(ctx,document.getElementById('gName').value,24,botY,'#dc2626');
-    }else if(layout==='desk'){
-      ctx.strokeStyle='rgba(255,255,255,0.04)';ctx.lineWidth=1;
-      for(let i=0;i<W;i+=50){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,H);ctx.stroke();}
-      drawVid(ctx,hv,45,118,570,385,!isGuest&&mir,'#ffffff',14,'होस्ट कैमरा',4);
-      drawVid(ctx,gv,W-615,118,570,385,isGuest&&mir,'#ffffff',14,'गेस्ट इंतज़ार...',4);
-      drawProTag(ctx,document.getElementById('hName').value,45,515,th.acc);
-      drawProTag(ctx,document.getElementById('gName').value,W-615,515,th.acc2);
+      drawVid(ctx,gv,0,0,W,H,isGuest&&mir,th.acc2,0,'गेस्ट लिंक भेजें...',0);
+      drawProTag(ctx,document.getElementById('gName').value,24,sTick?H-148:H-98,th.acc2);
     }else{
-      const bw=W/2-26,bh=H-topH-(sTick?76:24);
-      drawVid(ctx,hv,18,topH,bw,bh,!isGuest&&mir,'#ffffff',14,'होस्ट कैमरा',4);
-      drawVid(ctx,gv,W/2+8,topH,bw,bh,isGuest&&mir,'#ffffff',14,'गेस्ट लिंक भेजें...',4);
-      drawProTag(ctx,document.getElementById('hName').value,32,topH+bh-80,th.acc);
-      drawProTag(ctx,document.getElementById('gName').value,W/2+22,topH+bh-80,th.acc2);
+      const availH=botY-topH;
+      const bw=layout==='desk'?(W-86)/2:(W-60)/2;
+      drawVid(ctx,hv,layout==='desk'?32:20,topH,bw,availH,!isGuest&&mir,'#ffffff',16,'होस्ट कैमरा',4);
+      drawVid(ctx,gv,layout==='desk'?W-bw-32:W/2+10,topH,bw,availH,isGuest&&mir,'#ffffff',16,'गेस्ट कैमरा',4);
+      drawProTag(ctx,document.getElementById('hName').value,36,botY-78,th.acc);
+      drawProTag(ctx,document.getElementById('gName').value,W/2+26,botY-78,th.acc2);
     }
   }
   drawHeaderAndTicker(ctx,W,H,th,false);
 
   const RW=720,RH=1280;
   if(layout==='clean50'){
-    drawVid(ctxR,hv,0,0,RW,RH/2,!isGuest&&mir,'#fff',0,'होस्ट कैमरा (ऊपर)',0);
-    drawVid(ctxR,gv,0,RH/2,RW,RH/2,isGuest&&mir,'#fff',0,'गेस्ट कैमरा (नीचे)',0);
+    drawVid(ctxR,hv,0,0,RW,RH/2,!isGuest&&mir,'#fff',0,'होस्ट कैमरा',0);
+    drawVid(ctxR,gv,0,RH/2,RW,RH/2,isGuest&&mir,'#fff',0,'गेस्ट कैमरा',0);
     ctxR.fillStyle='rgba(255,255,255,0.22)';ctxR.fillRect(0,RH/2-1,RW,2);
-    drawProTag(ctxR,document.getElementById('hName').value,22,RH/2-82,th.acc);
-    drawProTag(ctxR,document.getElementById('gName').value,22,RH-82,th.acc2);
+    drawProTag(ctxR,document.getElementById('hName').value,22,RH/2-78,th.acc);
+    drawProTag(ctxR,document.getElementById('gName').value,22,RH-88,th.acc2);
   }else if(layout==='editorial'){
-    ctxR.fillStyle='#0b1120';ctxR.fillRect(0,0,RW,RH);
-    const bh=485,bw=RW-48;
-    drawVid(ctxR,hv,24,62,bw,bh,!isGuest&&mir,'#ffffff',0,'होस्ट कैमरा (ऊपर)',5);
-    drawVid(ctxR,gv,24,62+bh+18,bw,bh,isGuest&&mir,'#ffffff',0,'गेस्ट कैमरा (नीचे)',5);
-    drawEditorialTag(ctxR,document.getElementById('hName').value,36,62+bh-74);
-    drawEditorialTag(ctxR,document.getElementById('gName').value,36,62+bh*2-56);
-    const banY=62+bh*2+34,banH=175;
+    ctxR.fillStyle='#080b12';ctxR.fillRect(0,0,RW,RH);
+    const bw=RW-48,bh=480,banH=170;
+    drawVid(ctxR,hv,24,62,bw,bh,!isGuest&&mir,'#fff',0,'होस्ट कैमरा',5);
+    drawVid(ctxR,gv,24,62+bh+banH+16,bw,bh,isGuest&&mir,'#fff',0,'गेस्ट कैमरा',5);
+    drawEditorialTag(ctxR,document.getElementById('hName').value,34,62+bh-74);
+    drawEditorialTag(ctxR,document.getElementById('gName').value,34,62+bh+banH+16+bh-74);
+    const banY=62+bh+8;
     const rawQ=document.getElementById('qTxt').value.split('|');
     const subH=rawQ[0]?rawQ[0].trim():'SPECIAL TALK';
     const mainH=rawQ[1]?rawQ[1].trim():document.getElementById('tickTxt').value.trim();
-    ctxR.fillStyle='#1e293b';ctxR.fillRect(24,banY,bw,42);
-    ctxR.fillStyle='#ffffff';ctxR.font='800 22px sans-serif';ctxR.textAlign='center';
-    ctxR.fillText(subH,RW/2,banY+28);
-    ctxR.fillStyle='#ffffff';ctxR.fillRect(24,banY+42,bw,banH-42);
-    ctxR.fillStyle='#0f172a';ctxR.font='900 32px sans-serif';
-    ctxR.fillText(mainH.slice(0,32),RW/2,banY+116);
-    ctxR.textAlign='left';
+    ctxR.fillStyle='#1e3a8a';ctxR.fillRect(24,banY,bw,42);
+    ctxR.fillStyle='#fff';ctxR.font='800 22px sans-serif';ctxR.fillText(subH,38,banY+28);
+    ctxR.fillStyle='#f8fafc';ctxR.fillRect(24,banY+42,bw,banH-42);
+    ctxR.fillStyle='#0f172a';ctxR.font='900 32px sans-serif';ctxR.fillText(mainH.slice(0,32),38,banY+116);
   }else{
     const g2=ctxR.createLinearGradient(0,0,RW,RH);g2.addColorStop(0,th.bg1);g2.addColorStop(1,th.bg2);
     ctxR.fillStyle=g2;ctxR.fillRect(0,0,RW,RH);
-    if(layout==='solo'&&!hg){
-      drawVid(ctxR,hv,0,0,RW,RH,!isGuest&&mir,th.acc,0,'Cam ऑन करें',0);
-      drawProTag(ctxR,document.getElementById('hName').value,24,sTick?RH-132:RH-86,th.acc);
+    if(layout==='solo'||!hg){
+      drawVid(ctxR,hv,0,0,RW,RH,!isGuest&&mir,th.acc,0,'Cam ऑन दबाएं',0);
+      drawProTag(ctxR,document.getElementById('hName').value,24,sTick?RH-152:RH-86,th.acc);
     }else{
       const availH=RH-topH-(sTick?76:24),bh=(availH-16)/2,bw=RW-32;
       drawVid(ctxR,hv,16,topH,bw,bh,!isGuest&&mir,'#ffffff',14,'होस्ट कैमरा (ऊपर)',4);
@@ -714,96 +701,70 @@ function renderFrame(){
   drawHeaderAndTicker(ctxR,RW,RH,th,true);
 }
 
-// लॉक्ड ~24 FPS लूप (CPU लोड 60% कम)
-function startRenderLoop(){
-  if(frameTimer)clearInterval(frameTimer);
-  frameTimer=setInterval(renderFrame,42);
-}
-startRenderLoop();
+setInterval(renderFrame,42);
 
 window.addEventListener('load',async()=>{
   if(typeof getPendingRecoverySessions==='function'){
-    try{
-      const pending=await getPendingRecoverySessions();
-      if(pending.length){
-        const bar=document.getElementById('recovBar');
-        bar.style.display='flex';
-        document.getElementById('recovBtn').onclick=async()=>{
-          for(const s of pending) await exportAndClearSession(s);
-          bar.style.display='none';
-        };
-      }
-    }catch(e){}
+    const pending=await getPendingRecoverySessions();
+    if(pending&&pending.length){
+      document.getElementById('recovBar').style.display='flex';
+      document.getElementById('recovBtn').onclick=async()=>{
+        await exportAndClearSession(pending[0]);
+        document.getElementById('recovBar').style.display='none';
+      };
+    }
   }
 });
 
 document.getElementById('recBtn').onclick=()=>{
-  if(!locStream)return alert('पहले Cam बटन से कैमरा ऑन करें');
+  if(!locStream)return alert('पहले Cam बटन से कैमरा ऑन करें!');
   document.getElementById('dlBar').style.display='none';
   const ac=new (window.AudioContext||window.webkitAudioContext)(),dest=ac.createMediaStreamDestination();
   if(locStream.getAudioTracks().length)ac.createMediaStreamSource(locStream).connect(dest);
-  if(remStream&&remStream.getAudioTracks().length)ac.createMediaStreamSource(remStream).connect(dest);
+  if(remStream&&remStream.getAudioTracks().length){
+    guestGainNode=ac.createGain();
+    guestGainNode.gain.value=guestMuted?0:guestGain;
+    ac.createMediaStreamSource(remStream).connect(guestGainNode).connect(dest);
+  }
   if(bgm.src&&!bgm.paused)try{ac.createMediaElementSource(bgm).connect(dest)}catch(e){}
-
   const audTracks=dest.stream.getAudioTracks();
   const stYT=new MediaStream([...cv.captureStream(24).getVideoTracks(),...audTracks]);
   const stReel=new MediaStream([...cvR.captureStream(24).getVideoTracks(),...audTracks]);
-
-  curMime=(typeof getBestMimeType==='function')?getBestMimeType():'video/webm';
-  curExt=curMime.includes('mp4')?'mp4':'webm';
-  curSessYT='yt_'+Date.now();
-  curSessReel='rl_'+Date.now();
+  const mime=(typeof getBestMimeType==='function')?getBestMimeType():'video/webm';
+  const ext=mime.includes('mp4')?'mp4':'webm';
   chunksYT=[];chunksReel=[];
   let stoppedCount=0;
-
-  recYT=new MediaRecorder(stYT,{mimeType:curMime,videoBitsPerSecond:1800000});
-  recReel=new MediaRecorder(stReel,{mimeType:curMime,videoBitsPerSecond:1400000});
-
-  recYT.ondataavailable=e=>{
-    if(e.data&&e.data.size){
-      chunksYT.push(e.data);
-      if(typeof saveChunkToDB==='function')saveChunkToDB(curSessYT,curMime,e.data).catch(()=>{});
-    }
-  };
-  recReel.ondataavailable=e=>{
-    if(e.data&&e.data.size){
-      chunksReel.push(e.data);
-      if(typeof saveChunkToDB==='function')saveChunkToDB(curSessReel,curMime,e.data).catch(()=>{});
-    }
-  };
-
   const cleanupRecovery=()=>{
     stoppedCount++;
     if(stoppedCount>=2){
-      setTimeout(()=>{indexedDB.deleteDatabase('LiveStudioRecoveryDB');},1500);
+      guestGainNode=null;
+      setTimeout(()=>{try{indexedDB.deleteDatabase('LiveStudioRecoveryDB');}catch(e){}},1000);
     }
   };
-
+  recYT=new MediaRecorder(stYT,{mimeType:mime,videoBitsPerSecond:1800000});
+  recReel=new MediaRecorder(stReel,{mimeType:mime,videoBitsPerSecond:1400000});
+  recYT.ondataavailable=e=>{if(e.data.size){chunksYT.push(e.data);if(typeof saveChunkToDB==='function')saveChunkToDB('yt',e.data);}};
+  recReel.ondataavailable=e=>{if(e.data.size){chunksReel.push(e.data);if(typeof saveChunkToDB==='function')saveChunkToDB('reel',e.data);}};
   recYT.onstop=()=>{
-    const a=document.getElementById('dlBtn');
-    a.download=`youtube-16x9.${curExt}`;
-    a.href=URL.createObjectURL(new Blob(chunksYT,{type:curMime}));
+    const b=document.getElementById('dlBtn');
+    b.href=URL.createObjectURL(new Blob(chunksYT,{type:mime}));
+    b.download='youtube-16x9.'+ext;
     document.getElementById('dlBar').style.display='flex';
     cleanupRecovery();
   };
   recReel.onstop=()=>{
-    const a=document.getElementById('dlReelBtn');
-    a.download=`reels-9x16.${curExt}`;
-    a.href=URL.createObjectURL(new Blob(chunksReel,{type:curMime}));
+    const b=document.getElementById('dlReelBtn');
+    b.href=URL.createObjectURL(new Blob(chunksReel,{type:mime}));
+    b.download='reels-9x16.'+ext;
     document.getElementById('dlBar').style.display='flex';
     cleanupRecovery();
   };
-
-  recYT.start(10000);
-  recReel.start(10000);
+  recYT.start(10000);recReel.start(10000);
+  recSec=0;
   document.getElementById('recBtn').style.display='none';
   document.getElementById('stopBtn').style.display='flex';
   document.getElementById('recBadge').style.display='flex';
-  recSec=0;
-  recInt=setInterval(()=>{
-    recSec++;
-    document.getElementById('recTime').textContent=String(Math.floor(recSec/60)).padStart(2,'0')+':'+String(recSec%60).padStart(2,'0');
-  },1000);
+  recInt=setInterval(()=>{recSec++;document.getElementById('recTime').textContent=String(Math.floor(recSec/60)).padStart(2,'0')+':'+String(recSec%60).padStart(2,'0');},1000);
 };
 
 document.getElementById('stopBtn').onclick=()=>{
@@ -815,7 +776,7 @@ document.getElementById('stopBtn').onclick=()=>{
   document.getElementById('recBadge').style.display='none';
 };
 
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
 </script>
 </body>
 </html>
