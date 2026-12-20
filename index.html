@@ -21,10 +21,10 @@ body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:v
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
 .stage-wrap{padding:8px 10px 4px;background:#050811;position:sticky;top:46px;z-index:30;border-bottom:1px solid var(--bd)}
 .cv-box{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden;border:1px solid #1e293b}
-canvas#mainCv{width:100%;height:100%;display:block;object-fit:contain}
+canvas#mainCv,canvas#reelsCv{width:100%;height:100%;display:block;object-fit:contain}
 .cv-box.reels{aspect-ratio:9/16;max-height:46vh;margin:0 auto}
 .ctrl-bar{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
-.btn{flex:1;min-width:86px;padding:10px 8px;border-radius:9px;border:1px solid var(--bd);background:var(--card2);color:var(--tx);font-weight:700;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px}
+.btn{flex:1;min-width:74px;padding:10px 8px;border-radius:9px;border:1px solid var(--bd);background:var(--card2);color:var(--tx);font-weight:700;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px}
 .btn:active{transform:scale(.97)}
 .btn.red{background:#dc2626;border-color:#ef4444;color:#fff}
 .btn.gn{background:#059669;border-color:#10b981;color:#fff}
@@ -32,6 +32,9 @@ canvas#mainCv{width:100%;height:100%;display:block;object-fit:contain}
 .btn.gd{background:#d97706;border-color:#f59e0b;color:#0f172a}
 .btn.sm{padding:7px 10px;font-size:11px;min-width:auto}
 .btn.off{background:#334155;color:#94a3b8}
+.mode-bar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-top:7px}
+.mode-btn{padding:6px 4px;border-radius:7px;border:1px solid var(--bd);background:#0f172a;color:var(--mu);font-size:11px;font-weight:700;cursor:pointer;text-align:center}
+.mode-btn.act{background:#1d4ed8;border-color:#60a5fa;color:#fff}
 .tabs{display:flex;gap:4px;padding:8px 10px;background:#0b1220;border-bottom:1px solid var(--bd);overflow-x:auto;scrollbar-width:none}
 .tab{flex:1;min-width:68px;padding:8px 6px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--mu);font-size:11px;font-weight:700;text-align:center;cursor:pointer;white-space:nowrap}
 .tab.act{background:var(--bl);color:#fff;border-color:#60a5fa}
@@ -74,12 +77,18 @@ label{font-size:11px;color:var(--mu);font-weight:600}
 <div class="stage-wrap">
   <div id="cvBox" class="cv-box">
     <canvas id="mainCv" width="1280" height="720"></canvas>
+    <canvas id="reelsCv" width="720" height="1280" class="hidden"></canvas>
+  </div>
+  <div class="mode-bar" id="recModeBar">
+    <button type="button" class="mode-btn act" data-mode="16">16:9 YouTube</button>
+    <button type="button" class="mode-btn" data-mode="9">9:16 Reels</button>
+    <button type="button" class="mode-btn" data-mode="both">दोनों</button>
   </div>
   <div class="ctrl-bar">
     <button id="camBtn" class="btn gn">📷 Start Cam</button>
     <button id="micBtn" class="btn">🎤 Mic ON</button>
     <button id="flipBtn" class="btn sm">🔄</button>
-    <button id="viewModeBtn" class="btn sm">16:9</button>
+    <button id="viewModeBtn" class="btn sm hidden">16:9</button>
     <button id="recBtn" class="btn red">⏺ Record</button>
   </div>
   <div id="dlBox" class="dl-box"></div>
@@ -220,7 +229,6 @@ label{font-size:11px;color:var(--mu);font-weight:600}
 
 <video id="vLocal" autoplay playsinline muted class="hidden"></video>
 <video id="vRemote" autoplay playsinline class="hidden"></video>
-<canvas id="reelsCv" width="720" height="1280" class="hidden"></canvas>
 <audio id="bgmAud" loop class="hidden"></audio>
 <div id="toast" class="toast"></div>
 <script>
@@ -238,14 +246,15 @@ const syncProUI=()=>{
 };
 syncProUI();
 
-let layout='clean50',theme='news',sTick=false,facing='user',micOn=true,reelsPreview=false;
+let layout='clean50',theme='news',sTick=false,facing='user',micOn=true;
+let recMode='16',reelsPreview=false;
 let localStream=null,remoteStream=null,peer=null,activeCall=null,activeConn=null;
 let guestConnected=false,guestOnStage=false,guestMuted=false,guestVolVal=1.5;
 let ac=null,dest=null,guestGainNode=null,hostGainNode=null,guestSrc=null,hostSrc=null,bgmSrc=null;
 let hAc=null,hGain=null;
 let logoImg=null,overlayImg=null,showMedia=false;
 let rec16=null,rec9=null,chunks16=[],chunks9=[],isRec=false,recStartTs=0,recTimerInt=null,recElapsedStr='00:00';
-let drawLoop=null;
+let rafId=null,lastDrawTs=0;
 
 const THEMES={
   news:{p:'#dc2626',s:'#991b1b',bg:'#0b1220',tk:'#b91c1c',tx:'#ffffff'},
@@ -256,9 +265,7 @@ const THEMES={
 
 const fmtTime=sec=>{
   sec=Math.max(0,Math.floor(sec));
-  const m=String(Math.floor(sec/60)).padStart(2,'0');
-  const s=String(sec%60).padStart(2,'0');
-  return m+':'+s;
+  return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
 };
 
 document.querySelectorAll('.tab').forEach(el=>el.onclick=()=>{
@@ -280,16 +287,28 @@ document.querySelectorAll('[data-theme]').forEach(c=>c.onclick=()=>{
   document.querySelectorAll('[data-theme]').forEach(x=>x.classList.toggle('act',x===c));
 });
 
-$('viewModeBtn').onclick=()=>{
-  reelsPreview=!reelsPreview;
-  $('cvBox').classList.toggle('reels',reelsPreview);
-  $('viewModeBtn').textContent=reelsPreview?'9:16':'16:9';
+const syncPreviewVisibility=()=>{
+  const showReels=(recMode==='9')||(recMode==='both'&&reelsPreview);
+  $('cvBox').classList.toggle('reels',showReels);
+  $('mainCv').classList.toggle('hidden',showReels);
+  $('reelsCv').classList.toggle('hidden',!showReels);
+  $('viewModeBtn').classList.toggle('hidden',recMode!=='both');
+  $('viewModeBtn').textContent=showReels?'9:16':'16:9';
 };
+document.querySelectorAll('[data-mode]').forEach(btn=>btn.onclick=()=>{
+  if(isRec)return toast('रिकॉर्डिंग रोककर मोड बदलें');
+  recMode=btn.dataset.mode;
+  document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('act',b===btn));
+  syncPreviewVisibility();
+  renderFrameOnce();
+});
+$('viewModeBtn').onclick=()=>{reelsPreview=!reelsPreview;syncPreviewVisibility();};
 
 if(isGuestMode){
   $('hostGuestCard').classList.add('hidden');
   $('guestJoinCard').classList.remove('hidden');
   $('recBtn').classList.add('hidden');
+  $('recModeBar').classList.add('hidden');
   $('guestHint').textContent='Room ID: '+roomFromUrl;
 }
 
@@ -316,11 +335,6 @@ function monitorIce(pc){
       try{if(pc.restartIce)pc.restartIce();}catch(e){}
     }
   };
-  try{
-    pc.getReceivers().forEach(r=>{
-      if(r.track&&r.track.kind==='audio'&&'playoutDelayHint' in r)r.playoutDelayHint=0;
-    });
-  }catch(e){}
 }
 
 async function ensureAudioCtx(){
@@ -332,6 +346,18 @@ async function ensureAudioCtx(){
     guestGainNode=ac.createGain();guestGainNode.gain.value=guestMuted?0:guestVolVal;guestGainNode.connect(dest);
   }
   if(ac.state==='suspended')await ac.resume().catch(()=>{});
+}
+
+function startRenderLoop(){
+  if(rafId)return;
+  const tick=ts=>{
+    if(ts-lastDrawTs>=41.5){
+      lastDrawTs=ts;
+      renderFrameOnce();
+    }
+    rafId=requestAnimationFrame(tick);
+  };
+  rafId=requestAnimationFrame(tick);
 }
 
 async function startCam(){
@@ -348,7 +374,7 @@ async function startCam(){
     hostSrc=ac.createMediaStreamSource(new MediaStream(localStream.getAudioTracks()));
     hostSrc.connect(hostGainNode);
     $('camBtn').textContent='✅ Cam ON';
-    if(!drawLoop)drawLoop=setInterval(renderFrame,42);
+    startRenderLoop();
     toast('कैमरा चालू हो गया');
   }catch(e){toast('कैमरा अनुमति दें');}
 }
@@ -554,13 +580,11 @@ function drawScene(cv,W,H){
     drawNameTag(c,hN,hR,x1+14,y1+bh-56,T);drawNameTag(c,gN,gR,x2+14,y2+bh-56,T);
   }
   drawOverlayMedia(c,W,H);
-  // Top LIVE + Live Recording Timer badge
   const badgeTxt=isRec?('LIVE  '+recElapsedStr):'LIVE';
   c.font='bold 16px system-ui';const btw=c.measureText(badgeTxt).width+38;
   rRect(c,18,16,btw,30,6);c.fillStyle='#dc2626';c.fill();
   c.fillStyle='#fff';c.beginPath();c.arc(32,31,4.5,0,Math.PI*2);c.fill();
   c.fillText(badgeTxt,43,36);
-  // Channel name / Logo
   const ch=$('chName').value.trim();
   if(logoImg&&isPro){
     c.drawImage(logoImg,W-116,14,96,42);
@@ -583,9 +607,9 @@ function drawScene(cv,W,H){
     c.fillText(txt,W-sp,H-16);
   }
 }
-function renderFrame(){
-  drawScene($('mainCv'),1280,720);
-  drawScene($('reelsCv'),720,1280);
+function renderFrameOnce(){
+  if(recMode==='16'||recMode==='both')drawScene($('mainCv'),1280,720);
+  if(recMode==='9'||recMode==='both')drawScene($('reelsCv'),720,1280);
 }
 
 // Media Overlay
@@ -647,7 +671,7 @@ $('unlockBtn').onclick=()=>{
   }else toast('गलत License Key');
 };
 
-// Recording (WhatsApp-friendly bitrate + 10s chunks + live timer)
+// Recording (16:9 / 9:16 / Both + WhatsApp-friendly bitrate + 10s chunks + live timer)
 const pickMime=()=>{
   const list=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp8,opus','video/webm'];
   for(const m of list)if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m;
@@ -665,25 +689,34 @@ $('recBtn').onclick=async()=>{
   if(!isRec){
     if(!localStream)await startCam();
     await ensureAudioCtx();
-    $('dlBox').innerHTML='';chunks16=[];chunks9=[];
+    $('dlBox').innerHTML='';chunks16=[];chunks9=[];rec16=null;rec9=null;
     const mime=pickMime();const ext=mime.includes('mp4')?'mp4':'webm';
-    const s16=new MediaStream([...$('mainCv').captureStream(24).getVideoTracks(),...dest.stream.getAudioTracks()]);
-    const s9=new MediaStream([...$('reelsCv').captureStream(24).getVideoTracks(),...dest.stream.getAudioTracks()]);
-    const o16=mime?{mimeType:mime,videoBitsPerSecond:1100000,audioBitsPerSecond:96000}:{videoBitsPerSecond:1100000};
-    const o9=mime?{mimeType:mime,videoBitsPerSecond:900000,audioBitsPerSecond:96000}:{videoBitsPerSecond:900000};
-    rec16=new MediaRecorder(s16,o16);rec9=new MediaRecorder(s9,o9);
+    const want16=(recMode==='16'||recMode==='both');
+    const want9=(recMode==='9'||recMode==='both');
+    const expected=(want16?1:0)+(want9?1:0);
     let stopped=0;
     const done=()=>{
       stopped++;
-      if(stopped>=2){
-        makeDl(new Blob(chunks16,{type:mime||'video/mp4'}),'YouTube_16x9',ext);
-        makeDl(new Blob(chunks9,{type:mime||'video/mp4'}),'Reels_9x16',ext);
-        toast('✅ दोनों वीडियो तैयार!');
+      if(stopped>=expected){
+        if(want16)makeDl(new Blob(chunks16,{type:mime||'video/mp4'}),'YouTube_16x9',ext);
+        if(want9)makeDl(new Blob(chunks9,{type:mime||'video/mp4'}),'Reels_9x16',ext);
+        toast('✅ वीडियो तैयार!');
       }
     };
-    rec16.ondataavailable=e=>{if(e.data&&e.data.size>0)chunks16.push(e.data);};
-    rec9.ondataavailable=e=>{if(e.data&&e.data.size>0)chunks9.push(e.data);};
-    rec16.onstop=done;rec9.onstop=done;
+    if(want16){
+      const s16=new MediaStream([...$('mainCv').captureStream(24).getVideoTracks(),...dest.stream.getAudioTracks()]);
+      const o16=mime?{mimeType:mime,videoBitsPerSecond:1100000,audioBitsPerSecond:96000}:{videoBitsPerSecond:1100000};
+      rec16=new MediaRecorder(s16,o16);
+      rec16.ondataavailable=e=>{if(e.data&&e.data.size>0)chunks16.push(e.data);};
+      rec16.onstop=done;
+    }
+    if(want9){
+      const s9=new MediaStream([...$('reelsCv').captureStream(24).getVideoTracks(),...dest.stream.getAudioTracks()]);
+      const o9=mime?{mimeType:mime,videoBitsPerSecond:900000,audioBitsPerSecond:96000}:{videoBitsPerSecond:900000};
+      rec9=new MediaRecorder(s9,o9);
+      rec9.ondataavailable=e=>{if(e.data&&e.data.size>0)chunks9.push(e.data);};
+      rec9.onstop=done;
+    }
     recStartTs=Date.now();recElapsedStr='00:00';isRec=true;
     $('recTimerBadge').textContent='00:00';
     $('recTimerBadge').classList.remove('hidden');
@@ -695,18 +728,21 @@ $('recBtn').onclick=async()=>{
       $('recTimerBadge').textContent=recElapsedStr;
       $('recBtn').textContent='⏹ Stop ('+recElapsedStr+')';
     },1000);
-    rec16.start(10000);rec9.start(10000);
-    toast('🔴 रिकॉर्डिंग शुरू (WhatsApp-Friendly)');
+    if(rec16)rec16.start(10000);
+    if(rec9)rec9.start(10000);
+    toast(recMode==='both'?'🔴 दोनों रिकॉर्डिंग शुरू':(recMode==='9'?'🔴 Reels 9:16 रिकॉर्डिंग शुरू':'🔴 YouTube 16:9 रिकॉर्डिंग शुरू'));
   }else{
     isRec=false;clearInterval(recTimerInt);
     $('recTimerBadge').classList.remove('rec');
     $('recBtn').textContent='⏺ Record';
-    try{rec16.stop();rec9.stop();}catch(e){}
+    try{if(rec16)rec16.stop();if(rec9)rec9.stop();}catch(e){}
   }
 };
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
-renderFrame();
+syncPreviewVisibility();
+renderFrameOnce();
 </script>
 </body>
 </html>
+
