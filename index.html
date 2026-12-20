@@ -3,679 +3,513 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#ffffff">
 <title>Live Studio Pro</title>
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#0f172a">
 <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
-<script src="studio-upgrades.js"></script>
+<script src="./studio-upgrades.js"></script>
 <style>
-:root{--bg:#f1f5f9;--surf:#ffffff;--card:#f8fafc;--bdr:#e2e8f0;--navy:#0f172a;--red:#dc2626;--grn:#059669;--gold:#d97706;--txt:#0f172a;--mut:#475569}
-*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
-body{background:var(--bg);color:var(--txt);height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-.hdr{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:var(--surf);border-bottom:1px solid var(--bdr);box-shadow:0 2px 8px rgba(15,23,42,.04)}
-.brand{display:flex;align-items:center;gap:7px}
-.bicon{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--red),#991b1b);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.95rem;box-shadow:0 3px 10px rgba(220,38,38,.25)}
-.hdr h1{font-size:.96rem;font-weight:800;color:var(--navy);letter-spacing:-.2px}
-.pill{font-size:.64rem;padding:3px 8px;border-radius:20px;background:#ecfdf5;color:var(--grn);font-weight:700;border:1px solid #a7f3d0}
-.pro-badge{font-size:.68rem;padding:4px 10px;border-radius:20px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;font-weight:800;border:none;cursor:pointer;box-shadow:0 2px 8px rgba(217,119,6,.3)}
-.pro-badge.unlocked{background:#059669;box-shadow:none}
-.inst-btn{font-size:.68rem;padding:4px 9px;border-radius:20px;background:var(--navy);color:#fff;font-weight:700;border:none;cursor:pointer}
-.rec-pill{display:none;align-items:center;gap:5px;background:#fef2f2;color:var(--red);padding:4px 9px;border-radius:20px;font-size:.72rem;font-weight:800;border:1px solid #fecaca}
-.dot{width:7px;height:7px;background:var(--red);border-radius:50%;animation:blk 1s infinite}
-@keyframes blk{50%{opacity:.2}}
-.stage-wrap{padding:10px 12px;background:#e2e8f0;display:flex;flex-direction:column;align-items:center;gap:9px;border-bottom:1px solid #cbd5e1}
-.stage{width:100%;max-width:680px;aspect-ratio:16/9;background:#0f172a;border-radius:14px;overflow:hidden;border:2px solid var(--navy);box-shadow:0 10px 26px rgba(15,23,42,.22)}
-canvas#cv{width:100%;height:100%;display:block}
-.dock{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--surf);padding:7px 11px;border-radius:16px;border:1px solid #cbd5e1;box-shadow:0 4px 14px rgba(15,23,42,.08)}
-.dock svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.dbtn{min-width:52px;height:48px;border-radius:11px;border:1px solid #e2e8f0;background:#f8fafc;color:var(--navy);font-size:.66rem;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transition:.15s;padding:0 8px}
-.dbtn:active{transform:scale(.94)}
-.dbtn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
-.dbtn.off{background:var(--red);color:#fff;border-color:var(--red)}
-.dbtn.rec{background:var(--red);color:#fff;border:none;flex-direction:row;padding:0 16px;font-size:.82rem;gap:6px;box-shadow:0 4px 12px rgba(220,38,38,.3)}
-.dbtn.stop{display:none;background:var(--navy);color:#fff;border:none;flex-direction:row;padding:0 16px;font-size:.82rem;gap:6px}
-.dbtn.leave{display:none;background:var(--red);color:#fff;border:none;flex-direction:row;padding:0 18px;font-size:.84rem;gap:6px;box-shadow:0 4px 14px rgba(220,38,38,.35)}
-.dl-bar{display:none;gap:8px;width:100%;max-width:440px}
-.dl-link{flex:1;padding:9px 10px;border-radius:11px;font-size:.76rem;font-weight:800;text-decoration:none;color:#fff;display:flex;align-items:center;justify-content:center;gap:5px;box-shadow:0 3px 10px rgba(15,23,42,.15)}
-.dl-yt{background:var(--grn)}
-.dl-rl{background:var(--navy)}
-.recov-bar{display:none;align-items:center;justify-content:space-between;gap:8px;width:100%;max-width:680px;background:#fffbeb;border:1.5px solid #f59e0b;color:#78350f;padding:8px 12px;border-radius:11px;font-size:.76rem;font-weight:700}
-.body{flex:1;overflow-y:auto;padding:12px;max-width:720px;width:100%;margin:0 auto}
-.pane{display:none;flex-direction:column;gap:11px}
-.pane.active{display:flex}
-.card{background:var(--surf);border:1px solid var(--bdr);border-radius:14px;padding:14px;box-shadow:0 2px 8px rgba(15,23,42,.04)}
-.ctitle{font-size:.74rem;color:var(--navy);text-transform:uppercase;letter-spacing:.6px;font-weight:800;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;border-left:3.5px solid var(--red);padding-left:8px}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.fcard{background:var(--card);border:1.5px solid var(--bdr);border-radius:12px;padding:12px 6px;color:var(--navy);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.75rem;font-weight:700;transition:.15s;text-align:center}
-.fcard.active{border-color:var(--red);background:#fef2f2;color:var(--red)}
-.ficon{width:36px;height:21px;border:1.5px solid currentColor;border-radius:4px;display:flex;gap:2px;padding:2px}
-.ficon i{flex:1;background:currentColor;border-radius:2px;opacity:.8}
-.tchip{padding:11px 8px;border-radius:10px;border:2px solid transparent;font-size:.76rem;font-weight:800;color:#fff;cursor:pointer;text-align:center}
-.tchip.active{border-color:var(--red);box-shadow:0 0 0 2px #fecaca}
-.btn{padding:10px 13px;border:1px solid #cbd5e1;border-radius:10px;font-size:.8rem;font-weight:700;cursor:pointer;color:var(--navy);background:#f1f5f9;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
-.navy{background:var(--navy);color:#fff;border-color:var(--navy)}
-.wa{background:#16a34a;color:#fff;border-color:#16a34a}
-.grn{background:var(--grn);color:#fff;border-color:var(--grn)}
-.row{display:flex;gap:8px;align-items:center}
-.bchip-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.bchip{display:inline-flex;align-items:center;gap:6px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:20px;padding:5px 10px;font-size:.74rem;font-weight:700;color:var(--navy);cursor:pointer;max-width:100%}
-.bchip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
-.bchip button{border:none;background:none;color:var(--red);font-weight:900;cursor:pointer;font-size:.85rem;line-height:1}
-.gr-box{background:#f8fafc;border:1.5px dashed #cbd5e1;border-radius:11px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
-input[type=text]{flex:1;background:#f8fafc;border:1.5px solid #cbd5e1;color:var(--navy);padding:10px 12px;border-radius:10px;font-size:.82rem;font-weight:600;outline:none}
-input[type=text]:focus{border-color:var(--navy);background:#fff}
-input[type=range]{width:100%;accent-color:var(--red)}
-.bnav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--surf);border-top:1px solid var(--bdr);padding:7px 4px}
-.nitem{background:none;border:none;color:var(--mut);font-size:.72rem;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;padding:3px;cursor:pointer}
-.nitem span{font-size:1.18rem}
-.nitem.active{color:var(--red)}
-.gbox{display:none;max-width:390px;margin:45px auto;padding:28px 22px;background:var(--surf);border-radius:18px;border:2px solid var(--navy);text-align:center;box-shadow:0 16px 40px rgba(15,23,42,.15)}
-.modal-bg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.72);z-index:50;align-items:center;justify-content:center;padding:16px}
-.modal{background:#fff;border-radius:18px;max-width:400px;width:100%;padding:22px;border:2px solid var(--navy);box-shadow:0 20px 50px rgba(0,0,0,.3);text-align:center}
-.modal h3{font-size:1.2rem;color:var(--navy);margin-bottom:6px}
-.modal p{font-size:.82rem;color:var(--mut);line-height:1.45;margin-bottom:14px}
-.plan-box{background:#fffbeb;border:1.5px solid #f59e0b;border-radius:12px;padding:12px;margin-bottom:14px;text-align:left;font-size:.8rem;color:#78350f}
-.plan-box li{margin:4px 0 4px 16px;font-weight:600}
-video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
+:root{--bg:#090e1a;--card:#111827;--card2:#1a2234;--bd:#263248;--tx:#f8fafc;--mu:#94a3b8;--ac:#ef4444;--gn:#10b981;--bl:#3b82f6;--gd:#f59e0b}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;padding-bottom:84px;overflow-x:hidden}
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:#0b1220;border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:40}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ac)}
+.badge{font-size:11px;padding:3px 8px;border-radius:99px;font-weight:700;background:#1e293b;color:#cbd5e1}
+.badge.pro{background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a}
+.badge.rec{background:#dc2626;color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+.stage-wrap{padding:8px 10px 4px;background:#050811;position:sticky;top:46px;z-index:30;border-bottom:1px solid var(--bd)}
+.cv-box{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden;border:1px solid #1e293b}
+canvas#mainCv{width:100%;height:100%;display:block;object-fit:contain}
+.cv-box.reels{aspect-ratio:9/16;max-height:46vh;margin:0 auto}
+.ctrl-bar{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.btn{flex:1;min-width:86px;padding:10px 8px;border-radius:9px;border:1px solid var(--bd);background:var(--card2);color:var(--tx);font-weight:700;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px}
+.btn:active{transform:scale(.97)}
+.btn.red{background:#dc2626;border-color:#ef4444;color:#fff}
+.btn.gn{background:#059669;border-color:#10b981;color:#fff}
+.btn.bl{background:#2563eb;border-color:#3b82f6;color:#fff}
+.btn.gd{background:#d97706;border-color:#f59e0b;color:#0f172a}
+.btn.sm{padding:7px 10px;font-size:11px;min-width:auto}
+.btn.off{background:#334155;color:#94a3b8}
+.tabs{display:flex;gap:4px;padding:8px 10px;background:#0b1220;border-bottom:1px solid var(--bd);overflow-x:auto;scrollbar-width:none}
+.tab{flex:1;min-width:68px;padding:8px 6px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--mu);font-size:11px;font-weight:700;text-align:center;cursor:pointer;white-space:nowrap}
+.tab.act{background:var(--bl);color:#fff;border-color:#60a5fa}
+.panel{display:none;padding:10px}
+.panel.act{display:block}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px}
+.ct{font-size:13px;font-weight:800;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.col{display:flex;flex-direction:column;gap:6px}
+input,select,textarea{width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--bd);background:#0b1220;color:var(--tx);font-size:13px}
+input[type=range]{padding:0;accent-color:var(--bl)}
+input[type=file]{padding:6px;font-size:11px}
+label{font-size:11px;color:var(--mu);font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.chip{padding:7px 9px;border-radius:8px;border:1px solid var(--bd);background:var(--card2);color:var(--tx);font-size:11px;font-weight:700;cursor:pointer;text-align:center}
+.chip.act{border-color:#60a5fa;background:#1d4ed8;color:#fff}
+.net-pill{font-size:11px;padding:3px 8px;border-radius:99px;background:#0f172a;border:1px solid var(--bd);color:#cbd5e1}
+.net-pill.ok{border-color:#10b981;color:#6ee7b7}
+.net-pill.warn{border-color:#f59e0b;color:#fcd34d}
+.net-pill.bad{border-color:#ef4444;color:#fca5a5}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#0f172a;border:1px solid #475569;color:#fff;padding:9px 14px;border-radius:99px;font-size:12px;font-weight:700;z-index:999;opacity:0;pointer-events:none;transition:.2s;max-width:92vw;text-align:center}
+.toast.show{opacity:1}
+.hidden{display:none!important}
+.banner-chip{display:flex;align-items:center;justify-content:space-between;background:#0b1220;border:1px solid var(--bd);border-radius:8px;padding:6px 8px;font-size:11px;gap:6px}
+.banner-chip span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.dl-box a{display:block;padding:10px;border-radius:8px;background:#064e3b;border:1px solid #10b981;color:#ecfdf5;text-decoration:none;font-weight:700;font-size:12px;text-align:center;margin-top:6px}
 </style>
 </head>
 <body>
- <div class="gbox" id="gBox">
-  <div class="bicon" style="width:50px;height:50px;font-size:1.5rem;margin:0 auto 14px">🎙️</div>
-  <h2 style="color:var(--navy);margin-bottom:6px;font-size:1.3rem">Live Studio Pro</h2>
-  <p style="font-size:.85rem;color:var(--mut);margin-bottom:18px">लाइव शो में जुड़ने के लिए अपना नाम व पद लिखें</p>
-  <input type="text" id="gSelfName" placeholder="उदा. निखिल वागले | वरिष्ठ पत्रकार" style="width:100%;margin-bottom:14px;padding:12px">
-  <button class="btn navy" id="gJoinBtn" style="width:100%;padding:14px;font-size:.92rem">📹 कैमरा चालू करें और जुड़ें</button>
-  <p id="gMsg" style="color:var(--red);font-size:.82rem;font-weight:700;margin-top:12px"></p>
-</div>
-
-<div class="modal-bg" id="proModal">
-  <div class="modal">
-    <div style="font-size:2rem;margin-bottom:6px">👑</div>
-    <h3>Studio Pro अनलॉक करें</h3>
-    <p>वॉटरमार्क हटाएं और अपने चैनल का कस्टम PNG लोगो व बैकग्राउंड म्यूजिक चालू करें</p>
-    <div class="plan-box">
-      <div style="font-weight:800;font-size:.86rem;color:#92400e;margin-bottom:4px">🔥 Founder Launch Offer:</div>
-      <ul>
-        <li>मासिक प्लान: <b>₹499 / महीना</b></li>
-        <li>वार्षिक प्लान: <b>₹1,499 / साल</b> (बचत ₹4,489)</li>
-        <li>100% वॉटरमार्क फ्री + कस्टम PNG लोगो</li>
-      </ul>
-    </div>
-    <div class="row" style="margin-bottom:10px">
-      <input type="text" id="keyInput" placeholder="यहाँ Key डालें (उदा. PRO-LIVE-2026)" style="text-transform:uppercase">
-      <button class="btn navy" id="activateKeyBtn">Unlock</button>
-    </div>
-    <button class="btn" onclick="document.getElementById('proModal').style.display='none'" style="width:100%;font-size:.76rem">बंद करें</button>
+<div class="hdr">
+  <div class="brand"><span class="dot"></span>Live Studio Pro</div>
+  <div class="row">
+    <span id="recTimerBadge" class="badge hidden">00:00</span>
+    <span id="netBadge" class="net-pill">● Ready</span>
+    <span id="planBadge" class="badge">Free</span>
   </div>
 </div>
 
-<div id="appShell" style="display:flex;flex-direction:column;height:100dvh">
-  <header class="hdr">
-    <div class="brand">
-      <div class="bicon">🎙️</div>
-      <h1>Studio Pro</h1>
-      <span class="pill" id="status">तैयार</span>
-    </div>
-    <div style="display:flex;align-items:center;gap:6px">
-      <button class="inst-btn" id="installBtn">📲 Install</button>
-      <button class="pro-badge" id="proBtn">👑 Go Pro</button>
-      <div class="rec-pill" id="recBadge"><span class="dot"></span><span id="recTime">00:00</span></div>
-    </div>
-  </header>
-
-  <section class="stage-wrap">
-    <div class="recov-bar" id="recovBar">
-      <span>⚠️ पिछली अधूरी रिकॉर्डिंग मिली है</span>
-      <button class="btn navy" id="recovBtn" style="padding:6px 10px;font-size:.72rem">डाउनलोड करें</button>
-    </div>
-    <div class="stage"><canvas id="cv" width="1280" height="720"></canvas></div>
-    <canvas id="cvReel" width="720" height="1280" style="position:fixed;width:1px;height:1px;opacity:0.01;pointer-events:none"></canvas>
-
-    <div class="dock">
-      <button class="dbtn on" id="camBtn" title="Camera">
-        <svg viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
-        <span>Cam</span>
-      </button>
-      <button class="dbtn" id="flipBtn" title="Flip Camera">
-        <svg viewBox="0 0 24 24"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
-        <span>Flip</span>
-      </button>
-      <button class="dbtn on" id="micBtn" title="Microphone">
-        <svg id="micSvg" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-        <span id="micLbl">Mic</span>
-      </button>
-      <button class="dbtn rec" id="recBtn">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="currentColor"/></svg>
-        <span>REC</span>
-      </button>
-      <button class="dbtn stop" id="stopBtn">
-        <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
-        <span>STOP</span>
-      </button>
-      <button class="dbtn leave" id="leaveBtn">📞 कॉल काटें / End Call</button>
-    </div>
-
-    <div class="dl-bar" id="dlBar">
-      <a class="dl-link dl-yt" id="dlBtn" download="youtube-16x9.webm">⬇️ YouTube (16:9)</a>
-      <a class="dl-link dl-rl" id="dlReelBtn" download="reels-9x16.webm">⬇️ Reels (9:16)</a>
-    </div>
-  </section>
-
-  <main class="body">
-    <div class="pane active" id="tab-stage">
-      <div class="card" id="inviteCard">
-        <div class="ctitle">👥 गेस्ट इनवाइट (1-Click Guest Link)</div>
-        <div class="g2">
-          <button class="btn navy" id="invBtn">🔗 लिंक कॉपी करें</button>
-          <button class="btn wa" id="waBtn">📲 WhatsApp पर भेजें</button>
-        </div>
-      </div>
-
-      <div class="card" id="greenRoomCard">
-        <div class="ctitle">🚪 बैकस्टेज / ग्रीन रूम (Green Room)</div>
-        <div class="gr-box">
-          <span id="grStatus" style="font-size:.8rem;font-weight:700;color:var(--mut)">कोई गेस्ट जुड़ा नहीं है</span>
-          <button class="btn navy" id="stageToggleBtn" style="padding:8px 12px;font-size:.75rem" disabled>स्टेज पर लाएं</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="ctitle">🎨 स्टूडियो थीम और बैकग्राउंड</div>
-        <div class="g2">
-          <button class="tchip active" data-t="news" style="background:linear-gradient(135deg,#0f172a,#1e3a8a)">🔴 Breaking News</button>
-          <button class="tchip" data-t="gold" style="background:linear-gradient(135deg,#18181b,#78350f)">🏆 Royal Podcast</button>
-          <button class="tchip" data-t="cyber" style="background:linear-gradient(135deg,#042f2e,#0e7490)">💠 Cyber Studio</button>
-          <button class="tchip" data-t="dark" style="background:linear-gradient(135deg,#090d16,#1e293b)">🌑 Midnight Pro</button>
-        </div>
-      </div>
-      <div style="text-align:center;font-size:.75rem;color:var(--mut);padding:4px 8px">
-        <a href="about.html" style="color:var(--navy);font-weight:700;text-decoration:none">📖 Guide</a> •
-        <a href="privacy.html" style="color:var(--navy);font-weight:700;text-decoration:none">🔒 Privacy</a> •
-        <a href="terms.html" style="color:var(--navy);font-weight:700;text-decoration:none">📜 Terms</a>
-      </div>
-    </div>
-
-    <div class="pane" id="tab-frames">
-      <div class="card">
-        <div class="ctitle">🖼️ 16:9 YouTube फ्रेम (Reels अपने आप Top-Bottom बनेगा)</div>
-        <div class="g3">
-          <button class="fcard active" data-l="solo"><div class="ficon"><i></i></div>Solo Host</button>
-          <button class="fcard" data-l="clean50"><div class="ficon" style="gap:0;padding:0"><i></i><i></i></div>Clean 50-50</button>
-          <button class="fcard" data-l="editorial"><div class="ficon" style="border-color:#0f172a"><i></i><i></i></div>Editorial</button>
-          <button class="fcard" data-l="split"><div class="ficon"><i></i><i></i></div>Split Boxes</button>
-          <button class="fcard" data-l="desk"><div class="ficon" style="padding:4px"><i></i><i></i></div>News Desk</button>
-          <button class="fcard" data-l="guest"><div class="ficon"><i></i></div>Guest Full</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="pane" id="tab-gfx">
-      <div class="card">
-        <div class="ctitle">🏷️ चैनल ब्रांडिंग और PNG लोगो</div>
-        <div class="row">
-          <input type="text" id="brandTxt" value="BAATMI POINT LIVE">
-          <button class="btn grn" id="tLogo">Logo: ON</button>
-        </div>
-        <div class="row" style="margin-top:9px">
-          <button class="btn" id="logoPickBtn" style="flex:1;border:1.5px dashed var(--navy);color:var(--navy);background:#fff">🖼️ कस्टम PNG लोगो चुनें <span id="lockLogo">🔒 Pro</span></button>
-          <input type="file" id="logoFile" accept="image/*">
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="ctitle">📸 न्यूज़ फोटो / स्क्रीनशॉट ओवरले</div>
-        <div class="row">
-          <button class="btn navy" id="mediaPickBtn" style="flex:1">📂 फोटो चुनें</button>
-          <input type="file" id="mediaFile" accept="image/*">
-          <button class="btn" id="mediaToggleBtn" disabled>Show: OFF</button>
-          <button class="btn" id="mediaClearBtn" title="हटाएं">✕</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="ctitle">📺 लाइव नाम पट्टी, हेडलाइन व टिकर</div>
-        <div class="row">
-          <input type="text" id="hName" value="मज़हर | संपादक">
-          <input type="text" id="gName" value="गेस्ट | विशेष अतिथि">
-          <button class="btn grn" id="tName">Names: ON</button>
-        </div>
-        <div class="row" style="margin-top:9px">
-          <input type="text" id="qTxt" value="Special Talk | आज की सबसे बड़ी राजनीतिक चर्चा...">
-          <button class="btn" id="tQ">Topic: OFF</button>
-        </div>
-        <div class="row" style="margin-top:9px">
-          <input type="text" id="tickTxt" value="ब्रेकिंग न्यूज़: आज की सबसे बड़ी खबर पर विशेष लाइव चर्चा और विश्लेषण...">
-          <button class="btn grn" id="tTick">Ticker: ON</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="ctitle">💾 सेव्ड बैनर प्रेसेट्स (1-Click बदलें)</div>
-        <button class="btn" id="saveBannerBtn" style="width:100%">+ अभी वाला हेडलाइन व टिकर सेव करें</button>
-        <div class="bchip-list" id="bannerList"></div>
-      </div>
-    </div>
-
-    <div class="pane" id="tab-audio">
-      <div class="card">
-        <div class="ctitle">🎵 बैकग्राउंड म्यूजिक / पॉडकास्ट म्यूजिक</div>
-        <div class="row">
-          <button class="btn navy" id="bgmPickBtn" style="flex:1">📁 MP3 म्यूजिक चुनें <span id="lockBgm">🔒 Pro</span></button>
-          <input type="file" id="bgmFile" accept="audio/*">
-          <button class="btn" id="bgmPlayBtn">▶️ Play</button>
-        </div>
-        <div style="margin-top:11px">
-          <div style="font-size:.75rem;color:var(--mut);font-weight:700;margin-bottom:4px">बैकग्राउंड म्यूजिक वॉल्यूम</div>
-          <input type="range" id="bgmVol" min="0" max="1" step="0.05" value="0.2">
-        </div>
-      </div>
-      <div class="card">
-        <div class="ctitle">🎙️ गेस्ट ऑडियो कंट्रोल</div>
-        <div class="row">
-          <button class="btn grn" id="gMuteBtn" style="flex:1">🔊 Guest ON</button>
-          <span id="gVolVal" style="font-size:.82rem;font-weight:800;color:var(--navy);min-width:44px;text-align:right">100%</span>
-        </div>
-        <div style="margin-top:11px">
-          <div style="font-size:.75rem;color:var(--mut);font-weight:700;margin-bottom:4px">गेस्ट आवाज़ (200% तक बूस्ट)</div>
-          <input type="range" id="gVol" min="0" max="2" step="0.1" value="1">
-        </div>
-      </div>
-    </div>
-  </main>
-
-  <nav class="bnav" id="bottomNav">
-    <button class="nitem active" data-tab="stage"><span>🎬</span>Studio</button>
-    <button class="nitem" data-tab="frames"><span>🖼️</span>Frames</button>
-    <button class="nitem" data-tab="gfx"><span>📺</span>Overlays</button>
-    <button class="nitem" data-tab="audio"><span>🎵</span>Audio</button>
-  </nav>
+<div class="stage-wrap">
+  <div id="cvBox" class="cv-box">
+    <canvas id="mainCv" width="1280" height="720"></canvas>
+  </div>
+  <div class="ctrl-bar">
+    <button id="camBtn" class="btn gn">📷 Start Cam</button>
+    <button id="micBtn" class="btn">🎤 Mic ON</button>
+    <button id="flipBtn" class="btn sm">🔄</button>
+    <button id="viewModeBtn" class="btn sm">16:9</button>
+    <button id="recBtn" class="btn red">⏺ Record</button>
+  </div>
+  <div id="dlBox" class="dl-box"></div>
 </div>
 
-<video id="vLoc" muted autoplay playsinline></video>
-<video id="vRem" autoplay playsinline></video>
-<audio id="bgmAudio" loop></audio>
+<div class="tabs">
+  <div class="tab act" data-tab="layout">लेआउट</div>
+  <div class="tab" data-tab="guest">गेस्ट</div>
+  <div class="tab" data-tab="audio">ऑडियो</div>
+  <div class="tab" data-tab="brand">ब्रांड/बैनर</div>
+  <div class="tab" data-tab="pro">Pro</div>
+</div>
+
+<div id="tab-layout" class="panel act">
+  <div class="card">
+    <div class="ct"><span>लेआउट चुनें (Guest स्क्रीन भी Sync होगी)</span></div>
+    <div class="grid3">
+      <div class="chip act" data-layout="clean50">Clean 50-50</div>
+      <div class="chip" data-layout="editorial">Editorial</div>
+      <div class="chip" data-layout="split">Split Boxes</div>
+      <div class="chip" data-layout="solo">Host Solo</div>
+      <div class="chip" data-layout="desk">News Desk</div>
+      <div class="chip" data-layout="guest">Guest Solo</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct"><span>कलर थीम</span></div>
+    <div class="grid2">
+      <div class="chip act" data-theme="news">News Red</div>
+      <div class="chip" data-theme="gold">Royal Gold</div>
+      <div class="chip" data-theme="cyber">Cyber Blue</div>
+      <div class="chip" data-theme="dark">Dark Slate</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct"><span>फ़ोटो / स्क्रीनशॉट ओवरले (Center-Bottom Box)</span></div>
+    <div class="row">
+      <button id="mediaPickBtn" class="btn sm bl">🖼 फोटो चुनें</button>
+      <input id="mediaFile" type="file" accept="image/*" class="hidden">
+      <button id="mediaToggleBtn" class="btn sm">दिखाएं/छुपाएं</button>
+      <button id="mediaClearBtn" class="btn sm off">हटाएं</button>
+    </div>
+  </div>
+</div>
+
+<div id="tab-guest" class="panel">
+  <div class="card" id="hostGuestCard">
+    <div class="ct"><span>गेस्ट को जोड़ें (लिंक कॉपी कर भेजें)</span></div>
+    <div class="col">
+      <button id="createRoomBtn" class="btn bl">🔗 Invite Link बनाएं</button>
+      <input id="inviteUrl" readonly placeholder="यहाँ गेस्ट लिंक दिखेगा...">
+      <div class="row">
+        <button id="copyLinkBtn" class="btn sm gn">📋 लिंक कॉपी करें</button>
+        <button id="hangupBtn" class="btn sm red">✖ कॉल काटें</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card hidden" id="greenRoomCard">
+    <div class="ct"><span>Green Room / Backstage</span><span id="grStatus" class="badge">Backstage</span></div>
+    <button id="stageToggleBtn" class="btn gn">🎥 Stage पर लाएं</button>
+  </div>
+
+  <div class="card hidden" id="guestJoinCard">
+    <div class="ct"><span>Guest मोड</span></div>
+    <div class="col">
+      <input id="guestNameInp" placeholder="अपना नाम लिखें">
+      <button id="guestJoinBtn" class="btn gn">📞 स्टूडियो में जुड़ें</button>
+      <div id="guestHint" style="font-size:11px;color:#94a3b8"></div>
+    </div>
+  </div>
+</div>
+
+<div id="tab-audio" class="panel">
+  <div class="card">
+    <div class="ct"><span>Guest Audio Control</span></div>
+    <div class="col">
+      <div class="row">
+        <button id="gMuteBtn" class="btn sm">🔊 Guest ON</button>
+        <span style="font-size:12px;color:#cbd5e1">वॉल्यूम: <b id="gVolVal">150%</b></span>
+      </div>
+      <input id="gVol" type="range" min="0" max="2" step="0.05" value="1.5">
+      <div style="font-size:11px;color:#94a3b8">टिप: तेज़ और साफ़ आवाज़ के लिए वायर्ड ईयरफोन इस्तेमाल करें और स्लाइडर 150%–200% रखें।</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct"><span>बैकग्राउंड म्यूज़िक (MP3 — Pro)</span></div>
+    <div class="col">
+      <input id="bgmFile" type="file" accept="audio/*">
+      <div class="row">
+        <button id="bgmToggleBtn" class="btn sm">🎵 BGM Play/Stop</button>
+        <span style="font-size:11px;color:#94a3b8">Vol</span>
+      </div>
+      <input id="bgmVol" type="range" min="0" max="1" step="0.05" value="0.18">
+    </div>
+  </div>
+</div>
+
+<div id="tab-brand" class="panel">
+  <div class="card">
+    <div class="ct"><span>चैनल / नाम पट्टी / ब्रेकिंग टिकर</span></div>
+    <div class="col">
+      <label>चैनल नाम (ऊपर दाएं)</label>
+      <input id="chName" value="BAATMI POINT LIVE">
+      <div class="grid2">
+        <div><label>होस्ट नाम</label><input id="hName" value="मज़हर"></div>
+        <div><label>होस्ट पद</label><input id="hRole" value="संपादक"></div>
+      </div>
+      <div class="grid2">
+        <div><label>गेस्ट नाम</label><input id="gName" value="विशेष अतिथि"></div>
+        <div><label>गेस्ट पद</label><input id="gRole" value="विश्लेषक"></div>
+      </div>
+      <label>ब्रेकिंग टिकर टेक्स्ट</label>
+      <input id="tickTxt" value="ब्रेकिंग न्यूज़: लाइव चर्चा में आपका स्वागत है...">
+      <div class="row">
+        <button id="tickToggleBtn" class="btn sm act">टिकर ON/OFF</button>
+        <button id="saveBannerBtn" class="btn sm bl">💾 बैनर सेव करें</button>
+      </div>
+      <div id="bannerList" class="col" style="margin-top:6px"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct"><span>चैनल लोगो (PNG — Pro)</span></div>
+    <input id="logoFile" type="file" accept="image/*">
+  </div>
+</div>
+
+<div id="tab-pro" class="panel">
+  <div class="card">
+    <div class="ct"><span>Pro लाइसेंस अनलॉक करें</span></div>
+    <div class="col">
+      <input id="keyInp" placeholder="License Key डालें (उदा. PRO-LIVE-2026)">
+      <button id="unlockBtn" class="btn gd">🔓 Pro अनलॉक करें</button>
+      <div style="font-size:11px;color:#94a3b8">Pro में वॉटरमार्क हटता है और PNG लोगो + MP3 BGM अनलॉक होता है।</div>
+    </div>
+  </div>
+</div>
+
+<video id="vLocal" autoplay playsinline muted class="hidden"></video>
+<video id="vRemote" autoplay playsinline class="hidden"></video>
+<canvas id="reelsCv" width="720" height="1280" class="hidden"></canvas>
+<audio id="bgmAud" loop class="hidden"></audio>
+<div id="toast" class="toast"></div>
 <script>
-const VALID_KEYS = ['PRO-LIVE-2026','STUDIO-VIP-99','BAATMI-PRO-01','NEWS-PRO-2026'];
+const $=id=>document.getElementById(id);
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600)};
+const params=new URLSearchParams(location.search);
+const roomFromUrl=params.get('room');
+const isGuestMode=!!roomFromUrl;
 
-const defaultIce = [
-  {urls:'stun:stun.l.google.com:19302'},
-  {urls:'stun:stun1.l.google.com:19302'},
-  {urls:'stun:stun2.l.google.com:19302'}
-];
-const peerConfig = {
-  debug: 1,
-  config: {
-    iceServers: (typeof getStudioIceServers==='function') ? getStudioIceServers() : defaultIce
-  }
-};
-
-const room=new URLSearchParams(location.search).get('room'),isGuest=!!room;
-const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
-const cvR=document.getElementById('cvReel'),ctxR=cvR.getContext('2d');
-ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='medium';
-ctxR.imageSmoothingEnabled=true;ctxR.imageSmoothingQuality='medium';
-
-const vLoc=document.getElementById('vLoc'),vRem=document.getElementById('vRem'),bgm=document.getElementById('bgmAudio');
-let locStream,remStream,peer,activeConn,activeCall,roomId,recYT,recReel,chunksYT=[],chunksReel=[],recSec=0,recInt;
-let facing='user',muted=false,layout='solo',sLogo=true,sName=true,sQ=false,sTick=true,txYT=1280,txReel=720;
-let logoImg=null,curTheme='news',lastDraw=0,deferredPrompt=null;
+const VALID_KEYS=['PRO-LIVE-2026','STUDIO-VIP-99','BAATMI-PRO-01','NEWS-PRO-2026'];
 let isPro=localStorage.getItem('sp_pro')==='1';
-let guestMuted=false,guestGain=1.0,guestGainNode=null;
-let guestConnected=false,guestOnStage=false;
-let overlayImg=null,showMedia=false;
+const syncProUI=()=>{
+  $('planBadge').textContent=isPro?'PRO':'Free';
+  $('planBadge').className='badge'+(isPro?' pro':'');
+};
+syncProUI();
 
-const stEl=document.getElementById('status');
-const setStatus=(txt,isErr=false)=>{
-  stEl.textContent=txt;
-  stEl.style.background=isErr?'#fef2f2':'#ecfdf5';
-  stEl.style.color=isErr?'#dc2626':'#059669';
-  stEl.style.borderColor=isErr?'#fecaca':'#a7f3d0';
+let layout='clean50',theme='news',sTick=false,facing='user',micOn=true,reelsPreview=false;
+let localStream=null,remoteStream=null,peer=null,activeCall=null,activeConn=null;
+let guestConnected=false,guestOnStage=false,guestMuted=false,guestVolVal=1.5;
+let ac=null,dest=null,guestGainNode=null,hostGainNode=null,guestSrc=null,hostSrc=null,bgmSrc=null;
+let hAc=null,hGain=null;
+let logoImg=null,overlayImg=null,showMedia=false;
+let rec16=null,rec9=null,chunks16=[],chunks9=[],isRec=false,recStartTs=0,recTimerInt=null,recElapsedStr='00:00';
+let drawLoop=null;
+
+const THEMES={
+  news:{p:'#dc2626',s:'#991b1b',bg:'#0b1220',tk:'#b91c1c',tx:'#ffffff'},
+  gold:{p:'#d97706',s:'#92400e',bg:'#12100a',tk:'#b45309',tx:'#fef3c7'},
+  cyber:{p:'#2563eb',s:'#1e40af',bg:'#061024',tk:'#1d4ed8',tx:'#e0f2fe'},
+  dark:{p:'#475569',s:'#1e293b',bg:'#090d16',tk:'#334155',tx:'#f8fafc'}
 };
 
-function updateGreenRoomUI(){
-  const grS=document.getElementById('grStatus'),btn=document.getElementById('stageToggleBtn');
-  if(!grS||!btn)return;
-  if(!guestConnected){
-    grS.textContent='कोई गेस्ट जुड़ा नहीं है';
-    grS.style.color='var(--mut)';
-    btn.disabled=true;btn.textContent='स्टेज पर लाएं';
-    btn.style.background='';btn.classList.add('navy');
-  }else if(!guestOnStage){
-    const nm=document.getElementById('gName').value.split('|')[0].trim()||'गेस्ट';
-    grS.textContent='🟡 '+nm+' बैकस्टेज में इंतज़ार कर रहे हैं';
-    grS.style.color='#b45309';
-    btn.disabled=false;btn.textContent='स्टेज पर लाएं';
-    btn.style.background='#059669';btn.classList.remove('navy');
-  }else{
-    const nm=document.getElementById('gName').value.split('|')[0].trim()||'गेस्ट';
-    grS.textContent='🟢 '+nm+' लाइव स्टेज पर हैं';
-    grS.style.color='#059669';
-    btn.disabled=false;btn.textContent='बैकस्टेज भेजें';
-    btn.style.background='#dc2626';btn.classList.remove('navy');
-  }
-}
-
-document.getElementById('stageToggleBtn').onclick=()=>{
-  if(!guestConnected)return;
-  guestOnStage=!guestOnStage;
-  vRem.muted=!guestOnStage||guestMuted;
-  if(guestGainNode)guestGainNode.gain.value=(!guestOnStage||guestMuted)?0:guestGain;
-  if(guestOnStage){setLayout('clean50');setStatus('🟢 गेस्ट स्टेज पर लाइव');}
-  else{setLayout('solo');setStatus('🟡 गेस्ट बैकस्टेज में');}
-  updateGreenRoomUI();
+const fmtTime=sec=>{
+  sec=Math.max(0,Math.floor(sec));
+  const m=String(Math.floor(sec/60)).padStart(2,'0');
+  const s=String(sec%60).padStart(2,'0');
+  return m+':'+s;
 };
 
-function updateProUI(){
-  const pb=document.getElementById('proBtn');
-  if(isPro){
-    pb.textContent='✅ PRO';pb.classList.add('unlocked');
-    document.getElementById('lockLogo').style.display='none';
-    document.getElementById('lockBgm').style.display='none';
-  }
-}
-updateProUI();
-
-document.getElementById('proBtn').onclick=()=>{
-  if(isPro)return alert('आपका Studio Pro प्लान पहले से सक्रिय है! धन्यवाद।');
-  document.getElementById('proModal').style.display='flex';
-};
-document.getElementById('activateKeyBtn').onclick=()=>{
-  const val=document.getElementById('keyInput').value.trim().toUpperCase();
-  if(VALID_KEYS.includes(val)||/^PRO-[A-Z0-9]{4}-2026$/.test(val)){
-    isPro=true;localStorage.setItem('sp_pro','1');updateProUI();
-    document.getElementById('proModal').style.display='none';
-    alert('🎉 बधाई हो! Studio Pro अनलॉक हो गया है। अब वॉटरमार्क हट गया है और सभी फीचर्स चालू हैं।');
-  }else{
-    alert('❌ गलत License Key! कृपया सही Key डालें।');
-  }
-};
-
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;});
-document.getElementById('installBtn').onclick=async()=>{
-  if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;}
-  else alert('मोबाइल में ऐप इंस्टॉल करने के लिए ऊपर Chrome के 3 डॉट्स (⋮) दबाएं और "Add to Home screen / Install app" चुनें।');
-};
-
-const themes={
-  news:{bg1:'#060b19',bg2:'#172554',acc:'#0369a1',acc2:'#dc2626'},
-  gold:{bg1:'#0c0a09',bg2:'#451a03',acc:'#f59e0b',acc2:'#d97706'},
-  cyber:{bg1:'#041418',bg2:'#083344',acc:'#06b6d4',acc2:'#0284c7'},
-  dark:{bg1:'#050811',bg2:'#1e293b',acc:'#3b82f6',acc2:'#94a3b8'}
-};
-
-const boostHD=sdp=>sdp.replace(/a=mid:video\r\n/g,'a=mid:video\r\nb=AS:800\r\n');
-
-['brandTxt','hName','tickTxt'].forEach(id=>{
-  const el=document.getElementById(id),saved=localStorage.getItem('sp_'+id);
-  if(saved)el.value=saved;
-  el.addEventListener('input',()=>localStorage.setItem('sp_'+id,el.value));
+document.querySelectorAll('.tab').forEach(el=>el.onclick=()=>{
+  document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('act'));
+  el.classList.add('act');
+  $('tab-'+el.dataset.tab).classList.add('act');
 });
 
-function loadBanners(){try{return JSON.parse(localStorage.getItem('sp_banners')||'[]');}catch(e){return[];}}
-function renderBanners(){
-  const list=document.getElementById('bannerList'),items=loadBanners();
-  list.innerHTML='';
-  items.forEach((b,idx)=>{
-    const chip=document.createElement('div');chip.className='bchip';
-    const sp=document.createElement('span');sp.textContent=b.q||b.t;
-    sp.onclick=()=>{
-      if(b.q)document.getElementById('qTxt').value=b.q;
-      if(b.t)document.getElementById('tickTxt').value=b.t;
-      localStorage.setItem('sp_tickTxt',document.getElementById('tickTxt').value);
-      sQ=true;document.getElementById('tQ').textContent='Topic: ON';document.getElementById('tQ').classList.add('grn');
-    };
-    const del=document.createElement('button');del.textContent='×';
-    del.onclick=e=>{
-      e.stopPropagation();
-      const arr=loadBanners();arr.splice(idx,1);
-      localStorage.setItem('sp_banners',JSON.stringify(arr));renderBanners();
-    };
-    chip.appendChild(sp);chip.appendChild(del);list.appendChild(chip);
-  });
-}
-document.getElementById('saveBannerBtn').onclick=()=>{
-  const q=document.getElementById('qTxt').value.trim(),t=document.getElementById('tickTxt').value.trim();
-  if(!q&&!t)return alert('पहले हेडलाइन या टिकर लिखें!');
-  const arr=loadBanners();
-  arr.unshift({q,t});
-  localStorage.setItem('sp_banners',JSON.stringify(arr.slice(0,6)));
-  renderBanners();
+const setLayout=(l,fromRemote=false)=>{
+  layout=l;
+  document.querySelectorAll('[data-layout]').forEach(c=>c.classList.toggle('act',c.dataset.layout===l));
+  if(!fromRemote&&activeConn&&activeConn.open){
+    try{activeConn.send({layout:l});}catch(e){}
+  }
 };
-renderBanners();
-
-document.querySelectorAll('.tchip').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('.tchip').forEach(x=>x.classList.remove('active'));
-  b.classList.add('active');curTheme=b.dataset.t;
+document.querySelectorAll('[data-layout]').forEach(c=>c.onclick=()=>setLayout(c.dataset.layout));
+document.querySelectorAll('[data-theme]').forEach(c=>c.onclick=()=>{
+  theme=c.dataset.theme;
+  document.querySelectorAll('[data-theme]').forEach(x=>x.classList.toggle('act',x===c));
 });
 
-document.querySelectorAll('.nitem').forEach(btn=>btn.onclick=()=>{
-  document.querySelectorAll('.nitem').forEach(b=>b.classList.remove('active'));
-  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
-  btn.classList.add('active');document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
-});
+$('viewModeBtn').onclick=()=>{
+  reelsPreview=!reelsPreview;
+  $('cvBox').classList.toggle('reels',reelsPreview);
+  $('viewModeBtn').textContent=reelsPreview?'9:16':'16:9';
+};
+
+if(isGuestMode){
+  $('hostGuestCard').classList.add('hidden');
+  $('guestJoinCard').classList.remove('hidden');
+  $('recBtn').classList.add('hidden');
+  $('guestHint').textContent='Room ID: '+roomFromUrl;
+}
+
+const setNet=(cls,txt)=>{const n=$('netBadge');n.className='net-pill '+cls;n.textContent=txt;};
+
+const boostIceBandwidth=sdp=>{
+  if(!sdp)return sdp;
+  return sdp.replace(/m=video.*\r\n/g,m=>m+'b=AS:800\r\n');
+};
 
 function monitorIce(pc){
   if(!pc)return;
-  pc.getReceivers().forEach(r=>{if(r.track&&r.track.kind==='audio'&&'playoutDelayHint' in r)r.playoutDelayHint=0;});
   pc.oniceconnectionstatechange=()=>{
-    const s=pc.iceConnectionState;
-    if(s==='connected'||s==='completed')setStatus('📶 सिग्नल: अच्छा (HD)');
-    else if(s==='checking')setStatus('🟡 कनेक्ट हो रहा है...');
-    else if(s==='disconnected'){
-      setStatus('🟡 धीमा • रीकनेक्ट...',true);
-      setTimeout(()=>{if(pc.iceConnectionState==='disconnected'&&pc.restartIce)pc.restartIce();},3000);
-    }else if(s==='failed')setStatus('🔴 कॉल ड्रॉप (नेटवर्क ब्लॉक)',true);
+    const st=pc.iceConnectionState;
+    if(st==='connected'||st==='completed')setNet('ok','● Live');
+    else if(st==='checking')setNet('warn','● Connecting');
+    else if(st==='disconnected'){
+      setNet('warn','● Reconnecting');
+      setTimeout(()=>{
+        try{if(pc.iceConnectionState==='disconnected'&&pc.restartIce)pc.restartIce();}catch(e){}
+      },3000);
+    }else if(st==='failed'){
+      setNet('bad','● Weak Net');
+      try{if(pc.restartIce)pc.restartIce();}catch(e){}
+    }
   };
+  try{
+    pc.getReceivers().forEach(r=>{
+      if(r.track&&r.track.kind==='audio'&&'playoutDelayHint' in r)r.playoutDelayHint=0;
+    });
+  }catch(e){}
 }
 
-function endGuestSession(msg){
-  if(activeCall)try{activeCall.close()}catch(e){}
-  if(activeConn)try{activeConn.close()}catch(e){}
-  if(locStream)locStream.getTracks().forEach(t=>t.stop());
-  remStream=null;vRem.srcObject=null;
-  alert(msg||'शो समाप्त हो गया है। धन्यवाद!');
-  location.href=location.origin+location.pathname;
+async function ensureAudioCtx(){
+  if(!ac){
+    const AC=window.AudioContext||window.webkitAudioContext;
+    ac=new AC({latencyHint:'interactive'});
+    dest=ac.createMediaStreamDestination();
+    hostGainNode=ac.createGain();hostGainNode.gain.value=1.0;hostGainNode.connect(dest);
+    guestGainNode=ac.createGain();guestGainNode.gain.value=guestMuted?0:guestVolVal;guestGainNode.connect(dest);
+  }
+  if(ac.state==='suspended')await ac.resume().catch(()=>{});
 }
-
-if(isGuest){
-  document.getElementById('appShell').style.display='none';
-  document.getElementById('gBox').style.display='block';
-  ['inviteCard','greenRoomCard','recBtn','bottomNav','proBtn','installBtn'].forEach(id=>document.getElementById(id).style.display='none');
-  document.getElementById('leaveBtn').style.display='flex';
-}else{
-  roomId='bp-'+Math.random().toString(36).slice(2,8);
-  peer=(typeof initStudioPeer==='function')?initStudioPeer(roomId,peerConfig):new Peer(roomId,peerConfig);
-  peer.on('open',()=>setStatus('🟢 रूम लाइव'));
-  peer.on('disconnected',()=>{setStatus('🟡 रीकनेक्ट हो रहा है...',true);peer.reconnect();});
-  peer.on('error',err=>setStatus('🔴 Err: '+err.type,true));
-  peer.on('connection',c=>{
-    activeConn=c;
-    c.on('data',d=>{
-      if(d.name){document.getElementById('gName').value=d.name;updateGreenRoomUI();}
-      if(d.bye){remStream=null;vRem.srcObject=null;guestConnected=false;guestOnStage=false;updateGreenRoomUI();setLayout('solo');setStatus('🟡 गेस्ट बाहर गए');}
-    });
-    c.on('close',()=>{remStream=null;vRem.srcObject=null;guestConnected=false;guestOnStage=false;updateGreenRoomUI();setLayout('solo');setStatus('🟡 गेस्ट बाहर गए');});
-  });
-  peer.on('call',async call=>{
-    activeCall=call;
-    if(!locStream)await startCam();
-    call.answer(locStream,{sdpTransform:boostHD});
-    monitorIce(call.peerConnection);
-    if(typeof attachCallResilience==='function')attachCallResilience(call);
-    call.on('stream',s=>{
-      remStream=s;vRem.srcObject=s;guestConnected=true;guestOnStage=false;
-      vRem.muted=true;vRem.volume=Math.min(1,guestGain);vRem.play().catch(()=>{});
-      updateGreenRoomUI();
-      setStatus('🟡 गेस्ट बैकस्टेज में');
-    });
-    call.on('close',()=>{remStream=null;vRem.srcObject=null;guestConnected=false;guestOnStage=false;updateGreenRoomUI();setLayout('solo');setStatus('🟡 गेस्ट बाहर गए');});
-  });
-}
-
-document.getElementById('leaveBtn').onclick=()=>{
-  if(activeConn&&activeConn.open)try{activeConn.send({bye:true})}catch(e){}
-  setTimeout(()=>endGuestSession('आप लाइव शो से बाहर आ गए हैं।'),150);
-};
-
-function getInviteUrl(){return `${location.origin}${location.pathname}?room=${roomId}`;}
-document.getElementById('invBtn').onclick=()=>{
-  navigator.clipboard.writeText(getInviteUrl()).then(()=>alert('गेस्ट लिंक कॉपी हो गया!')).catch(()=>prompt('कॉपी करें:',getInviteUrl()));
-};
-document.getElementById('waBtn').onclick=()=>{
-  const msg=encodeURIComponent(`नमस्ते! हमारे लाइव ब्रॉडकास्ट में जुड़ने के लिए इस लिंक पर क्लिक करें:\n${getInviteUrl()}`);
-  window.open(`https://wa.me/?text=${msg}`,'_blank');
-};
-
-document.getElementById('gJoinBtn').onclick=async()=>{
-  const name=document.getElementById('gSelfName').value.trim()||'विशेष अतिथि';
-  document.getElementById('gMsg').textContent='⏳ स्टूडियो से जुड़ रहे हैं...';
-  await startCam();if(!locStream)return;
-  peer=(typeof initStudioPeer==='function')?initStudioPeer(undefined,peerConfig):new Peer(peerConfig);
-  peer.on('error',err=>{document.getElementById('gMsg').textContent='❌ कनेक्शन एरर: '+err.type;});
-  peer.on('open',()=>{
-    activeConn=peer.connect(room);
-    activeConn.on('open',()=>activeConn.send({name}));
-    activeConn.on('data',d=>{if(d.layout)layout=d.layout;});
-    activeConn.on('close',()=>endGuestSession('होस्ट ने लाइव शो समाप्त कर दिया है।'));
-    activeCall=peer.call(room,locStream,{sdpTransform:boostHD});
-    monitorIce(activeCall.peerConnection);
-    if(typeof attachCallResilience==='function')attachCallResilience(activeCall);
-    activeCall.on('stream',s=>{
-      remStream=s;vRem.srcObject=s;vRem.muted=true;vRem.play().catch(()=>{});
-      try{
-        const hAc=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
-        if(hAc.state==='suspended')hAc.resume();
-        const hGain=hAc.createGain();hGain.gain.value=2.0;
-        hAc.createMediaStreamSource(s).connect(hGain).connect(hAc.destination);
-      }catch(e){vRem.muted=false;vRem.volume=1;}
-      document.getElementById('gBox').style.display='none';
-      document.getElementById('appShell').style.display='flex';
-      document.getElementById('camBtn').style.display='none';
-      setStatus('🟢 लाइव जुड़े हैं!');
-      layout='clean50';
-    });
-    activeCall.on('close',()=>endGuestSession('होस्ट ने कॉल समाप्त कर दी है।'));
-  });
-};
 
 async function startCam(){
-  if(locStream)locStream.getTracks().forEach(t=>t.stop());
   try{
-    locStream=await navigator.mediaDevices.getUserMedia({
-      video:{facingMode:facing,width:{ideal:640,max:960},height:{ideal:480,max:540},frameRate:{ideal:24,max:24}},
+    if(localStream)localStream.getTracks().forEach(t=>t.stop());
+    localStream=await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:facing,width:{ideal:640},height:{ideal:360},frameRate:{ideal:24,max:24}},
       audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}
     });
-    vLoc.srcObject=locStream;await vLoc.play();
-    document.getElementById('camBtn').classList.add('on');
-  }catch(e){
-    setStatus('🔴 कैमरा ब्लॉक',true);
-    alert('कृपया ब्राउज़र सेटिंग में कैमरा और माइक की अनुमति दें (Error: '+e.name+')');
-  }
+    const v=$('vLocal');v.srcObject=localStream;await v.play().catch(()=>{});
+    localStream.getAudioTracks().forEach(t=>t.enabled=micOn);
+    await ensureAudioCtx();
+    try{if(hostSrc)hostSrc.disconnect();}catch(e){}
+    hostSrc=ac.createMediaStreamSource(new MediaStream(localStream.getAudioTracks()));
+    hostSrc.connect(hostGainNode);
+    $('camBtn').textContent='✅ Cam ON';
+    if(!drawLoop)drawLoop=setInterval(renderFrame,42);
+    toast('कैमरा चालू हो गया');
+  }catch(e){toast('कैमरा अनुमति दें');}
 }
-
-document.getElementById('camBtn').onclick=startCam;
-document.getElementById('flipBtn').onclick=()=>{facing=facing==='user'?'environment':'user';startCam();};
-document.getElementById('micBtn').onclick=()=>{
-  if(!locStream)return;muted=!muted;
-  locStream.getAudioTracks().forEach(t=>t.enabled=!muted);
-  const mb=document.getElementById('micBtn'),lbl=document.getElementById('micLbl'),svg=document.getElementById('micSvg');
-  mb.classList.toggle('off',muted);mb.classList.toggle('on',!muted);
-  lbl.textContent=muted?'Muted':'Mic';
-  svg.innerHTML=muted
-    ?'<line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>'
-    :'<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>';
+$('camBtn').onclick=startCam;
+$('flipBtn').onclick=()=>{facing=facing==='user'?'environment':'user';startCam();};
+$('micBtn').onclick=()=>{
+  micOn=!micOn;
+  if(localStream)localStream.getAudioTracks().forEach(t=>t.enabled=micOn);
+  $('micBtn').textContent=micOn?'🎤 Mic ON':'🔇 Mic OFF';
+  $('micBtn').classList.toggle('off',!micOn);
 };
 
-function setLayout(l){layout=l;document.querySelectorAll('[data-l]').forEach(b=>b.classList.toggle('active',b.dataset.l===l));if(!isGuest&&activeConn&&activeConn.open)try{activeConn.send({layout:l});}catch(e){}}
-document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>setLayout(b.dataset.l));
-
-const tog=(id,fn)=>document.getElementById(id).onclick=e=>{const v=fn();e.target.classList.toggle('grn',v);e.target.textContent=e.target.textContent.split(':')[0]+': '+(v?'ON':'OFF');};
-tog('tLogo',()=>sLogo=!sLogo);
-tog('tName',()=>sName=!sName);
-tog('tQ',()=>sQ=!sQ);
-tog('tTick',()=>sTick=!sTick);
-
-document.getElementById('logoPickBtn').onclick=()=>{
-  if(!isPro){document.getElementById('proModal').style.display='flex';return;}
-  document.getElementById('logoFile').click();
-};
-document.getElementById('logoFile').onchange=e=>{if(!e.target.files[0])return;const img=new Image();img.onload=()=>logoImg=img;img.src=URL.createObjectURL(e.target.files[0]);};
-
-document.getElementById('mediaPickBtn').onclick=()=>document.getElementById('mediaFile').click();
-document.getElementById('mediaFile').onchange=e=>{
-  if(!e.target.files[0])return;
-  const img=new Image();
-  img.onload=()=>{
-    overlayImg=img;showMedia=true;
-    const mt=document.getElementById('mediaToggleBtn');
-    mt.disabled=false;mt.textContent='Show: ON';mt.classList.add('grn');
-  };
-  img.src=URL.createObjectURL(e.target.files[0]);
-};
-document.getElementById('mediaToggleBtn').onclick=()=>{
-  if(!overlayImg)return;showMedia=!showMedia;
-  const mt=document.getElementById('mediaToggleBtn');
-  mt.textContent='Show: '+(showMedia?'ON':'OFF');mt.classList.toggle('grn',showMedia);
-};
-document.getElementById('mediaClearBtn').onclick=()=>{
-  overlayImg=null;showMedia=false;
-  const mt=document.getElementById('mediaToggleBtn');
-  mt.disabled=true;mt.textContent='Show: OFF';mt.classList.remove('grn');
-  document.getElementById('mediaFile').value='';
-};
-
-document.getElementById('bgmPickBtn').onclick=()=>{
-  if(!isPro){document.getElementById('proModal').style.display='flex';return;}
-  document.getElementById('bgmFile').click();
-};
-document.getElementById('bgmFile').onchange=e=>{if(!e.target.files[0])return;bgm.src=URL.createObjectURL(e.target.files[0]);bgm.volume=document.getElementById('bgmVol').value;};
-document.getElementById('bgmPlayBtn').onclick=()=>{if(!bgm.src)return alert('पहले MP3 चुनें');if(bgm.paused){bgm.play();document.getElementById('bgmPlayBtn').textContent='⏸️ Pause';}else{bgm.pause();document.getElementById('bgmPlayBtn').textContent='▶️ Play';}};
-document.getElementById('bgmVol').oninput=e=>bgm.volume=e.target.value;
-
-document.getElementById('gVol').oninput=e=>{
-  guestGain=parseFloat(e.target.value);
-  document.getElementById('gVolVal').textContent=Math.round(guestGain*100)+'%';
-  if(!guestMuted&&guestOnStage){
-    vRem.volume=Math.min(1,guestGain);
-    if(guestGainNode)guestGainNode.gain.value=guestGain;
-  }
-};
-document.getElementById('gMuteBtn').onclick=()=>{
+$('gMuteBtn').onclick=()=>{
   guestMuted=!guestMuted;
-  vRem.muted=!guestOnStage||guestMuted;
-  if(guestGainNode)guestGainNode.gain.value=(!guestOnStage||guestMuted)?0:guestGain;
-  const gb=document.getElementById('gMuteBtn');
-  gb.textContent=guestMuted?'🔇 Guest Muted':'🔊 Guest ON';
-  gb.classList.toggle('grn',!guestMuted);
-  gb.style.background=guestMuted?'#dc2626':'';
-  gb.style.color=guestMuted?'#fff':'';
+  if(guestGainNode)guestGainNode.gain.value=guestMuted?0:guestVolVal;
+  $('gMuteBtn').textContent=guestMuted?'🔇 Guest OFF':'🔊 Guest ON';
+  $('gMuteBtn').classList.toggle('off',guestMuted);
 };
-function rRect(c,x,y,w,h,r){
-  c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();
-}
+$('gVol').oninput=e=>{
+  guestVolVal=parseFloat(e.target.value);
+  $('gVolVal').textContent=Math.round(guestVolVal*100)+'%';
+  if(guestGainNode&&!guestMuted)guestGainNode.gain.value=guestVolVal;
+};
 
-function drawVid(c,v,x,y,w,h,mir,col,rad=14,ph='Cam ऑन दबाएं',lw=4){
-  const sw=v.videoWidth||v.width,sh=v.videoHeight||v.height;
-  c.save();rRect(c,x,y,w,h,rad);c.fillStyle='#0b1220';c.fill();c.clip();
-  if(sw){
-    const sc=Math.max(w/sw,h/sh),nw=sw*sc,nh=sh*sc,ox=(w-nw)/2,oy=(h-nh)/2;
-    if(mir){c.translate(x+w,y);c.scale(-1,1);c.drawImage(v,ox,oy,nw,nh);}
-    else c.drawImage(v,x+ox,y+oy,nw,nh);
+async function initPeerInstance(){
+  if(typeof window.initStudioPeer==='function'){
+    peer=await window.initStudioPeer();
   }else{
-    c.fillStyle='#94a3b8';c.font='bold 24px sans-serif';c.textAlign='center';
-    c.fillText(ph,x+w/2,y+h/2);c.textAlign='left';
+    const ice=typeof window.getStudioIceServers==='function'?await window.getStudioIceServers():[{urls:'stun:stun.l.google.com:19302'}];
+    peer=new Peer({config:{iceServers:ice}});
   }
-  c.restore();
-  if(lw>0){rRect(c,x,y,w,h,rad);c.strokeStyle=col;c.lineWidth=lw;c.stroke();}
+  return peer;
 }
 
+function attachRemoteStream(call){
+  activeCall=call;
+  if(call.peerConnection){
+    monitorIce(call.peerConnection);
+    if(typeof window.attachCallResilience==='function')window.attachCallResilience(call);
+  }
+  call.on('stream',async stream=>{
+    remoteStream=stream;guestConnected=true;
+    const vr=$('vRemote');vr.srcObject=stream;
+    await ensureAudioCtx();
+    if(isGuestMode){
+      try{
+        const AC=window.AudioContext||window.webkitAudioContext;
+        if(!hAc)hAc=new AC({latencyHint:'interactive'});
+        if(hAc.state==='suspended')await hAc.resume();
+        const s=hAc.createMediaStreamSource(stream);
+        hGain=hAc.createGain();hGain.gain.value=2.0;
+        s.connect(hGain);hGain.connect(hAc.destination);
+        vr.muted=true;
+      }catch(e){vr.muted=false;vr.volume=1;}
+    }else{
+      vr.muted=false;vr.volume=1;
+      try{if(guestSrc)guestSrc.disconnect();}catch(e){}
+      const aTracks=stream.getAudioTracks();
+      if(aTracks.length){
+        guestSrc=ac.createMediaStreamSource(new MediaStream(aTracks));
+        guestSrc.connect(guestGainNode);
+      }
+      $('greenRoomCard').classList.remove('hidden');
+      $('grStatus').textContent=guestOnStage?'On Stage':'Backstage';
+      toast('गेस्ट Backstage में जुड़ा! Stage बटन दबाएं');
+    }
+    await vr.play().catch(()=>{});
+    if(call.peerConnection)monitorIce(call.peerConnection);
+  });
+  call.on('close',()=>{
+    guestConnected=false;guestOnStage=false;remoteStream=null;
+    $('greenRoomCard').classList.add('hidden');
+    setNet('warn','● Guest Left');
+  });
+}
+
+$('createRoomBtn').onclick=async()=>{
+  if(!localStream)await startCam();
+  await initPeerInstance();
+  peer.on('open',id=>{
+    const url=location.origin+location.pathname+'?room='+encodeURIComponent(id);
+    $('inviteUrl').value=url;
+    setNet('ok','● Waiting Guest');
+    toast('Invite लिंक तैयार है!');
+  });
+  peer.on('connection',conn=>{
+    activeConn=conn;
+    conn.on('data',d=>{
+      if(d&&d.name)$('gName').value=d.name;
+      if(d&&d.layout)setLayout(d.layout,true);
+    });
+    conn.on('open',()=>{try{conn.send({layout});}catch(e){}});
+  });
+  peer.on('call',call=>{
+    call.answer(localStream,{sdpTransform:boostIceBandwidth});
+    attachRemoteStream(call);
+  });
+};
+
+$('copyLinkBtn').onclick=()=>{
+  const v=$('inviteUrl').value;
+  if(!v)return toast('पहले लिंक बनाएं');
+  navigator.clipboard.writeText(v).then(()=>toast('लिंक कॉपी हो गया!'));
+};
+$('stageToggleBtn').onclick=()=>{
+  guestOnStage=!guestOnStage;
+  $('grStatus').textContent=guestOnStage?'On Stage':'Backstage';
+  $('stageToggleBtn').textContent=guestOnStage?'⬅ Backstage भेजें':'🎥 Stage पर लाएं';
+  $('stageToggleBtn').className='btn '+(guestOnStage?'gd':'gn');
+  toast(guestOnStage?'गेस्ट लाइव स्क्रीन पर आया':'गेस्ट Backstage में गया');
+};
+$('hangupBtn').onclick=()=>{
+  try{if(activeCall)activeCall.close();if(activeConn)activeConn.close();}catch(e){}
+  guestConnected=false;guestOnStage=false;remoteStream=null;
+  $('greenRoomCard').classList.add('hidden');
+  toast('कॉल काट दी गई');
+};
+
+$('guestJoinBtn').onclick=async()=>{
+  if(!localStream)await startCam();
+  await initPeerInstance();
+  peer.on('open',()=>{
+    const conn=peer.connect(roomFromUrl);activeConn=conn;
+    conn.on('open',()=>{
+      conn.send({name:$('guestNameInp').value||'विशेष अतिथि'});
+      toast('स्टूडियो से जुड़ रहे हैं...');
+    });
+    conn.on('data',d=>{
+      if(d&&d.layout)setLayout(d.layout,true);
+    });
+    const call=peer.call(roomFromUrl,localStream,{sdpTransform:boostIceBandwidth});
+    attachRemoteStream(call);
+  });
+};
+const rRect=(c,x,y,w,h,r)=>{
+  c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);
+  c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();
+};
+const drawCover=(c,v,x,y,w,h)=>{
+  if(!v||v.readyState<2)return;
+  const vw=v.videoWidth||16,vh=v.videoHeight||9;
+  const sr=vw/vh,dr=w/h;let sx=0,sy=0,sw=vw,sh=vh;
+  if(sr>dr){sw=vh*dr;sx=(vw-sw)/2;}else{sh=vw/dr;sy=(vh-sh)/2;}
+  c.drawImage(v,sx,sy,sw,sh,x,y,w,h);
+};
+const drawNameTag=(c,name,role,x,y,T)=>{
+  if(!name)return;
+  c.save();c.font='bold 20px system-ui';const nw=c.measureText(name).width;
+  c.font='600 13px system-ui';const rw=c.measureText(role||'').width;
+  const bw=Math.max(nw,rw)+30;
+  rRect(c,x,y,bw,46,6);c.fillStyle='rgba(15,23,42,.88)';c.fill();
+  c.fillStyle=T.p;c.fillRect(x,y,6,46);
+  c.fillStyle='#facc15';c.font='bold 19px system-ui';c.fillText(name,x+16,y+22);
+  c.fillStyle='#e2e8f0';c.font='600 13px system-ui';c.fillText(role||'',x+16,y+39);
+  c.restore();
+};
 function drawOverlayMedia(c,W,H){
   if(!showMedia||!overlayImg)return;
   const isR=H>W;
   const maxW=isR?340:380,maxH=isR?230:240;
-  const sc=Math.min(maxW/overlayImg.width,maxH/overlayImg.height);
+  const sc=Math.min(maxW/overlayImg.width,maxH/overlayImg.height,1);
   const dw=overlayImg.width*sc,dh=overlayImg.height*sc;
   const dx=(W-dw)/2;
   const dy=isR?(H-dh)/2:(H-dh-(sTick?76:24));
@@ -687,247 +521,192 @@ function drawOverlayMedia(c,W,H){
   c.drawImage(overlayImg,dx,dy,dw,dh);
   c.restore();
 }
-
-function drawEditorialTag(c,rawTxt,x,y){
-  if(!sName||!rawTxt)return;
-  const parts=rawTxt.split('|'),mainName=parts[0].trim(),subRole=parts[1]?parts[1].trim():'';
-  c.font='800 24px sans-serif';const w1=c.measureText(mainName).width;
-  c.font='700 17px sans-serif';const w2=subRole?c.measureText(subRole).width:0;
-  const boxW=Math.max(w1,w2)+32;
-  c.fillStyle='#1e3a8a';c.fillRect(x,y,boxW,36);
-  c.fillStyle='#ffffff';c.font='800 24px sans-serif';c.fillText(mainName,x+14,y+26);
-  if(subRole){
-    c.fillStyle='#f8fafc';c.fillRect(x,y+36,boxW,26);
-    c.fillStyle='#0f172a';c.font='700 17px sans-serif';c.fillText(subRole,x+14,y+55);
+function drawScene(cv,W,H){
+  const c=cv.getContext('2d');const T=THEMES[theme]||THEMES.news;
+  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='medium';
+  c.fillStyle=T.bg;c.fillRect(0,0,W,H);
+  const vH=$('vLocal'),vG=$('vRemote');
+  const showG=guestConnected&&(isGuestMode||guestOnStage);
+  const hN=$('hName').value,hR=$('hRole').value,gN=$('gName').value,gR=$('gRole').value;
+  const isR=H>W;
+  if(!showG||layout==='solo'){
+    drawCover(c,vH,0,0,W,H);drawNameTag(c,hN,hR,22,H-(sTick?118:72),T);
+  }else if(layout==='guest'){
+    drawCover(c,vG,0,0,W,H);drawNameTag(c,gN,gR,22,H-(sTick?118:72),T);
+  }else if(layout==='clean50'){
+    if(isR){
+      drawCover(c,vH,0,0,W,H/2);drawCover(c,vG,0,H/2,W,H/2);
+      c.fillStyle='#fff';c.fillRect(0,H/2-1,W,2);
+      drawNameTag(c,hN,hR,18,H/2-58,T);drawNameTag(c,gN,gR,18,H-(sTick?118:68),T);
+    }else{
+      drawCover(c,vH,0,0,W/2,H);drawCover(c,vG,W/2,0,W/2,H);
+      c.fillStyle='#fff';c.fillRect(W/2-1,0,2,H);
+      drawNameTag(c,hN,hR,22,H-(sTick?118:72),T);drawNameTag(c,gN,gR,W/2+22,H-(sTick?118:72),T);
+    }
+  }else{
+    const pad=isR?16:28;
+    const bw=isR?W-pad*2:(W-pad*3)/2,bh=isR?(H-pad*3-80)/2:H-pad*2-(sTick?90:50);
+    const x1=pad,y1=isR?60:pad+36,x2=isR?pad:pad*2+bw,y2=isR?y1+bh+pad:y1;
+    c.save();rRect(c,x1,y1,bw,bh,14);c.clip();drawCover(c,vH,x1,y1,bw,bh);c.restore();
+    c.strokeStyle=T.p;c.lineWidth=3;rRect(c,x1,y1,bw,bh,14);c.stroke();
+    c.save();rRect(c,x2,y2,bw,bh,14);c.clip();drawCover(c,vG,x2,y2,bw,bh);c.restore();
+    c.strokeStyle='#e2e8f0';c.lineWidth=3;rRect(c,x2,y2,bw,bh,14);c.stroke();
+    drawNameTag(c,hN,hR,x1+14,y1+bh-56,T);drawNameTag(c,gN,gR,x2+14,y2+bh-56,T);
   }
-  c.strokeStyle='#ffffff';c.lineWidth=2;c.strokeRect(x,y,boxW,subRole?62:36);
-}
-
-function drawProTag(c,rawTxt,x,y,col){
-  if(layout==='editorial')return drawEditorialTag(c,rawTxt,x,y);
-  if(!sName||!rawTxt)return;
-  const parts=rawTxt.split('|'),mainName=parts[0].trim(),subRole=parts[1]?parts[1].trim():'';
-  c.font='800 27px sans-serif';const w1=c.measureText(mainName).width;
-  c.font='700 18px sans-serif';const w2=subRole?c.measureText(subRole).width:0;
-  const boxW=Math.max(w1,w2)+44,boxH=subRole?66:46;
-  rRect(c,x,y,boxW,boxH,10);c.fillStyle='rgba(6,11,25,0.88)';c.fill();
-  c.strokeStyle='rgba(255,255,255,0.4)';c.lineWidth=1.5;c.stroke();
-  rRect(c,x,y,8,boxH,4);c.fillStyle=col;c.fill();
-  c.fillStyle='#ffffff';c.font='800 27px sans-serif';c.fillText(mainName,x+20,y+31);
-  if(subRole){c.fillStyle='#fcba03';c.font='700 18px sans-serif';c.fillText(subRole,x+20,y+55);}
-}
-
-function drawHeaderAndTicker(c,W,H,th,isR){
-  rRect(c,18,14,90,36,7);c.fillStyle='#dc2626';c.fill();
-  c.beginPath();c.arc(35,32,5.5,0,Math.PI*2);c.fillStyle='#fff';c.fill();
-  c.font='800 17px sans-serif';c.fillText('LIVE',49,38);
+  drawOverlayMedia(c,W,H);
+  // Top LIVE + Live Recording Timer badge
+  const badgeTxt=isRec?('LIVE  '+recElapsedStr):'LIVE';
+  c.font='bold 16px system-ui';const btw=c.measureText(badgeTxt).width+38;
+  rRect(c,18,16,btw,30,6);c.fillStyle='#dc2626';c.fill();
+  c.fillStyle='#fff';c.beginPath();c.arc(32,31,4.5,0,Math.PI*2);c.fill();
+  c.fillText(badgeTxt,43,36);
+  // Channel name / Logo
+  const ch=$('chName').value.trim();
+  if(logoImg&&isPro){
+    c.drawImage(logoImg,W-116,14,96,42);
+  }else if(ch){
+    c.font='bold 15px system-ui';const cw=c.measureText(ch).width+20;
+    rRect(c,W-cw-18,16,cw,30,6);c.fillStyle=T.s;c.fill();
+    c.fillStyle='#fff';c.fillText(ch,W-cw-8,36);
+  }
   if(!isPro){
-    c.fillStyle='rgba(15,23,42,0.68)';rRect(c,116,16,178,30,6);c.fill();
-    c.fillStyle='#f8fafc';c.font='700 14px sans-serif';c.fillText('Studio Pro • Free',128,36);
+    rRect(c,18+btw+8,16,126,28,6);c.fillStyle='rgba(15,23,42,.72)';c.fill();
+    c.fillStyle='#e2e8f0';c.font='bold 12px system-ui';c.fillText('Studio Pro • Free',28+btw,34);
   }
-  if(sLogo){
-    if(isPro&&logoImg){
-      const lh=48,lw=(logoImg.width/logoImg.height)*lh;c.drawImage(logoImg,W-lw-20,10,lw,lh);
-    }else{
-      const bTxt=document.getElementById('brandTxt').value.trim();
-      if(bTxt){
-        c.font='800 20px sans-serif';const tw=c.measureText(bTxt).width;
-        rRect(c,W-tw-46,14,tw+28,36,7);c.fillStyle=layout==='editorial'?'#1e3a8a':th.acc;c.fill();
-        c.strokeStyle='#ffffff';c.lineWidth=1.5;c.stroke();
-        c.fillStyle='#fff';c.fillText(bTxt,W-tw-32,38);
-      }
-    }
-  }
-  if(sQ&&layout!=='editorial'&&layout!=='clean50'){
-    const qt=document.getElementById('qTxt').value.trim();
-    if(qt){
-      const qy=sTick?H-122:H-74;
-      rRect(c,18,qy,W-36,54,10);c.fillStyle=th.acc;c.fill();
-      c.fillStyle='#fff';c.font='800 22px sans-serif';c.fillText(qt,34,qy+34);
-    }
-  }
-  const tTxt=document.getElementById('tickTxt').value.trim();
-  if(sTick&&tTxt&&layout!=='editorial'&&layout!=='clean50'){
-    const lw=isR?145:180;
-    c.fillStyle='#dc2626';c.fillRect(0,H-54,lw,54);
-    c.fillStyle='#fff';c.font='800 20px sans-serif';c.fillText('BREAKING',20,H-20);
-    c.fillStyle='rgba(8,12,24,0.96)';c.fillRect(lw,H-54,W-lw,54);
-    c.save();c.beginPath();c.rect(lw,H-54,W-lw,54);c.clip();
-    c.fillStyle='#fcba03';c.font='800 23px sans-serif';
-    if(isR){c.fillText(tTxt,txReel,H-19);if((txReel-=4.2)<lw-c.measureText(tTxt).width)txReel=W;}
-    else{c.fillText(tTxt,txYT,H-19);if((txYT-=4.2)<lw-c.measureText(tTxt).width)txYT=W;}
-    c.restore();
+  if(sTick){
+    const txt=$('tickTxt').value||'';
+    c.fillStyle=T.tk;c.fillRect(0,H-44,W,44);
+    c.fillStyle='#facc15';c.fillRect(0,H-44,120,44);
+    c.fillStyle='#0f172a';c.font='bold 16px system-ui';c.fillText('BREAKING',14,H-16);
+    c.fillStyle='#fff';c.font='bold 18px system-ui';
+    const sp=(Date.now()/14)%(W+c.measureText(txt).width+120);
+    c.fillText(txt,W-sp,H-16);
   }
 }
-
 function renderFrame(){
-  lastDraw=Date.now();
-  const th=themes[curTheme];
-  const hv=isGuest?vRem:vLoc,gv=isGuest?vLoc:vRem,mir=facing==='user';
-  const showGuestOnCanvas=isGuest||(guestConnected&&guestOnStage&&gv.readyState>=2);
-  const topH=64;
-
-  const W=1280,H=720,botY=sTick?H-132:H-86;
-  if(layout==='clean50'&&showGuestOnCanvas){
-    drawVid(ctx,hv,0,0,W/2,H,!isGuest&&mir,'#fff',0,'होस्ट कैमरा',0);
-    drawVid(ctx,gv,W/2,0,W/2,H,isGuest&&mir,'#fff',0,'गेस्ट लिंक भेजें...',0);
-    ctx.fillStyle='rgba(255,255,255,0.22)';ctx.fillRect(W/2-1,0,2,H);
-    drawProTag(ctx,document.getElementById('hName').value,24,H-82,th.acc);
-    drawProTag(ctx,document.getElementById('gName').value,W/2+24,H-82,th.acc2);
-  }else if(layout==='editorial'&&showGuestOnCanvas){
-    ctx.fillStyle='#080b12';ctx.fillRect(0,0,W,H);
-    const bw=596,bh=465,by=62;
-    drawVid(ctx,hv,32,by,bw,bh,!isGuest&&mir,'#ffffff',0,'होस्ट कैमरा',5);
-    drawVid(ctx,gv,W-bw-32,by,bw,bh,isGuest&&mir,'#ffffff',0,'गेस्ट लिंक भेजें...',5);
-    drawEditorialTag(ctx,document.getElementById('hName').value,42,by+bh-74);
-    drawEditorialTag(ctx,document.getElementById('gName').value,W-bw-22,by+bh-74);
-    const banY=by+bh+18,banH=152;
-    const rawQ=document.getElementById('qTxt').value.split('|');
-    const subH=rawQ[0]?rawQ[0].trim():'SPECIAL TALK';
-    const mainH=rawQ[1]?rawQ[1].trim():document.getElementById('tickTxt').value.trim();
-    ctx.fillStyle='#1e3a8a';ctx.fillRect(32,banY,W-64,38);
-    ctx.fillStyle='#fff';ctx.font='800 22px sans-serif';ctx.fillText(subH,48,banY+27);
-    ctx.fillStyle='#f8fafc';ctx.fillRect(32,banY+38,W-64,banH-38);
-    ctx.fillStyle='#0f172a';ctx.font='900 34px sans-serif';ctx.fillText(mainH.slice(0,52),48,banY+98);
-  }else{
-    const g1=ctx.createLinearGradient(0,0,W,H);g1.addColorStop(0,th.bg1);g1.addColorStop(1,th.bg2);
-    ctx.fillStyle=g1;ctx.fillRect(0,0,W,H);
-    if(layout==='solo'||!showGuestOnCanvas){
-      drawVid(ctx,hv,0,0,W,H,!isGuest&&mir,th.acc,0,'Cam ऑन दबाएं',0);
-      drawProTag(ctx,document.getElementById('hName').value,24,sTick?H-148:H-98,th.acc);
-    }else if(layout==='guest'){
-      drawVid(ctx,gv,0,0,W,H,isGuest&&mir,th.acc2,0,'गेस्ट लिंक भेजें...',0);
-      drawProTag(ctx,document.getElementById('gName').value,24,sTick?H-148:H-98,th.acc2);
-    }else{
-      const availH=botY-topH;
-      const bw=layout==='desk'?(W-86)/2:(W-60)/2;
-      drawVid(ctx,hv,layout==='desk'?32:20,topH,bw,availH,!isGuest&&mir,'#ffffff',16,'होस्ट कैमरा',4);
-      drawVid(ctx,gv,layout==='desk'?W-bw-32:W/2+10,topH,bw,availH,isGuest&&mir,'#ffffff',16,'गेस्ट कैमरा',4);
-      drawProTag(ctx,document.getElementById('hName').value,36,botY-78,th.acc);
-      drawProTag(ctx,document.getElementById('gName').value,W/2+26,botY-78,th.acc2);
-    }
-  }
-  drawOverlayMedia(ctx,W,H);
-  drawHeaderAndTicker(ctx,W,H,th,false);
-
-  const RW=720,RH=1280;
-  if(layout==='clean50'&&showGuestOnCanvas){
-    drawVid(ctxR,hv,0,0,RW,RH/2,!isGuest&&mir,'#fff',0,'होस्ट कैमरा',0);
-    drawVid(ctxR,gv,0,RH/2,RW,RH/2,isGuest&&mir,'#fff',0,'गेस्ट कैमरा',0);
-    ctxR.fillStyle='rgba(255,255,255,0.22)';ctxR.fillRect(0,RH/2-1,RW,2);
-    drawProTag(ctxR,document.getElementById('hName').value,22,RH/2-78,th.acc);
-    drawProTag(ctxR,document.getElementById('gName').value,22,RH-88,th.acc2);
-  }else if(layout==='editorial'&&showGuestOnCanvas){
-    ctxR.fillStyle='#080b12';ctxR.fillRect(0,0,RW,RH);
-    const bw=RW-48,bh=480,banH=170;
-    drawVid(ctxR,hv,24,62,bw,bh,!isGuest&&mir,'#fff',0,'होस्ट कैमरा',5);
-    drawVid(ctxR,gv,24,62+bh+banH+16,bw,bh,isGuest&&mir,'#fff',0,'गेस्ट कैमरा',5);
-    drawEditorialTag(ctxR,document.getElementById('hName').value,34,62+bh-74);
-    drawEditorialTag(ctxR,document.getElementById('gName').value,34,62+bh+banH+16+bh-74);
-    const banY=62+bh+8;
-    const rawQ=document.getElementById('qTxt').value.split('|');
-    const subH=rawQ[0]?rawQ[0].trim():'SPECIAL TALK';
-    const mainH=rawQ[1]?rawQ[1].trim():document.getElementById('tickTxt').value.trim();
-    ctxR.fillStyle='#1e3a8a';ctxR.fillRect(24,banY,bw,42);
-    ctxR.fillStyle='#fff';ctxR.font='800 22px sans-serif';ctxR.fillText(subH,38,banY+28);
-    ctxR.fillStyle='#f8fafc';ctxR.fillRect(24,banY+42,bw,banH-42);
-    ctxR.fillStyle='#0f172a';ctxR.font='900 32px sans-serif';ctxR.fillText(mainH.slice(0,32),38,banY+116);
-  }else{
-    const g2=ctxR.createLinearGradient(0,0,RW,RH);g2.addColorStop(0,th.bg1);g2.addColorStop(1,th.bg2);
-    ctxR.fillStyle=g2;ctxR.fillRect(0,0,RW,RH);
-    if(layout==='solo'||!showGuestOnCanvas){
-      drawVid(ctxR,hv,0,0,RW,RH,!isGuest&&mir,th.acc,0,'Cam ऑन दबाएं',0);
-      drawProTag(ctxR,document.getElementById('hName').value,24,sTick?RH-152:RH-86,th.acc);
-    }else{
-      const availH=RH-topH-(sTick?76:24),bh=(availH-16)/2,bw=RW-32;
-      drawVid(ctxR,hv,16,topH,bw,bh,!isGuest&&mir,'#ffffff',14,'होस्ट कैमरा (ऊपर)',4);
-      drawVid(ctxR,gv,16,topH+bh+16,bw,bh,isGuest&&mir,'#ffffff',14,'गेस्ट कैमरा (नीचे)',4);
-      drawProTag(ctxR,document.getElementById('hName').value,28,topH+bh-78,th.acc);
-      drawProTag(ctxR,document.getElementById('gName').value,28,topH+bh*2-62,th.acc2);
-    }
-  }
-  drawOverlayMedia(ctxR,RW,RH);
-  drawHeaderAndTicker(ctxR,RW,RH,th,true);
+  drawScene($('mainCv'),1280,720);
+  drawScene($('reelsCv'),720,1280);
 }
 
-setInterval(renderFrame,42);
+// Media Overlay
+$('mediaPickBtn').onclick=()=>$('mediaFile').click();
+$('mediaFile').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const img=new Image();img.onload=()=>{overlayImg=img;showMedia=true;toast('फ़ोटो ओवरले चालू');};
+  img.src=URL.createObjectURL(f);
+};
+$('mediaToggleBtn').onclick=()=>{if(overlayImg)showMedia=!showMedia;};
+$('mediaClearBtn').onclick=()=>{overlayImg=null;showMedia=false;};
 
-window.addEventListener('load',async()=>{
-  if(typeof getPendingRecoverySessions==='function'){
-    const pending=await getPendingRecoverySessions();
-    if(pending&&pending.length){
-      document.getElementById('recovBar').style.display='flex';
-      document.getElementById('recovBtn').onclick=async()=>{
-        await exportAndClearSession(pending[0]);
-        document.getElementById('recovBar').style.display='none';
-      };
-    }
-  }
-});
+// Ticker & Saved Banners
+$('tickToggleBtn').onclick=()=>{sTick=!sTick;toast(sTick?'टिकर चालू':'टिकर बंद');};
+const loadBanners=()=>{
+  const list=JSON.parse(localStorage.getItem('sp_banners')||'[]');
+  const box=$('bannerList');box.innerHTML='';
+  list.forEach((b,i)=>{
+    const d=document.createElement('div');d.className='banner-chip';
+    const s=document.createElement('span');s.textContent=b;
+    s.onclick=()=>{$('tickTxt').value=b;sTick=true;toast('बैनर लागू किया');};
+    const del=document.createElement('button');del.className='btn sm off';del.textContent='✕';
+    del.onclick=()=>{list.splice(i,1);localStorage.setItem('sp_banners',JSON.stringify(list));loadBanners();};
+    d.append(s,del);box.append(d);
+  });
+};
+$('saveBannerBtn').onclick=()=>{
+  const txt=$('tickTxt').value.trim();if(!txt)return;
+  const list=JSON.parse(localStorage.getItem('sp_banners')||'[]').filter(x=>x!==txt);
+  list.unshift(txt);localStorage.setItem('sp_banners',JSON.stringify(list.slice(0,6)));
+  loadBanners();toast('बैनर सेव हुआ');
+};
+loadBanners();
 
-document.getElementById('recBtn').onclick=()=>{
-  if(!locStream)return alert('पहले Cam बटन से कैमरा ऑन करें!');
-  document.getElementById('dlBar').style.display='none';
-  const ac=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'}),dest=ac.createMediaStreamDestination();
-  if(ac.state==='suspended')ac.resume();
-  if(locStream.getAudioTracks().length)ac.createMediaStreamSource(locStream).connect(dest);
-  if(remStream&&remStream.getAudioTracks().length){
-    guestGainNode=ac.createGain();
-    guestGainNode.gain.value=(!guestOnStage||guestMuted)?0:guestGain;
-    ac.createMediaStreamSource(remStream).connect(guestGainNode).connect(dest);
-  }
-  if(bgm.src&&!bgm.paused)try{ac.createMediaElementSource(bgm).connect(dest)}catch(e){}
-  const audTracks=dest.stream.getAudioTracks();
-  const stYT=new MediaStream([...cv.captureStream(24).getVideoTracks(),...audTracks]);
-  const stReel=new MediaStream([...cvR.captureStream(24).getVideoTracks(),...audTracks]);
-  const mime=(typeof getBestMimeType==='function')?getBestMimeType():'video/webm';
-  const ext=mime.includes('mp4')?'mp4':'webm';
-  chunksYT=[];chunksReel=[];
-  let stoppedCount=0;
-  const cleanupRecovery=()=>{
-    stoppedCount++;
-    if(stoppedCount>=2){
-      guestGainNode=null;
-      setTimeout(()=>{try{indexedDB.deleteDatabase('LiveStudioRecoveryDB');}catch(e){}},1000);
-    }
-  };
-  recYT=new MediaRecorder(stYT,{mimeType:mime,videoBitsPerSecond:1800000});
-  recReel=new MediaRecorder(stReel,{mimeType:mime,videoBitsPerSecond:1400000});
-  recYT.ondataavailable=e=>{if(e.data.size){chunksYT.push(e.data);if(typeof saveChunkToDB==='function')saveChunkToDB('yt',e.data);}};
-  recReel.ondataavailable=e=>{if(e.data.size){chunksReel.push(e.data);if(typeof saveChunkToDB==='function')saveChunkToDB('reel',e.data);}};
-  recYT.onstop=()=>{
-    const b=document.getElementById('dlBtn');
-    b.href=URL.createObjectURL(new Blob(chunksYT,{type:mime}));
-    b.download='youtube-16x9.'+ext;
-    document.getElementById('dlBar').style.display='flex';
-    cleanupRecovery();
-  };
-  recReel.onstop=()=>{
-    const b=document.getElementById('dlReelBtn');
-    b.href=URL.createObjectURL(new Blob(chunksReel,{type:mime}));
-    b.download='reels-9x16.'+ext;
-    document.getElementById('dlBar').style.display='flex';
-    cleanupRecovery();
-  };
-  recYT.start(10000);recReel.start(10000);
-  recSec=0;
-  document.getElementById('recBtn').style.display='none';
-  document.getElementById('stopBtn').style.display='flex';
-  document.getElementById('recBadge').style.display='flex';
-  recInt=setInterval(()=>{recSec++;document.getElementById('recTime').textContent=String(Math.floor(recSec/60)).padStart(2,'0')+':'+String(recSec%60).padStart(2,'0');},1000);
+// Pro Logo, BGM, License Key
+$('logoFile').onchange=e=>{
+  if(!isPro)return toast('PNG लोगो सिर्फ़ Pro प्लान में है');
+  const f=e.target.files[0];if(!f)return;
+  const img=new Image();img.onload=()=>{logoImg=img;toast('लोगो सेट हुआ');};
+  img.src=URL.createObjectURL(f);
+};
+$('bgmFile').onchange=e=>{
+  if(!isPro)return toast('MP3 BGM सिर्फ़ Pro प्लान में है');
+  const f=e.target.files[0];if(!f)return;
+  $('bgmAud').src=URL.createObjectURL(f);toast('BGM लोड हुआ');
+};
+$('bgmToggleBtn').onclick=async()=>{
+  if(!isPro)return toast('BGM सिर्फ़ Pro प्लान में है');
+  const a=$('bgmAud');if(!a.src)return toast('पहले MP3 चुनें');
+  await ensureAudioCtx();
+  if(!bgmSrc){bgmSrc=ac.createMediaElementSource(a);const g=ac.createGain();g.gain.value=parseFloat($('bgmVol').value);bgmSrc.connect(g);g.connect(dest);g.connect(ac.destination);a._g=g;}
+  if(a.paused){a.play();toast('BGM चालू');}else{a.pause();toast('BGM बंद');}
+};
+$('bgmVol').oninput=e=>{const a=$('bgmAud');if(a._g)a._g.gain.value=parseFloat(e.target.value);};
+$('unlockBtn').onclick=()=>{
+  const k=$('keyInp').value.trim().toUpperCase();
+  if(VALID_KEYS.includes(k)||/^PRO-[A-Z0-9]{4}-2026$/.test(k)){
+    isPro=true;localStorage.setItem('sp_pro','1');syncProUI();toast('🎉 Pro प्लान अनलॉक हो गया!');
+  }else toast('गलत License Key');
 };
 
-document.getElementById('stopBtn').onclick=()=>{
-  if(recYT&&recYT.state==='recording')recYT.stop();
-  if(recReel&&recReel.state==='recording')recReel.stop();
-  clearInterval(recInt);
-  document.getElementById('stopBtn').style.display='none';
-  document.getElementById('recBtn').style.display='flex';
-  document.getElementById('recBadge').style.display='none';
+// Recording (WhatsApp-friendly bitrate + 10s chunks + live timer)
+const pickMime=()=>{
+  const list=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp8,opus','video/webm'];
+  for(const m of list)if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m;
+  return '';
+};
+const makeDl=(blob,label,ext)=>{
+  const url=URL.createObjectURL(blob);
+  const mb=(blob.size/(1024*1024)).toFixed(1);
+  const a=document.createElement('a');
+  a.href=url;a.download=`LiveStudio_${label}_${recElapsedStr.replace(':','m')}s.${ext}`;
+  a.textContent=`⬇ Download ${label} (${recElapsedStr} • ${mb} MB)`;
+  $('dlBox').append(a);
+};
+$('recBtn').onclick=async()=>{
+  if(!isRec){
+    if(!localStream)await startCam();
+    await ensureAudioCtx();
+    $('dlBox').innerHTML='';chunks16=[];chunks9=[];
+    const mime=pickMime();const ext=mime.includes('mp4')?'mp4':'webm';
+    const s16=new MediaStream([...$('mainCv').captureStream(24).getVideoTracks(),...dest.stream.getAudioTracks()]);
+    const s9=new MediaStream([...$('reelsCv').captureStream(24).getVideoTracks(),...dest.stream.getAudioTracks()]);
+    const o16=mime?{mimeType:mime,videoBitsPerSecond:1100000,audioBitsPerSecond:96000}:{videoBitsPerSecond:1100000};
+    const o9=mime?{mimeType:mime,videoBitsPerSecond:900000,audioBitsPerSecond:96000}:{videoBitsPerSecond:900000};
+    rec16=new MediaRecorder(s16,o16);rec9=new MediaRecorder(s9,o9);
+    let stopped=0;
+    const done=()=>{
+      stopped++;
+      if(stopped>=2){
+        makeDl(new Blob(chunks16,{type:mime||'video/mp4'}),'YouTube_16x9',ext);
+        makeDl(new Blob(chunks9,{type:mime||'video/mp4'}),'Reels_9x16',ext);
+        toast('✅ दोनों वीडियो तैयार!');
+      }
+    };
+    rec16.ondataavailable=e=>{if(e.data&&e.data.size>0)chunks16.push(e.data);};
+    rec9.ondataavailable=e=>{if(e.data&&e.data.size>0)chunks9.push(e.data);};
+    rec16.onstop=done;rec9.onstop=done;
+    recStartTs=Date.now();recElapsedStr='00:00';isRec=true;
+    $('recTimerBadge').textContent='00:00';
+    $('recTimerBadge').classList.remove('hidden');
+    $('recTimerBadge').classList.add('rec');
+    $('recBtn').textContent='⏹ Stop (00:00)';
+    clearInterval(recTimerInt);
+    recTimerInt=setInterval(()=>{
+      recElapsedStr=fmtTime((Date.now()-recStartTs)/1000);
+      $('recTimerBadge').textContent=recElapsedStr;
+      $('recBtn').textContent='⏹ Stop ('+recElapsedStr+')';
+    },1000);
+    rec16.start(10000);rec9.start(10000);
+    toast('🔴 रिकॉर्डिंग शुरू (WhatsApp-Friendly)');
+  }else{
+    isRec=false;clearInterval(recTimerInt);
+    $('recTimerBadge').classList.remove('rec');
+    $('recBtn').textContent='⏺ Record';
+    try{rec16.stop();rec9.stop();}catch(e){}
+  }
 };
 
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+renderFrame();
 </script>
 </body>
 </html>
- 
