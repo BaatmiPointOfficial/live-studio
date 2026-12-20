@@ -163,7 +163,7 @@ label{font-size:11px;color:var(--mu);font-weight:600}
     <div class="col">
       <input id="guestNameInp" placeholder="अपना नाम लिखें">
       <button id="guestJoinBtn" class="btn gn">📞 स्टूडियो में जुड़ें</button>
-      <div id="guestHint" style="font-size:11px;color:#94a3b8"></div>
+      <div id="guestHint" style="font-size:12px;color:#fcd34d;font-weight:700"></div>
     </div>
   </div>
 </div>
@@ -239,7 +239,7 @@ label{font-size:11px;color:var(--mu);font-weight:600}
 <div id="toast" class="toast"></div>
 <script>
 const $=id=>document.getElementById(id);
-const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600)};
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2800)};
 const params=new URLSearchParams(location.search);
 const roomFromUrl=params.get('room');
 const isGuestMode=!!roomFromUrl;
@@ -318,7 +318,8 @@ if(isGuestMode){
   $('guestJoinCard').classList.remove('hidden');
   $('recBtn').classList.add('hidden');
   $('recModeBar').classList.add('hidden');
-  $('guestHint').textContent='Room ID: '+roomFromUrl;
+  openTab('guest');
+  $('guestHint').textContent='Room ID: '+roomFromUrl+' — नाम लिखकर जुड़ें';
 }
 
 const setNet=(cls,txt)=>{const n=$('netBadge');n.className='net-pill '+cls;n.textContent=txt;};
@@ -331,7 +332,10 @@ const showHostGuestBar=(name,statusTxt)=>{
 
 const boostIceBandwidth=sdp=>{
   if(!sdp)return sdp;
-  return sdp.replace(/m=video.*\r\n/g,m=>m+'b=AS:800\r\n');
+  try{
+    if(/m=video[\s\S]*?b=AS:/.test(sdp))return sdp;
+    return sdp.replace(/(m=video[^\r\n]*\r\n(?:c=[^\r\n]*\r\n))/g,'$1b=AS:800\r\n');
+  }catch(e){return sdp;}
 };
 
 function monitorIce(pc){
@@ -391,7 +395,11 @@ async function startCam(){
     $('camBtn').textContent='✅ Cam ON';
     startRenderLoop();
     toast('कैमरा चालू हो गया');
-  }catch(e){toast('कैमरा अनुमति दें');}
+    return true;
+  }catch(e){
+    toast('कैमरा/माइक अनुमति दें');
+    return false;
+  }
 }
 $('camBtn').onclick=startCam;
 $('flipBtn').onclick=()=>{facing=facing==='user'?'environment':'user';startCam();};
@@ -414,37 +422,33 @@ $('gVol').oninput=e=>{
   if(guestGainNode&&!guestMuted)guestGainNode.gain.value=guestVolVal;
 };
 
-async function initPeerInstance(){
+async function createDirectPeer(customId){
   if(peer){try{peer.destroy();}catch(e){}peer=null;}
-  let ice=[{urls:'stun:stun.l.google.com:19302'}];
+  let ice=[
+    {urls:'stun:stun.l.google.com:19302'},
+    {urls:'stun:stun1.l.google.com:19302'},
+    {urls:'stun:stun2.l.google.com:19302'}
+  ];
   try{
     if(typeof window.getStudioIceServers==='function'){
-      const s=await window.getStudioIceServers();
-      if(Array.isArray(s)&&s.length)ice=s;
+      const extra=await window.getStudioIceServers();
+      if(Array.isArray(extra)&&extra.length)ice=[...ice,...extra];
     }
   }catch(e){}
-  try{
-    if(typeof window.initStudioPeer==='function'){
-      const p=await window.initStudioPeer();
-      if(p&&typeof p.on==='function')peer=p;
-    }
-  }catch(e){}
-  if(!peer)peer=new Peer({config:{iceServers:ice}});
+  const opts={debug:1,config:{iceServers:ice}};
+  peer=customId?new Peer(customId,opts):new Peer(opts);
   peer.on('error',err=>{
-    setNet('bad','● Net Error');
-    toast('कनेक्शन त्रुटि: '+(err&&err.type||'retry'));
+    const t=(err&&err.type)||'network';
+    setNet('bad','● '+t);
+    if(isGuestMode)$('guestHint').textContent='❌ त्रुटि: '+t+' (होस्ट का नया लिंक मांगें)';
+    toast('कनेक्शन त्रुटि: '+t);
   });
   return peer;
 }
 
 function attachRemoteStream(call){
   activeCall=call;
-  if(call.peerConnection){
-    monitorIce(call.peerConnection);
-    if(typeof window.attachCallResilience==='function'){
-      try{window.attachCallResilience(call);}catch(e){}
-    }
-  }
+  if(call.peerConnection)monitorIce(call.peerConnection);
   call.on('stream',async stream=>{
     remoteStream=stream;guestConnected=true;
     const vr=$('vRemote');vr.srcObject=stream;
@@ -460,6 +464,8 @@ function attachRemoteStream(call){
         vr.muted=true;
       }catch(e){vr.muted=false;vr.volume=1;}
       setNet('ok','● Live');
+      $('guestHint').textContent='🟢 आप स्टूडियो से जुड़ चुके हैं!';
+      toast('🟢 स्टूडियो से कनेक्ट हो गए!');
     }else{
       vr.muted=false;vr.volume=1;
       try{if(guestSrc)guestSrc.disconnect();}catch(e){}
@@ -468,8 +474,9 @@ function attachRemoteStream(call){
         guestSrc=ac.createMediaStreamSource(new MediaStream(aTracks));
         guestSrc.connect(guestGainNode);
       }
+      setNet('ok','● Live');
       showHostGuestBar($('gName').value,guestOnStage?'🔴 On Stage (LIVE)':'🟢 Backstage में तैयार');
-      toast('गेस्ट मेन स्क्रीन पर जुड़ गए! Stage बटन दबाएं');
+      toast('गेस्ट जुड़ गए! Stage पर लाएं दबाएं');
     }
     await vr.play().catch(()=>{});
     if(call.peerConnection)monitorIce(call.peerConnection);
@@ -479,28 +486,40 @@ function attachRemoteStream(call){
     $('greenRoomCard').classList.add('hidden');
     setNet('warn','● Guest Left');
   });
+  call.on('error',err=>{
+    toast('कॉल त्रुटि: '+((err&&err.message)||'retry'));
+  });
 }
 
 $('createRoomBtn').onclick=async()=>{
-  if(!localStream)await startCam();
+  if(!localStream){const ok=await startCam();if(!ok)return;}
   setNet('warn','● Creating...');
-  await initPeerInstance();
-  peer.on('open',id=>{
-    const url=location.origin+location.pathname+'?room='+encodeURIComponent(id);
+  const roomId='bp-'+Math.random().toString(36).slice(2,8);
+  await createDirectPeer(roomId);
+  const onReady=id=>{
+    const base=location.origin+location.pathname.replace(/index\.html$/,'');
+    const url=base+'?room='+encodeURIComponent(id);
     $('inviteUrl').value=url;
     setNet('ok','● Waiting Guest');
     toast('Invite लिंक तैयार है!');
-  });
+  };
+  if(peer.open&&peer.id)onReady(peer.id);
+  else peer.on('open',onReady);
+
   peer.on('connection',conn=>{
     activeConn=conn;
     showHostGuestBar($('gName').value,'🟡 गेस्ट जुड़ रहे हैं...');
     conn.on('data',d=>{
-      if(d&&d.name){$('gName').value=d.name;showHostGuestBar(d.name,guestConnected?(guestOnStage?'🔴 On Stage (LIVE)':'🟢 Backstage में तैयार'):'🟡 गेस्ट जुड़ रहे हैं...');}
+      if(d&&d.name){
+        $('gName').value=d.name;
+        showHostGuestBar(d.name,guestConnected?(guestOnStage?'🔴 On Stage (LIVE)':'🟢 Backstage में तैयार'):'🟡 गेस्ट जुड़ रहे हैं...');
+      }
       if(d&&d.layout)setLayout(d.layout,true);
     });
     conn.on('open',()=>{try{conn.send({layout});}catch(e){}});
   });
-  peer.on('call',call=>{
+  peer.on('call',async call=>{
+    if(!localStream)await startCam();
     showHostGuestBar($('gName').value,'🟡 वीडियो कनेक्ट हो रहा है...');
     call.answer(localStream,{sdpTransform:boostIceBandwidth});
     attachRemoteStream(call);
@@ -532,21 +551,26 @@ $('hangupBtn').onclick=()=>{
 };
 
 $('guestJoinBtn').onclick=async()=>{
-  if(!localStream)await startCam();
+  $('guestHint').textContent='1/3 कैमरा चालू कर रहे हैं...';
+  if(!localStream){const ok=await startCam();if(!ok)return;}
+  $('guestHint').textContent='2/3 सर्वर से जुड़ रहे हैं...';
   setNet('warn','● Connecting');
-  await initPeerInstance();
-  peer.on('open',()=>{
-    const conn=peer.connect(roomFromUrl);activeConn=conn;
+  await createDirectPeer(null);
+  const doCall=()=>{
+    $('guestHint').textContent='3/3 होस्ट को कॉल भेज रहे हैं...';
+    const conn=peer.connect(roomFromUrl,{reliable:true});activeConn=conn;
     conn.on('open',()=>{
-      conn.send({name:$('guestNameInp').value||'विशेष अतिथि'});
-      toast('स्टूडियो से जुड़ रहे हैं...');
+      conn.send({name:$('guestNameInp').value.trim()||'विशेष अतिथि'});
     });
     conn.on('data',d=>{
       if(d&&d.layout)setLayout(d.layout,true);
     });
     const call=peer.call(roomFromUrl,localStream,{sdpTransform:boostIceBandwidth});
-    attachRemoteStream(call);
-  });
+    if(call)attachRemoteStream(call);
+    else $('guestHint').textContent='❌ कॉल नहीं बन सकी, दोबारा दबाएं';
+  };
+  if(peer.open)doCall();
+  else peer.on('open',doCall);
 };
 const rRect=(c,x,y,w,h,r)=>{
   c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);
@@ -784,4 +808,3 @@ renderFrameOnce();
 </script>
 </body>
 </html>
-
