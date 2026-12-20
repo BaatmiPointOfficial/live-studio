@@ -81,7 +81,7 @@ video,audio,input[type=file]{position:fixed;width:1px;height:1px;opacity:0;point
 </style>
 </head>
 <body>
-<div class="gbox" id="gBox">
+ <div class="gbox" id="gBox">
   <div class="bicon" style="width:50px;height:50px;font-size:1.5rem;margin:0 auto 14px">🎙️</div>
   <h2 style="color:var(--navy);margin-bottom:6px;font-size:1.3rem">Live Studio Pro</h2>
   <p style="font-size:.85rem;color:var(--mut);margin-bottom:18px">लाइव शो में जुड़ने के लिए अपना नाम व पद लिखें</p>
@@ -537,6 +537,7 @@ document.getElementById('gJoinBtn').onclick=async()=>{
   peer.on('open',()=>{
     activeConn=peer.connect(room);
     activeConn.on('open',()=>activeConn.send({name}));
+    activeConn.on('data',d=>{if(d.layout)layout=d.layout;});
     activeConn.on('close',()=>endGuestSession('होस्ट ने लाइव शो समाप्त कर दिया है।'));
     activeCall=peer.call(room,locStream,{sdpTransform:boostHD});
     monitorIce(activeCall.peerConnection);
@@ -587,7 +588,7 @@ document.getElementById('micBtn').onclick=()=>{
     :'<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>';
 };
 
-function setLayout(l){layout=l;document.querySelectorAll('[data-l]').forEach(b=>b.classList.toggle('active',b.dataset.l===l));}
+function setLayout(l){layout=l;document.querySelectorAll('[data-l]').forEach(b=>b.classList.toggle('active',b.dataset.l===l));if(!isGuest&&activeConn&&activeConn.open)try{activeConn.send({layout:l});}catch(e){}}
 document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>setLayout(b.dataset.l));
 
 const tog=(id,fn)=>document.getElementById(id).onclick=e=>{const v=fn();e.target.classList.toggle('grn',v);e.target.textContent=e.target.textContent.split(':')[0]+': '+(v?'ON':'OFF');};
@@ -673,7 +674,7 @@ function drawVid(c,v,x,y,w,h,mir,col,rad=14,ph='Cam ऑन दबाएं',lw=4
 function drawOverlayMedia(c,W,H){
   if(!showMedia||!overlayImg)return;
   const isR=H>W;
-    const maxW=isR?340:380,maxH=isR?230:240;
+  const maxW=isR?340:380,maxH=isR?230:240;
   const sc=Math.min(maxW/overlayImg.width,maxH/overlayImg.height);
   const dw=overlayImg.width*sc,dh=overlayImg.height*sc;
   const dx=(W-dw)/2;
@@ -929,3 +930,4 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch
 </script>
 </body>
 </html>
+ 
