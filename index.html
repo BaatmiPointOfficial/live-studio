@@ -542,7 +542,13 @@ document.getElementById('gJoinBtn').onclick=async()=>{
     monitorIce(activeCall.peerConnection);
     if(typeof attachCallResilience==='function')attachCallResilience(activeCall);
     activeCall.on('stream',s=>{
-      remStream=s;vRem.srcObject=s;vRem.muted=false;vRem.volume=1;vRem.play().catch(()=>{});
+      remStream=s;vRem.srcObject=s;vRem.muted=true;vRem.play().catch(()=>{});
+      try{
+        const hAc=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
+        if(hAc.state==='suspended')hAc.resume();
+        const hGain=hAc.createGain();hGain.gain.value=2.0;
+        hAc.createMediaStreamSource(s).connect(hGain).connect(hAc.destination);
+      }catch(e){vRem.muted=false;vRem.volume=1;}
       document.getElementById('gBox').style.display='none';
       document.getElementById('appShell').style.display='flex';
       document.getElementById('camBtn').style.display='none';
@@ -666,17 +672,18 @@ function drawVid(c,v,x,y,w,h,mir,col,rad=14,ph='Cam ऑन दबाएं',lw=4
 
 function drawOverlayMedia(c,W,H){
   if(!showMedia||!overlayImg)return;
-  const top=68,bot=sTick?H-128:H-76;
-  const maxW=W-72,maxH=bot-top;
+  const isR=H>W;
+  const maxW=isR?360:420,maxH=isR?250:280;
   const sc=Math.min(maxW/overlayImg.width,maxH/overlayImg.height);
   const dw=overlayImg.width*sc,dh=overlayImg.height*sc;
-  const dx=(W-dw)/2,dy=top+(maxH-dh)/2;
+  const dx=isR?(W-dw)/2:(W-dw-28);
+  const dy=isR?(H-dh)/2:78;
   c.save();
-  c.fillStyle='rgba(6,11,25,0.78)';
-  c.fillRect(0,top-4,W,maxH+8);
+  rRect(c,dx-6,dy-6,dw+12,dh+12,12);
+  c.fillStyle='rgba(15,23,42,0.88)';c.fill();
+  c.strokeStyle='#ffffff';c.lineWidth=3;c.stroke();
+  rRect(c,dx,dy,dw,dh,8);c.clip();
   c.drawImage(overlayImg,dx,dy,dw,dh);
-  c.strokeStyle='#ffffff';c.lineWidth=3;
-  c.strokeRect(dx,dy,dw,dh);
   c.restore();
 }
 
@@ -922,4 +929,3 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch
 </script>
 </body>
 </html>
-
