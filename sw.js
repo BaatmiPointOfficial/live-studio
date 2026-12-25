@@ -1,7 +1,8 @@
-const CACHE_NAME = 'studio-pro-v9';
+const CACHE_NAME = 'studio-pro-v10';
 
 const ASSETS = [
   './',
+  './landing.html',
   './index.html',
   './about.html',
   './privacy.html',
@@ -18,7 +19,7 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
 
-// एक्टिवेट: पुराने कैश (जैसे studio-pro-v8) साफ़ करें
+// एक्टिवेट: पुराने कैश (जैसे studio-pro-v9) साफ़ करें
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
