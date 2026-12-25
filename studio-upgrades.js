@@ -5,14 +5,27 @@ function getStudioIceServers() {
   return [
     { urls: 'stun:stun.l.google.com:19302' },
     { urls: 'stun:stun1.l.google.com:19302' },
+    { urls: 'stun:stun2.l.google.com:19302' },
 
-    // 👇 नीचे Metered से मिला अपना iceServers वाला हिस्सा पेस्ट करें
+    // 👇 TURN सर्वर जोड़ने के लिए नीचे अपना Cloudflare Realtime TURN या Metered TURN कॉन्फ़िगरेशन पेस्ट करें।
     // (हर ऑब्जेक्ट के बीच कॉमा ',' लगाना न भूलें)
     /*
+    // उदाहरण 1: Cloudflare Realtime TURN
     {
-      urls: "turn:...",
-      username: "13f6aaaeece79486f845d061",
-      credential: "MCQsWHdLDYY+v1gG"
+      urls: [
+        'turn:turn.cloudflare.com:3478?transport=udp',
+        'turn:turn.cloudflare.com:3478?transport=tcp',
+        'turns:turn.cloudflare.com:5349?transport=tcp'
+      ],
+      username: '<YOUR_CLOUDFLARE_TURN_USERNAME>',
+      credential: '<YOUR_CLOUDFLARE_TURN_CREDENTIAL>'
+    },
+
+    // उदाहरण 2: Metered TURN
+    {
+      urls: 'turn:<YOUR_METERED_HOST>:80',
+      username: '<YOUR_METERED_USERNAME>',
+      credential: '<YOUR_METERED_CREDENTIAL>'
     },
     */
   ];
@@ -22,33 +35,49 @@ function getStudioIceServers() {
 let spRetryCount = 0;
 
 function initStudioPeer(customPeerId, onStatus) {
-  const notify = (msg) => {
-    if (typeof onStatus === 'function') onStatus(msg);
-    else console.log('[ICE]', msg);
+  spRetryCount = 0;
+  let retryTimer = null;
+
+  const notify = (msg, level = 'info') => {
+    if (typeof onStatus === 'function') onStatus(msg, level);
+    else console.log('[PEER]', msg);
   };
 
-  const peer = new Peer(customPeerId, {
+  const opts = {
     debug: 1,
     config: {
       iceServers: getStudioIceServers(),
       iceTransportPolicy: 'all',
       sdpSemantics: 'unified-plan'
     }
-  });
+  };
+
+  const peer = customPeerId ? new Peer(customPeerId, opts) : new Peer(opts);
 
   peer.on('open', () => {
     spRetryCount = 0;
-    notify('Ready (STUN/TURN Active)');
+    if (retryTimer) {
+      clearTimeout(retryTimer);
+      retryTimer = null;
+    }
+    notify('Ready (STUN/TURN Active)', 'ready');
   });
 
   peer.on('disconnected', () => {
-    notify('Reconnecting...');
+    if (peer.destroyed) return;
     if (spRetryCount < 5) {
       const delay = Math.min(1000 * Math.pow(2, spRetryCount), 15000);
       spRetryCount++;
-      setTimeout(() => {
-        if (!peer.destroyed) peer.reconnect();
+      notify(`Reconnecting (${spRetryCount}/5)...`, 'reconnecting');
+      if (retryTimer) clearTimeout(retryTimer);
+      retryTimer = setTimeout(() => {
+        retryTimer = null;
+        if (!peer.destroyed && peer.disconnected) {
+          try { peer.reconnect(); } catch (e) {}
+        }
       }, delay);
+    } else {
+      notify('Reconnect failed', 'failed');
     }
   });
 
@@ -59,23 +88,46 @@ function initStudioPeer(customPeerId, onStatus) {
 function attachCallResilience(call, onStatus, onReconnectNeeded) {
   const pc = call && call.peerConnection;
   if (!pc) return;
-  const notify = (msg) => {
-    if (typeof onStatus === 'function') onStatus(msg);
+  if (pc._spResilienceAttached) return;
+  pc._spResilienceAttached = true;
+
+  let restartTimer = null;
+  let lastFailedTs = 0;
+
+  const notify = (msg, state) => {
+    if (typeof onStatus === 'function') onStatus(msg, state);
     else console.log('[ICE]', msg);
   };
 
   pc.oniceconnectionstatechange = () => {
     const state = pc.iceConnectionState;
-    notify('ICE: ' + state);
+    notify('ICE: ' + state, state);
+
+    if (restartTimer && state !== 'disconnected') {
+      clearTimeout(restartTimer);
+      restartTimer = null;
+    }
 
     if (state === 'disconnected') {
-      setTimeout(() => {
+      if (restartTimer) clearTimeout(restartTimer);
+      restartTimer = setTimeout(() => {
+        restartTimer = null;
         if (pc.iceConnectionState === 'disconnected' && typeof pc.restartIce === 'function') {
-          pc.restartIce();
+          try {
+            pc.restartIce();
+            notify('ICE Restarting...', 'restarting');
+          } catch (e) {}
         }
       }, 3000);
-    } else if (state === 'failed' && typeof onReconnectNeeded === 'function') {
-      onReconnectNeeded();
+    } else if (state === 'failed') {
+      const now = Date.now();
+      if (now - lastFailedTs < 4000) return;
+      lastFailedTs = now;
+      if (typeof onReconnectNeeded === 'function') {
+        onReconnectNeeded(pc);
+      } else if (typeof pc.restartIce === 'function') {
+        try { pc.restartIce(); } catch (e) {}
+      }
     }
   };
 }
@@ -86,6 +138,9 @@ const SP_STORE_NAME = 'chunks';
 
 function openRecoveryDB() {
   return new Promise((resolve, reject) => {
+    if (!('indexedDB' in window)) {
+      return reject(new Error('IndexedDB is not supported'));
+    }
     const req = indexedDB.open(SP_DB_NAME, 1);
     req.onupgradeneeded = (e) => {
       const db = e.target.result;
@@ -120,6 +175,54 @@ async function getPendingRecoverySessions() {
   return [...new Set(all.map((item) => item.sessionKey))];
 }
 
+async function getRecoverySessionDetails() {
+  const db = await openRecoveryDB();
+  const all = await new Promise((resolve, reject) => {
+    const tx = db.transaction(SP_STORE_NAME, 'readonly');
+    const req = tx.objectStore(SP_STORE_NAME).getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => reject(req.error);
+  });
+
+  const map = new Map();
+  for (const item of all) {
+    const existing = map.get(item.sessionKey) || {
+      sessionKey: item.sessionKey,
+      mimeType: item.mimeType || 'video/webm',
+      chunkCount: 0,
+      totalBytes: 0,
+      firstTs: item.ts || Date.now(),
+      lastTs: item.ts || Date.now()
+    };
+    existing.chunkCount += 1;
+    existing.totalBytes += item.blob ? item.blob.size : 0;
+    existing.firstTs = Math.min(existing.firstTs, item.ts || existing.firstTs);
+    existing.lastTs = Math.max(existing.lastTs, item.ts || existing.lastTs);
+    map.set(item.sessionKey, existing);
+  }
+  return [...map.values()].sort((a, b) => b.lastTs - a.lastTs);
+}
+
+async function clearRecoverySession(sessionKey) {
+  const db = await openRecoveryDB();
+  const chunks = await new Promise((resolve, reject) => {
+    const tx = db.transaction(SP_STORE_NAME, 'readonly');
+    const req = tx.objectStore(SP_STORE_NAME).index('sessionKey').getAll(sessionKey);
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => reject(req.error);
+  });
+  if (!chunks.length) return false;
+
+  await new Promise((resolve, reject) => {
+    const delTx = db.transaction(SP_STORE_NAME, 'readwrite');
+    const store = delTx.objectStore(SP_STORE_NAME);
+    chunks.forEach((c) => store.delete(c.id));
+    delTx.oncomplete = () => resolve();
+    delTx.onerror = () => reject(delTx.error);
+  });
+  return true;
+}
+
 async function exportAndClearSession(sessionKey, filename) {
   const db = await openRecoveryDB();
   const chunks = await new Promise((resolve, reject) => {
@@ -130,6 +233,7 @@ async function exportAndClearSession(sessionKey, filename) {
   });
 
   if (!chunks.length) return false;
+  chunks.sort((a, b) => a.id - b.id);
   const mimeType = chunks[0].mimeType || 'video/webm';
   const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
   const finalBlob = new Blob(chunks.map((c) => c.blob), { type: mimeType });
@@ -141,13 +245,12 @@ async function exportAndClearSession(sessionKey, filename) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 
-  const delTx = db.transaction(SP_STORE_NAME, 'readwrite');
-  const store = delTx.objectStore(SP_STORE_NAME);
-  chunks.forEach((c) => store.delete(c.id));
+  await clearRecoverySession(sessionKey);
   return true;
 }
 
 function getBestMimeType() {
+  if (!window.MediaRecorder || typeof MediaRecorder.isTypeSupported !== 'function') return '';
   const types = [
     'video/mp4;codecs=avc1,mp4a.40.2',
     'video/mp4',
@@ -155,28 +258,47 @@ function getBestMimeType() {
     'video/webm;codecs=vp8,opus',
     'video/webm'
   ];
-  return types.find((t) => MediaRecorder.isTypeSupported(t)) || 'video/webm';
+  return types.find((t) => MediaRecorder.isTypeSupported(t)) || '';
 }
 
-function startCrashSafeRecording(stream, label = '16x9') {
+function startCrashSafeRecording(stream, label = '16x9', options = {}) {
   const mimeType = getBestMimeType();
   const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
   const sessionKey = `${label}_${Date.now()}`;
-  const recorder = new MediaRecorder(stream, {
-    mimeType,
-    videoBitsPerSecond: 3000000 // 3 Mbps HD शार्पनेस
-  });
+  const recOpts = {
+    videoBitsPerSecond: options.videoBitsPerSecond || 3000000,
+    audioBitsPerSecond: options.audioBitsPerSecond || 96000
+  };
+  if (mimeType) recOpts.mimeType = mimeType;
 
-  recorder.ondataavailable = async (e) => {
+  const recorder = new MediaRecorder(stream, recOpts);
+  let writeChain = Promise.resolve();
+  let writeFailed = false;
+
+  recorder.ondataavailable = (e) => {
     if (e.data && e.data.size > 0) {
-      await saveChunkToDB(sessionKey, mimeType, e.data);
+      writeChain = writeChain
+        .then(() => saveChunkToDB(sessionKey, mimeType || 'video/webm', e.data))
+        .catch((err) => {
+          writeFailed = true;
+          if (typeof options.onError === 'function') options.onError(err);
+        });
     }
   };
 
   recorder.onstop = async () => {
-    await exportAndClearSession(sessionKey, `live-studio-${label}-${Date.now()}.${ext}`);
+    try {
+      await writeChain;
+      const outName = typeof options.filename === 'function'
+        ? options.filename(ext)
+        : (options.filename || `live-studio-${label}-${Date.now()}.${ext}`);
+      const ok = await exportAndClearSession(sessionKey, outName);
+      if (typeof options.onSaved === 'function') options.onSaved(ok, outName, writeFailed);
+    } catch (err) {
+      if (typeof options.onError === 'function') options.onError(err);
+    }
   };
 
-  recorder.start(5000); // हर 5 सेकंड में IndexedDB में सेव
+  recorder.start(options.timeslice || 5000); // हर 5 सेकंड में IndexedDB में सेव
   return { recorder, sessionKey, ext };
 }
