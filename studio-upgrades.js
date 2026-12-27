@@ -299,6 +299,53 @@ function startCrashSafeRecording(stream, label = '16x9', options = {}) {
     }
   };
 
-  recorder.start(options.timeslice || 5000); // हर 5 सेकंड में IndexedDB में सेव
+  // Auto-save chunks to IndexedDB every 5 seconds
+  recorder.start(options.timeslice || 5000);
+
+  // Visibility change event to detect whether the tab is hidden
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      // Try to resume tracks if the tab is visible again
+      const audioTracks = stream.getAudioTracks();
+      const videoTracks = stream.getVideoTracks();
+      if (audioTracks.length > 0 && audioTracks[0].muted) {
+        audioTracks[0].enabled = true; // Unmute audio
+      }
+      if (videoTracks.length > 0 && videoTracks[0].readyState === 'ended') {
+        videoTracks[0].enabled = true; // Restart video
+      }
+    }
+  });
+
+  // Event listeners for track ending
+  stream.getAudioTracks().forEach(track => {
+    track.addEventListener('ended', () => {
+      track.enabled = true; // Try to restart audio track
+    });
+  });
+  stream.getVideoTracks().forEach(track => {
+    track.addEventListener('ended', () => {
+      track.enabled = true; // Try to restart video track
+    });
+  });
+
+  // Warn user if recording was interrupted
+  recorder.onpause = () => {
+    const warningBanner = document.createElement('div');
+    warningBanner.textContent = 'रिकॉर्डिंग रुक गई थी, जाँच लें।';
+    warningBanner.style.position = 'fixed';
+    warningBanner.style.top = '0';
+    warningBanner.style.left = '50%';
+    warningBanner.style.transform = 'translateX(-50%)';
+    warningBanner.style.backgroundColor = 'red';
+    warningBanner.style.color = 'white';
+    warningBanner.style.padding = '10px';
+    warningBanner.style.zIndex = '1000';
+    document.body.appendChild(warningBanner);
+    setTimeout(() => {
+      warningBanner.remove();
+    }, 5000); // Remove warning after 5 seconds
+  };
+
   return { recorder, sessionKey, ext };
 }
