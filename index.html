@@ -849,6 +849,7 @@ function drawCanvas(cv,isR){
   const hN=$('hName').value,hR=$('hRole').value,gN=$('gName').value,gR=$('gRole').value;
   const botOff=sTick?58:18;
 
+  if(window.renderClassicNewsLayout && window.renderClassicNewsLayout(c, vH, vG)) return;
   if(layout==='solo'||!showG){
     drawCover(c,vH,0,0,W,H,hMir);
     drawNameTag(c,hN,hR,18,H-botOff-54,t);
@@ -1322,6 +1323,8 @@ renderFrameOnce();
 checkPendingRecoveries();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
+
+<script src="./classic-news-layout.js"></script>
 </body>
 </html>
 
