@@ -353,14 +353,6 @@ const openTab=name=>{
 };
 document.querySelectorAll('.tab').forEach(el=>el.onclick=()=>openTab(el.dataset.tab));
 $('inviteQuickBtn').onclick=()=>openTab('guest');
-  if (typeof roomFromUrl === 'undefined' || !roomFromUrl) {
-    const gj = $('guestJoinCard');
-    if (gj) gj.classList.add('hidden');
-  }
-  if (typeof roomFromUrl !== 'undefined' && roomFromUrl) {
-    document.querySelectorAll('nav, .tabs, #bottomNav, .bottom-nav').forEach(el => el.style.display = 'none');
-    document.querySelectorAll('[data-tab="layout"], [data-tab="audio"], [data-tab="brand"], [data-tab="pro"]').forEach(el => el.style.display = 'none');
-  }
 
 const setLayout=(l,fromRemote=false)=>{
   layout=l;
@@ -395,6 +387,7 @@ $('viewModeBtn').onclick=()=>{reelsPreview=!reelsPreview;syncPreviewVisibility()
 if(isGuestMode){
   $('hostGuestCard').classList.add('hidden');
   $('guestJoinCard').classList.remove('hidden');
+  document.querySelectorAll('nav, .tabs, #bottomNav, .bottom-nav, [data-tab="layout"], [data-tab="audio"], [data-tab="brand"], [data-tab="pro"]').forEach(el => el.style.display = 'none');
   $('recBtn').classList.add('hidden');
   $('recModeBar').classList.add('hidden');
   const mb=$('modeBothWrap')||document.querySelector('.mode-both-wrap');
