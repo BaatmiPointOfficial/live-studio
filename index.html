@@ -394,6 +394,16 @@ if(isGuestMode){
   if(mb)mb.classList.add('hidden');
   $('recoveryCard').classList.add('hidden');
   openTab('guest');
+  if (typeof roomFromUrl !== 'undefined' && roomFromUrl) {
+    document.querySelectorAll('.bottom-tabs, #tab-layout, #tab-audio, #tab-brand, #tab-pro').forEach(el => {
+      el.style.display = 'none';
+    });
+    const gj = $('guestJoinCard');
+    if (gj) {
+      gj.classList.remove('hidden');
+      gj.style.display = 'block';
+    }
+  }
   $('guestHint').textContent='Room ID: '+roomFromUrl+' — नाम लिखकर जुड़ें';
 }
 
@@ -850,7 +860,7 @@ function drawCanvas(cv,isR){
   const hN=$('hName').value,hR=$('hRole').value,gN=$('gName').value,gR=$('gRole').value;
   const botOff=sTick?58:18;
 
-  if(window.renderClassicNewsLayout && window.renderClassicNewsLayout(c, vH, vG)) return;
+  if(window.renderClassicNewsLayout && window.renderClassicNewsLayout(c, vH, vG, W, H)) return;
   if(layout==='solo'||!showG){
     drawCover(c,vH,0,0,W,H,hMir);
     drawNameTag(c,hN,hR,18,H-botOff-54,t);
@@ -1325,7 +1335,7 @@ checkPendingRecoveries();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
 
-<script src="./classic-news-layout.js?v=5"></script>
+<script src="./classic-news-layout.js?v=6"></script>
 </body>
 </html>
 
