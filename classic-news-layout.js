@@ -24,8 +24,7 @@
   const frameImages = {};
   THEMES.forEach((t) => {
     const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.src = t.src;
+        img.src = t.src;
     frameImages[t.id] = img;
   });
 
