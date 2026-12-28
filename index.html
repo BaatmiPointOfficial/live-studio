@@ -353,6 +353,10 @@ const openTab=name=>{
 };
 document.querySelectorAll('.tab').forEach(el=>el.onclick=()=>openTab(el.dataset.tab));
 $('inviteQuickBtn').onclick=()=>openTab('guest');
+  if (typeof roomFromUrl !== 'undefined' && roomFromUrl) {
+    document.querySelectorAll('nav, .tabs, #bottomNav, .bottom-nav').forEach(el => el.style.display = 'none');
+    document.querySelectorAll('[data-tab="layout"], [data-tab="audio"], [data-tab="brand"], [data-tab="pro"]').forEach(el => el.style.display = 'none');
+  }
 
 const setLayout=(l,fromRemote=false)=>{
   layout=l;
@@ -1324,7 +1328,7 @@ checkPendingRecoveries();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
 
-<script src="./classic-news-layout.js?v=4"></script>
+<script src="./classic-news-layout.js?v=5"></script>
 </body>
 </html>
 
