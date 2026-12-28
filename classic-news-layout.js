@@ -61,7 +61,9 @@
     ctx.fillText(text, x, y, maxWidth);
   }
 
-  window.renderClassicNewsLayout = function (ctx, hostVideoEl, guestVideoEl) {
+  window.renderClassicNewsLayout = function (ctx, hostVideoEl, guestVideoEl, W, H) {
+    W = W || (ctx && ctx.canvas ? ctx.canvas.width : 1280);
+    H = H || (ctx && ctx.canvas ? ctx.canvas.height : 720);
     if (!CLASSIC_NEWS_STATE.enabled) return false;
     const fontFamily = '"Mukta", "Noto Sans Devanagari", sans-serif';
     ctx.save();
@@ -72,11 +74,11 @@
 
     const activeFrame = frameImages[CLASSIC_NEWS_STATE.theme];
     if (activeFrame && activeFrame.complete && activeFrame.naturalWidth > 0) {
-      ctx.drawImage(activeFrame, 0, 0, 1280, 720);
+      ctx.drawImage(activeFrame, 0, 0, W, H);
     }
 
-    const isClassic = CLASSIC_NEWS_STATE.theme === 'blue' || CLASSIC_NEWS_STATE.theme === 'red';
-    ctx.fillStyle = CLASSIC_NEWS_STATE.theme === 'red' ? '#7f1d1d' : '#0f172a';
+    const isClassic = CLASSIC_NEWS_STATE.theme === 'blue' || (CLASSIC_NEWS_STATE.theme === 'red' || CLASSIC_NEWS_STATE.theme === 'newsred');
+    ctx.fillStyle = (CLASSIC_NEWS_STATE.theme === 'red' || CLASSIC_NEWS_STATE.theme === 'newsred') ? '#7f1d1d' : '#0f172a';
     ctx.fillRect(44, 436, 280, 42);
     ctx.fillRect(674, 436, 280, 42);
 
