@@ -125,14 +125,20 @@
     const openBtn = document.createElement('button');
     openBtn.id = 'classic-news-open-btn';
     openBtn.type = 'button';
-    openBtn.textContent = '📺 Classic News फ़्रेम';
+    openBtn.className = 'chip';
+    openBtn.textContent = '📺 Classic News फ़्रेम & टेक्स्ट ›';
     openBtn.style.cssText = `
-      position: fixed; right: 12px; bottom: 72px; z-index: 9998;
-      padding: 8px 14px; border-radius: 999px; border: 1px solid #334155;
-      background: #0f172a; color: #f8fafc; font-weight: 700; font-size: 12px;
-      box-shadow: 0 6px 16px rgba(0,0,0,0.35); cursor: pointer;
+      width: 100%; margin-top: 8px; padding: 10px 12px;
+      border-radius: 10px; border: 1px solid #0284c7;
+      background: #0f172a; color: #f8fafc; font-weight: 700; font-size: 13px;
+      cursor: pointer; display: block; text-align: center;
     `;
-    document.body.appendChild(openBtn);
+    const guestBtn = document.querySelector('button[data-layout="guest"]');
+    if (guestBtn && guestBtn.parentElement) {
+      guestBtn.parentElement.parentElement.appendChild(openBtn);
+    } else {
+      document.body.appendChild(openBtn);
+    }
 
     const page = document.createElement('div');
     page.id = 'classic-news-page';
