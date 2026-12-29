@@ -7,7 +7,9 @@
     { id: 'neon', label: 'नियॉन ब्लू', src: './assets/3-neon-blue.png', color: '#0e7490' },
     { id: 'white', label: 'मिनिमल व्हाइट', src: './assets/4-minimal-white.png', color: '#334155' },
     { id: 'emerald', label: 'एमराल्ड ग्रीन', src: './assets/5-emerald.png', color: '#065f46' },
-    { id: 'corners', label: 'ब्लैक कॉर्नर्स', src: './assets/6-black-corners.png', color: '#18181b' }
+    { id: 'corners', label: 'ब्लैक कॉर्नर्स', src: './assets/6-black-corners.png', color: '#18181b' },
+    { id: 'navy', label: 'क्लासिक नेवी', src: './assets/7-classic-navy.png', color: '#1e3a8a' },
+    { id: 'maroon', label: 'क्लासिक मैरून', src: './assets/8-classic-maroon.png', color: '#7f1d1d' }
   ];
 
   const CLASSIC_NEWS_STATE = {
