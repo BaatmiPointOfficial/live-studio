@@ -164,7 +164,7 @@
         <button type="button" id="cn-back-btn" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer;">← वापस</button>
         <strong style="font-size:15px;">Classic News Studio</strong>
         <label style="cursor:pointer;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;">
-          <input type="checkbox" id="cn-toggle" /> चालू
+          <input type="checkbox" id="cn-toggle" ${CLASSIC_NEWS_STATE.enabled ? "checked" : ""} /> चालू
         </label>
       </div>
 
@@ -236,21 +236,3 @@
     injectFullPageUI();
   }
 })();
-
-
-
-
-// Exact #cn-toggle listener for Classic News
-document.addEventListener('change', function (e) {
-    if (e.target && e.target.id === 'cn-toggle') {
-        CLASSIC_NEWS_STATE.enabled = e.target.checked;
-        if (window.ClassicNewsLayout && window.ClassicNewsLayout.setEnabled) {
-            window.ClassicNewsLayout.setEnabled(e.target.checked);
-        }
-    }
-});
-document.addEventListener('click', function (e) {
-    if (e.target && e.target.id === 'cn-toggle') {
-        CLASSIC_NEWS_STATE.enabled = e.target.checked;
-    }
-});
