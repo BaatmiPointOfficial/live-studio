@@ -63,11 +63,7 @@
   }
 
   window.renderClassicNewsLayout = function (ctx, hostVideoEl, guestVideoEl, W, H) {
-    if (new URLSearchParams(window.location.search).has('room')) {
-        const tmp = hostVideoEl;
-        hostVideoEl = guestVideoEl;
-        guestVideoEl = tmp;
-    }
+
     W = W || (ctx && ctx.canvas ? ctx.canvas.width : 1280);
     H = H || (ctx && ctx.canvas ? ctx.canvas.height : 720);
     if (!CLASSIC_NEWS_STATE.enabled) return false;
@@ -242,12 +238,15 @@
 })();
 
 
-// Reliable global toggle listener for Classic News checkbox
+
+// Clean toggle listener for Classic News checkbox
 document.addEventListener('change', function (e) {
     const el = e.target;
     if (el && el.type === 'checkbox') {
-        const label = el.closest('label');
-        if (label && label.textContent && label.textContent.includes('चालू')) {
+        const txt = (el.closest('label') && el.closest('label').textContent) || '';
+        const box = el.closest('div');
+        const boxTxt = (box && box.textContent) || '';
+        if (txt.includes('चालू') || boxTxt.includes('Classic News Studio')) {
             CLASSIC_NEWS_STATE.enabled = el.checked;
         }
     }
