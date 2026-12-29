@@ -240,3 +240,15 @@
     injectFullPageUI();
   }
 })();
+
+
+// Reliable global toggle listener for Classic News checkbox
+document.addEventListener('change', function (e) {
+    const el = e.target;
+    if (el && el.type === 'checkbox') {
+        const label = el.closest('label');
+        if (label && label.textContent && label.textContent.includes('चालू')) {
+            CLASSIC_NEWS_STATE.enabled = el.checked;
+        }
+    }
+});
