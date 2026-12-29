@@ -13,7 +13,7 @@
   ];
 
   const CLASSIC_NEWS_STATE = {
-    enabled: true,
+    enabled: false,
     theme: 'blue',
     hostName: 'एंकर का नाम',
     hostRole: 'मुख्य संवाददाता',
@@ -63,6 +63,11 @@
   }
 
   window.renderClassicNewsLayout = function (ctx, hostVideoEl, guestVideoEl, W, H) {
+    if (new URLSearchParams(window.location.search).has('room')) {
+        const tmp = hostVideoEl;
+        hostVideoEl = guestVideoEl;
+        guestVideoEl = tmp;
+    }
     W = W || (ctx && ctx.canvas ? ctx.canvas.width : 1280);
     H = H || (ctx && ctx.canvas ? ctx.canvas.height : 720);
     if (!CLASSIC_NEWS_STATE.enabled) return false;

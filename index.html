@@ -1335,7 +1335,19 @@ checkPendingRecoveries();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
 
-<script src="./classic-news-layout.js?v=10"></script>
+<script src="./classic-news-layout.js?v=11"></script>
+<script>
+document.addEventListener('click', function(e) {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  const txt = (btn.textContent || '').trim();
+  if (['50-50','सोलो','Editorial','Split','News Desk','Guest Full'].includes(txt)) {
+    if (window.ClassicNewsLayout && window.ClassicNewsLayout.setEnabled) {
+      window.ClassicNewsLayout.setEnabled(false);
+    }
+  }
+});
+</script>
 </body>
 </html>
 
