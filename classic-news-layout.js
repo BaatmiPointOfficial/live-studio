@@ -13,7 +13,7 @@
   ];
 
   const CLASSIC_NEWS_STATE = {
-    enabled: false,
+    enabled: true,
     theme: 'blue',
     hostName: 'एंकर का नाम',
     hostRole: 'मुख्य संवाददाता',
