@@ -860,7 +860,6 @@ function drawCanvas(cv,isR){
   const hN=$('hName').value,hR=$('hRole').value,gN=$('gName').value,gR=$('gRole').value;
   const botOff=sTick?58:18;
 
-  if(new URLSearchParams(window.location.search).has('room')){ const _t=vH; vH=vG; vG=_t; }
   if(window.renderClassicNewsLayout && window.renderClassicNewsLayout(c, vH, vG, W, H)) return;
   if(layout==='solo'||!showG){
     drawCover(c,vH,0,0,W,H,hMir);
@@ -1336,7 +1335,7 @@ checkPendingRecoveries();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
 
-<script src="./classic-news-layout.js?v=13"></script>
+<script src="./classic-news-layout.js?v=14"></script>
 <script>
 document.addEventListener('click', function(e) {
   const btn = e.target.closest('button');
