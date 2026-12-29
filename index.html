@@ -855,7 +855,7 @@ function drawOverlayMedia(c,W,H,isR){
 function drawCanvas(cv,isR){
   const c=cv.getContext('2d'),W=cv.width,H=cv.height,t=THEMES[theme]||THEMES.news;
   c.fillStyle=t.bg;c.fillRect(0,0,W,H);
-  const vH=$('vLocal'),vG=$('vRemote');
+  const vH=isGuestMode?$('vRemote'):$('vLocal'),vG=isGuestMode?$('vLocal'):$('vRemote');
   const hMir=facing==='user',showG=guestConnected&&(isGuestMode||guestOnStage);
   const hN=$('hName').value,hR=$('hRole').value,gN=$('gName').value,gR=$('gRole').value;
   const botOff=sTick?58:18;
@@ -1335,7 +1335,7 @@ checkPendingRecoveries();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
 
-<script src="./classic-news-layout.js?v=16"></script>
+<script src="./classic-news-layout.js?v=17"></script>
 <script>
 document.addEventListener('click', function(e) {
   const btn = e.target.closest('button');
