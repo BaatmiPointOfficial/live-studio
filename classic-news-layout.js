@@ -239,15 +239,18 @@
 
 
 
-// Clean toggle listener for Classic News checkbox
+
+// Exact #cn-toggle listener for Classic News
 document.addEventListener('change', function (e) {
-    const el = e.target;
-    if (el && el.type === 'checkbox') {
-        const txt = (el.closest('label') && el.closest('label').textContent) || '';
-        const box = el.closest('div');
-        const boxTxt = (box && box.textContent) || '';
-        if (txt.includes('चालू') || boxTxt.includes('Classic News Studio')) {
-            CLASSIC_NEWS_STATE.enabled = el.checked;
+    if (e.target && e.target.id === 'cn-toggle') {
+        CLASSIC_NEWS_STATE.enabled = e.target.checked;
+        if (window.ClassicNewsLayout && window.ClassicNewsLayout.setEnabled) {
+            window.ClassicNewsLayout.setEnabled(e.target.checked);
         }
+    }
+});
+document.addEventListener('click', function (e) {
+    if (e.target && e.target.id === 'cn-toggle') {
+        CLASSIC_NEWS_STATE.enabled = e.target.checked;
     }
 });
