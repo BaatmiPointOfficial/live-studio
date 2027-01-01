@@ -1,4 +1,4 @@
-const CACHE_NAME = 'studio-pro-v26';
+const CACHE_NAME = 'studio-pro-v28';
 
 const ASSETS = [
   './',

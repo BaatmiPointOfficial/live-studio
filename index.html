@@ -138,8 +138,7 @@ video.src{display:none}
       <button class="qbtn" data-mode="9">9:16 Reels</button>
     </div>
     <div id="modeBothWrap" class="mode-both-wrap">
-      <button class="mode-both-btn" data-mode="both">दोनों एक साथ (16:9 + 9:16)</button>
-    </div>
+      </div>
 
     <div class="quick-grid">
       <button class="qbtn act" data-layout="clean50">50-50</button>
@@ -1379,7 +1378,7 @@ $('recBtn').onclick=async()=>{
         const s16=new MediaStream([...$('mainCv').captureStream(24).getVideoTracks(),...aTracks]);
         const holder16={key:null};
         const r16=window.startCrashSafeRecording(s16,'YouTube_16x9',{
-          videoBitsPerSecond:1100000,
+          videoBitsPerSecond:850000,
           audioBitsPerSecond:96000,
           timeslice:5000,
           ...makeRecHandlers(holder16,'YouTube_16x9')
@@ -1393,7 +1392,7 @@ $('recBtn').onclick=async()=>{
         const s9=new MediaStream([...$('reelsCv').captureStream(24).getVideoTracks(),...aTracks]);
         const holder9={key:null};
         const r9=window.startCrashSafeRecording(s9,'Reels_9x16',{
-          videoBitsPerSecond:900000,
+          videoBitsPerSecond:650000,
           audioBitsPerSecond:96000,
           timeslice:5000,
           ...makeRecHandlers(holder9,'Reels_9x16')
