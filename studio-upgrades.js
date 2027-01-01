@@ -286,7 +286,18 @@ function startCrashSafeRecording(stream, label = '16x9', options = {}) {
     }
   };
 
+  const onVisibilityChange = () => {
+    if (document.visibilityState === 'visible' && recorder.state === 'recording') {
+      try {
+        stream.getVideoTracks().forEach((track) => {
+          if (track.readyState === 'live' && !track.enabled) track.enabled = true;
+        });
+      } catch (e) {}
+    }
+  };
+
   recorder.onstop = async () => {
+    document.removeEventListener('visibilitychange', onVisibilityChange);
     try {
       await writeChain;
       const outName = typeof options.filename === 'function'
@@ -301,50 +312,15 @@ function startCrashSafeRecording(stream, label = '16x9', options = {}) {
 
   // Auto-save chunks to IndexedDB every 5 seconds
   recorder.start(options.timeslice || 5000);
-
-  // Visibility change event to detect whether the tab is hidden
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') {
-      // Try to resume tracks if the tab is visible again
-      const audioTracks = stream.getAudioTracks();
-      const videoTracks = stream.getVideoTracks();
-      if (audioTracks.length > 0 && audioTracks[0].muted) {
-        audioTracks[0].enabled = true; // Unmute audio
-      }
-      if (videoTracks.length > 0 && videoTracks[0].readyState === 'ended') {
-        videoTracks[0].enabled = true; // Restart video
-      }
-    }
-  });
-
-  // Event listeners for track ending
-  stream.getAudioTracks().forEach(track => {
-    track.addEventListener('ended', () => {
-      track.enabled = true; // Try to restart audio track
-    });
-  });
-  stream.getVideoTracks().forEach(track => {
-    track.addEventListener('ended', () => {
-      track.enabled = true; // Try to restart video track
-    });
-  });
+  document.addEventListener('visibilitychange', onVisibilityChange);
 
   // Warn user if recording was interrupted
   recorder.onpause = () => {
     const warningBanner = document.createElement('div');
     warningBanner.textContent = 'रिकॉर्डिंग रुक गई थी, जाँच लें।';
-    warningBanner.style.position = 'fixed';
-    warningBanner.style.top = '0';
-    warningBanner.style.left = '50%';
-    warningBanner.style.transform = 'translateX(-50%)';
-    warningBanner.style.backgroundColor = 'red';
-    warningBanner.style.color = 'white';
-    warningBanner.style.padding = '10px';
-    warningBanner.style.zIndex = '1000';
+    warningBanner.style.cssText = 'position:fixed;top:0;left:50%;transform:translateX(-50%);background:#dc2626;color:#fff;padding:10px 14px;border-radius:0 0 10px 10px;font-size:13px;font-weight:700;z-index:1000;';
     document.body.appendChild(warningBanner);
-    setTimeout(() => {
-      warningBanner.remove();
-    }, 5000); // Remove warning after 5 seconds
+    setTimeout(() => warningBanner.remove(), 5000);
   };
 
   return { recorder, sessionKey, ext };

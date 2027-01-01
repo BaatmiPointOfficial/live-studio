@@ -1,4 +1,4 @@
-const CACHE_NAME = 'studio-pro-v23';
+const CACHE_NAME = 'studio-pro-v24';
 
 const ASSETS = [
   './',
@@ -8,7 +8,10 @@ const ASSETS = [
   './privacy.html',
   './terms.html',
   './manifest.json',
-  './studio-upgrades.js'
+  './studio-upgrades.js',
+  './classic-news-layout.js',
+  './assets/classic-news-blue.png',
+  './assets/classic-news-red.png'
 ];
 
 // इंस्टॉल: नई फ़ाइलें कैश करें और तुरंत एक्टिव हों
@@ -19,7 +22,7 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
 
-// एक्टिवेट: पुराने कैश (जैसे studio-pro-v9) साफ़ करें
+// एक्टिवेट: पुराने कैश (जैसे studio-pro-v23) साफ़ करें
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
@@ -51,6 +54,8 @@ self.addEventListener('fetch', (event) => {
         }
         return res;
       })
-      .catch(() => caches.match(req))
+      .catch(() =>
+        caches.match(req).then((cached) => cached || caches.match(req, { ignoreSearch: true }))
+      )
   );
 });

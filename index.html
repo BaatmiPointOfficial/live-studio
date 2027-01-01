@@ -354,17 +354,101 @@ const openTab=name=>{
 document.querySelectorAll('.tab').forEach(el=>el.onclick=()=>openTab(el.dataset.tab));
 $('inviteQuickBtn').onclick=()=>openTab('guest');
 
+let syncSendTimer=null;
+const getStudioNames=()=>({
+  hN:$('hName').value,
+  hR:$('hRole').value,
+  gN:$('gName').value,
+  gR:$('gRole').value
+});
+const broadcastStudioState=(immediate=false)=>{
+  if(isGuestMode||!activeConn||!activeConn.open)return;
+  const sendNow=()=>{
+    syncSendTimer=null;
+    if(!activeConn||!activeConn.open)return;
+    try{
+      activeConn.send({
+        layout,
+        theme,
+        names:getStudioNames(),
+        classicNews:window.ClassicNewsLayout?{...window.ClassicNewsLayout.state}:null
+      });
+    }catch(e){}
+  };
+  if(immediate){
+    if(syncSendTimer){clearTimeout(syncSendTimer);syncSendTimer=null;}
+    sendNow();
+  }else if(!syncSendTimer){
+    syncSendTimer=setTimeout(sendNow,120);
+  }
+};
+const applyRemoteStudioState=d=>{
+  if(!d||typeof d!=='object')return;
+  if(d.names&&typeof d.names==='object'){
+    if(typeof d.names.hN==='string')$('hName').value=d.names.hN;
+    if(typeof d.names.hR==='string')$('hRole').value=d.names.hR;
+    if(typeof d.names.gN==='string')$('gName').value=d.names.gN;
+    if(typeof d.names.gR==='string')$('gRole').value=d.names.gR;
+    if(window.ClassicNewsLayout&&window.ClassicNewsLayout.syncFromStudio){
+      window.ClassicNewsLayout.syncFromStudio({
+        hostName:$('hName').value,
+        hostRole:$('hRole').value,
+        guestName:$('gName').value,
+        guestRole:$('gRole').value
+      });
+    }
+  }
+  if(d.theme&&THEMES[d.theme]){
+    theme=d.theme;
+    document.querySelectorAll('[data-theme]').forEach(x=>x.classList.toggle('act',x.dataset.theme===theme));
+  }
+  if(d.layout)setLayout(d.layout,true);
+  if(d.classicNews&&window.ClassicNewsLayout&&window.ClassicNewsLayout.applyState){
+    window.ClassicNewsLayout.applyState(d.classicNews);
+  }
+  renderFrameOnce();
+};
+window.onClassicNewsChange=st=>{
+  if(!isGuestMode&&st){
+    if(typeof st.hostName==='string'&&$('hName').value!==st.hostName)$('hName').value=st.hostName;
+    if(typeof st.hostRole==='string'&&$('hRole').value!==st.hostRole)$('hRole').value=st.hostRole;
+    if(typeof st.guestName==='string'&&$('gName').value!==st.guestName)$('gName').value=st.guestName;
+    if(typeof st.guestRole==='string'&&$('gRole').value!==st.guestRole)$('gRole').value=st.guestRole;
+    broadcastStudioState();
+  }
+};
+
 const setLayout=(l,fromRemote=false)=>{
   layout=l;
   document.querySelectorAll('[data-layout]').forEach(c=>c.classList.toggle('act',c.dataset.layout===l));
-  if(!fromRemote&&activeConn&&activeConn.open){
-    try{activeConn.send({layout:l});}catch(e){}
+  if(!fromRemote){
+    if(window.ClassicNewsLayout&&window.ClassicNewsLayout.setEnabled){
+      window.ClassicNewsLayout.setEnabled(false,true);
+    }
+    renderFrameOnce();
+    broadcastStudioState(true);
   }
 };
 document.querySelectorAll('[data-layout]').forEach(c=>c.onclick=()=>setLayout(c.dataset.layout));
 document.querySelectorAll('[data-theme]').forEach(c=>c.onclick=()=>{
   theme=c.dataset.theme;
   document.querySelectorAll('[data-theme]').forEach(x=>x.classList.toggle('act',x===c));
+  renderFrameOnce();
+  broadcastStudioState(true);
+});
+['hName','hRole','gName','gRole'].forEach(id=>{
+  $(id).addEventListener('input',()=>{
+    if(window.ClassicNewsLayout&&window.ClassicNewsLayout.syncFromStudio){
+      window.ClassicNewsLayout.syncFromStudio({
+        hostName:$('hName').value,
+        hostRole:$('hRole').value,
+        guestName:$('gName').value,
+        guestRole:$('gRole').value
+      });
+    }
+    renderFrameOnce();
+    broadcastStudioState();
+  });
 });
 
 const syncPreviewVisibility=()=>{
@@ -681,11 +765,16 @@ $('createRoomBtn').onclick=async()=>{
     conn.on('data',d=>{
       if(d&&d.name){
         $('gName').value=d.name;
+        if(window.ClassicNewsLayout&&window.ClassicNewsLayout.syncFromStudio){
+          window.ClassicNewsLayout.syncFromStudio({guestName:d.name});
+        }
         showHostGuestBar(d.name,guestConnected?(guestOnStage?'🔴 On Stage (LIVE)':'🟢 Backstage में तैयार'):'🟡 गेस्ट जुड़ रहे हैं...');
+        renderFrameOnce();
+        broadcastStudioState(true);
       }
       if(d&&d.layout)setLayout(d.layout,true);
     });
-    conn.on('open',()=>{try{conn.send({layout});}catch(e){}});
+    conn.on('open',()=>broadcastStudioState(true));
   });
   peer.on('call',async call=>{
     intentionalHangup=false;
@@ -734,9 +823,11 @@ $('guestJoinBtn').onclick=async()=>{
     if(initialCallSent)return;
     initialCallSent=true;
     $('guestHint').textContent='3/3 होस्ट को कॉल भेज रहे हैं...';
+    const gNm=$('guestNameInp').value.trim()||'विशेष अतिथि';
+    $('gName').value=gNm;
     const conn=peer.connect(roomFromUrl,{reliable:true});activeConn=conn;
-    conn.on('open',()=>{conn.send({name:$('guestNameInp').value.trim()||'विशेष अतिथि'});});
-    conn.on('data',d=>{if(d&&d.layout)setLayout(d.layout,true);});
+    conn.on('open',()=>{conn.send({name:gNm});});
+    conn.on('data',d=>applyRemoteStudioState(d));
     const call=peer.call(roomFromUrl,localStream,{sdpTransform:boostIceBandwidth});
     if(call)attachRemoteStream(call);
     else $('guestHint').textContent='❌ कॉल नहीं बन सकी, दोबारा दबाएं';
@@ -856,16 +947,21 @@ function drawCanvas(cv,isR){
   const c=cv.getContext('2d'),W=cv.width,H=cv.height,t=THEMES[theme]||THEMES.news;
   c.fillStyle=t.bg;c.fillRect(0,0,W,H);
   const vH=isGuestMode?$('vRemote'):$('vLocal'),vG=isGuestMode?$('vLocal'):$('vRemote');
-  const hMir=facing==='user',showG=guestConnected&&(isGuestMode||guestOnStage);
+  const hMir=!isGuestMode&&facing==='user',gMir=isGuestMode&&facing==='user';
+  const showG=guestConnected&&(isGuestMode||guestOnStage);
   const hN=$('hName').value,hR=$('hRole').value,gN=$('gName').value,gR=$('gRole').value;
   const botOff=sTick?58:18;
 
-  if(window.renderClassicNewsLayout && window.renderClassicNewsLayout(c, vH, vG, W, H)) return;
-  if(layout==='solo'||!showG){
+  if(window.renderClassicNewsLayout && window.renderClassicNewsLayout(c, vH, vG, W, H, {mirrorHost:hMir,mirrorGuest:gMir})) return;
+  if(isGuestMode&&!guestConnected){
+    const selfName=($('guestNameInp')&&$('guestNameInp').value.trim())||gN;
+    drawCover(c,vG,0,0,W,H,gMir);
+    drawNameTag(c,selfName,gR,18,H-botOff-54,t);
+  }else if(layout==='solo'||!showG){
     drawCover(c,vH,0,0,W,H,hMir);
     drawNameTag(c,hN,hR,18,H-botOff-54,t);
   }else if(layout==='guest'){
-    drawCover(c,vG,0,0,W,H,false);
+    drawCover(c,vG,0,0,W,H,gMir);
     drawNameTag(c,gN,gR,18,H-botOff-54,t);
   }else if(layout==='split'){
     // Framed Broadcast Cards with studio gradient backdrop & glowing divider
@@ -874,7 +970,7 @@ function drawCanvas(cv,isR){
       const pad=28,gap=24,topSafe=62;
       const bh=(H-topSafe-botOff-gap-pad)/2,bw=W-pad*2;
       drawRoundedFrame(c,vH,pad,topSafe,bw,bh,hMir,18,'rgba(255,255,255,.32)',2.5,true);
-      drawRoundedFrame(c,vG,pad,topSafe+bh+gap,bw,bh,false,18,'rgba(255,255,255,.32)',2.5,true);
+      drawRoundedFrame(c,vG,pad,topSafe+bh+gap,bw,bh,gMir,18,'rgba(255,255,255,.32)',2.5,true);
       // Glowing horizontal divider pill
       const midY=topSafe+bh+gap/2;
       c.save();c.fillStyle=t.p;c.beginPath();c.roundRect(W/2-52,midY-4,104,8,4);c.fill();c.restore();
@@ -884,7 +980,7 @@ function drawCanvas(cv,isR){
       const pad=36,gap=28,topSafe=60;
       const bw=(W-pad*2-gap)/2,bh=H-topSafe-botOff-16;
       drawRoundedFrame(c,vH,pad,topSafe,bw,bh,hMir,18,'rgba(255,255,255,.32)',2.5,true);
-      drawRoundedFrame(c,vG,pad+bw+gap,topSafe,bw,bh,false,18,'rgba(255,255,255,.32)',2.5,true);
+      drawRoundedFrame(c,vG,pad+bw+gap,topSafe,bw,bh,gMir,18,'rgba(255,255,255,.32)',2.5,true);
       // Subtle top accent bars on each frame
       c.save();
       c.fillStyle=t.p;c.beginPath();c.roundRect(pad+22,topSafe-3,76,6,3);c.fill();
@@ -920,7 +1016,7 @@ function drawCanvas(cv,isR){
       c.restore();
 
       const gY=sY+stripH+gap;
-      drawRoundedFrame(c,vG,pad,gY,bw,gH,false,16,'rgba(255,255,255,.2)',2,true);
+      drawRoundedFrame(c,vG,pad,gY,bw,gH,gMir,16,'rgba(255,255,255,.2)',2,true);
       drawNameTag(c,gN,gR,pad+14,gY+gH-60,t);
     }else{
       const pad=28,topSafe=56,gap=22;
@@ -938,7 +1034,7 @@ function drawCanvas(cv,isR){
       drawNameTag(c,hN,hR,pad+20,topSafe+availH-64,t);
 
       // Right Column Top: Guest Frame
-      drawRoundedFrame(c,vG,sideX,topSafe,sideW,guestH,false,14,'rgba(255,255,255,.24)',2,true);
+      drawRoundedFrame(c,vG,sideX,topSafe,sideW,guestH,gMir,14,'rgba(255,255,255,.24)',2,true);
       drawNameTag(c,gN,gR,sideX+12,topSafe+guestH-58,t);
 
       // Right Column Bottom: Editorial Topic Info Card
@@ -985,7 +1081,7 @@ function drawCanvas(cv,isR){
       drawMonitorLabel('ANCHOR',pad+14,startY-24,t.p);
       drawRoundedFrame(c,vH,pad,startY,winW,winH,hMir,10,t.p,2.5,true);
       drawMonitorLabel('GUEST',pad+14,startY+winH+gap-24,t.s);
-      drawRoundedFrame(c,vG,pad,startY+winH+gap,winW,winH,false,10,t.s,2.5,true);
+      drawRoundedFrame(c,vG,pad,startY+winH+gap,winW,winH,gMir,10,t.s,2.5,true);
 
       // Virtual News Desk lower block
       c.save();
@@ -1012,7 +1108,7 @@ function drawCanvas(cv,isR){
       drawMonitorLabel('ANCHOR',pad+14,winY-24,t.p);
       drawRoundedFrame(c,vH,pad,winY,winW,winH,hMir,10,t.p,2.5,true);
       drawMonitorLabel('GUEST',pad+winW+gap+14,winY-24,t.s);
-      drawRoundedFrame(c,vG,pad+winW+gap,winY,winW,winH,false,10,t.s,2.5,true);
+      drawRoundedFrame(c,vG,pad+winW+gap,winY,winW,winH,gMir,10,t.s,2.5,true);
 
       // Virtual News Desk foreground graphic
       c.save();
@@ -1044,13 +1140,13 @@ function drawCanvas(cv,isR){
     // clean50: Edge-to-edge 50/50 split
     if(isR){
       drawCover(c,vH,0,0,W,H/2,hMir);
-      drawCover(c,vG,0,H/2,W,H/2,false);
+      drawCover(c,vG,0,H/2,W,H/2,gMir);
       c.fillStyle='#0b1220';c.fillRect(0,H/2-2,W,4);
       drawNameTag(c,hN,hR,16,H/2-62,t);
       drawNameTag(c,gN,gR,16,H-botOff-54,t);
     }else{
       drawCover(c,vH,0,0,W/2,H,hMir);
-      drawCover(c,vG,W/2,0,W/2,H,false);
+      drawCover(c,vG,W/2,0,W/2,H,gMir);
       c.fillStyle='#0b1220';c.fillRect(W/2-2,0,4,H);
       drawNameTag(c,hN,hR,18,H-botOff-54,t);
       drawNameTag(c,gN,gR,W/2+18,H-botOff-54,t);
@@ -1134,6 +1230,11 @@ const loadBanners=()=>{
   box.querySelectorAll('[data-ld]').forEach(btn=>btn.onclick=()=>{
     const b=arr[btn.dataset.ld];
     $('hName').value=b.hN;$('hRole').value=b.hR;$('gName').value=b.gN;$('gRole').value=b.gR;$('tickerInp').value=b.tk;
+    if(window.ClassicNewsLayout&&window.ClassicNewsLayout.syncFromStudio){
+      window.ClassicNewsLayout.syncFromStudio({hostName:b.hN,hostRole:b.hR,guestName:b.gN,guestRole:b.gR});
+    }
+    renderFrameOnce();
+    broadcastStudioState(true);
     toast('बैनर लागू हो गया');
   });
   box.querySelectorAll('[data-dl]').forEach(btn=>btn.onclick=()=>{
@@ -1332,22 +1433,12 @@ $('recBtn').onclick=async()=>{
 
 renderFrameOnce();
 checkPendingRecoveries();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+}
 </script>
 
-<script src="./classic-news-layout.js?v=17"></script>
-<script>
-document.addEventListener('click', function(e) {
-  const btn = e.target.closest('button');
-  if (!btn) return;
-  const txt = (btn.textContent || '').trim();
-  if (['50-50','सोलो','Editorial','Split','News Desk','Guest Full'].includes(txt)) {
-    if (window.ClassicNewsLayout && window.ClassicNewsLayout.setEnabled) {
-      window.ClassicNewsLayout.setEnabled(false);
-    }
-  }
-});
-</script>
+<script src="./classic-news-layout.js?v=18"></script>
 </body>
 </html>
 
