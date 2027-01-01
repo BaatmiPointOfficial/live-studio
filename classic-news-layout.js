@@ -4,12 +4,6 @@
     { id: 'red', label: 'क्लासिक लाल', src: './assets/classic-news-red.png', color: '#7f1d1d', classic: true, nameBg: '#7f1d1d' },
     { id: 'navy', label: 'क्लासिक नेवी', src: './assets/7-classic-navy.png', color: '#1e3a8a', classic: true, nameBg: '#0f172a' },
     { id: 'maroon', label: 'क्लासिक मैरून', src: './assets/8-classic-maroon.png', color: '#7f1d1d', classic: true, nameBg: '#7f1d1d' },
-    { id: 'gold', label: 'रॉयल गोल्ड', src: './assets/1-royal-gold.png', color: '#92400e', classic: false, nameBg: '#1c1917' },
-    { id: 'newsred', label: 'न्यूज़ रेड', src: './assets/2-news-red.png', color: '#991b1b', classic: false, nameBg: '#0f172a' },
-    { id: 'neon', label: 'नियॉन ब्लू', src: './assets/3-neon-blue.png', color: '#0e7490', classic: false, nameBg: '#082f49' },
-    { id: 'white', label: 'मिनिमल व्हाइट', src: './assets/4-minimal-white.png', color: '#334155', classic: false, nameBg: '#0f172a' },
-    { id: 'emerald', label: 'एमराल्ड ग्रीन', src: './assets/5-emerald.png', color: '#065f46', classic: false, nameBg: '#022c22' },
-    { id: 'corners', label: 'ब्लैक कॉर्नर्स', src: './assets/6-black-corners.png', color: '#18181b', classic: false, nameBg: '#09090b' }
   ];
 
   const THEME_MAP = Object.create(null);
