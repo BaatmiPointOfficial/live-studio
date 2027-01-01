@@ -920,15 +920,12 @@ function drawWrappedText(c,text,x,y,maxW,lineH,maxLines){
 
 function drawNameTag(c,name,role,x,y,t){
   c.save();
-  const nm=(name||'').trim()||'मज़हर',rl=(role||'').trim();
+  const nm=(name||'').trim()||'मज़हर';
   c.font='700 20px system-ui,sans-serif';
   const nw=c.measureText(nm).width;
-  c.font='600 13px system-ui,sans-serif';
-  const rw=rl?c.measureText(rl).width:0;
-  const bw=Math.max(120,Math.max(nw,rw)+26),bh=rl?48:34;
+  const bw=Math.max(120,nw+28),bh=34;
   c.fillStyle=t.p;c.beginPath();c.roundRect(x,y,bw,bh,8);c.fill();
-  c.fillStyle='#fff';c.font='700 20px system-ui,sans-serif';c.fillText(nm,x+13,y+24);
-  if(rl){c.font='600 13px system-ui,sans-serif';c.fillStyle='rgba(255,255,255,.9)';c.fillText(rl,x+13,y+41);}
+  c.fillStyle='#fff';c.textBaseline='middle';c.fillText(nm,x+14,y+bh/2);
   c.restore();
 }
 
@@ -1438,7 +1435,18 @@ if('serviceWorker' in navigator){
 }
 </script>
 
-<script src="./classic-news-layout.js?v=19"></script>
+<script src="./classic-news-layout.js?v=20"></script>
+<script>
+const _vr = $('vRemote');
+if (_vr && !_vr._cnReadyHooked) {
+  _vr._cnReadyHooked = true;
+  ['loadedmetadata', 'canplay', 'playing'].forEach(ev => {
+    _vr.addEventListener(ev, () => {
+      if (typeof window.renderFrameOnce === 'function') window.renderFrameOnce();
+    });
+  });
+}
+</script>
 </body>
 </html>
 
