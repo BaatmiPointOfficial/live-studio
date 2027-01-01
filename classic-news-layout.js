@@ -19,9 +19,9 @@
     enabled: false,
     theme: 'blue',
     hostName: 'मज़हर',
-    hostRole: 'संपादक',
+    hostRole: '',
     guestName: 'विशेष अतिथि',
-    guestRole: 'विश्लेषक',
+    guestRole: '',
     topic: 'ब्रेकिंग न्यूज़ • आज का मुख्य विषय',
     headline: 'यहाँ अपनी मुख्य हेडलाइन लिखें — लंबी होने पर अक्षर अपने-आप छोटे हो जाएँगे'
   };
@@ -191,7 +191,7 @@
     ctx.fillRect(pad + 14, hY + boxH - 42, 290, 28);
     ctx.fillStyle = '#000000';
     ctx.font = `600 16px ${fontFamily}`;
-    ctx.fillText(CLASSIC_NEWS_STATE.hostRole || '', pad + 26, hY + boxH - 22, 266);
+    // removed hostRole: ctx.fillText(CLASSIC_NEWS_STATE.hostRole || '', pad + 26, hY + boxH - 22, 266);
 
     // Guest BOTTOM
     const gY = hY + boxH + gap;
@@ -210,7 +210,7 @@
     ctx.fillRect(pad + 14, gY + boxH - 42, 290, 28);
     ctx.fillStyle = '#000000';
     ctx.font = `600 16px ${fontFamily}`;
-    ctx.fillText(CLASSIC_NEWS_STATE.guestRole || '', pad + 26, gY + boxH - 22, 266);
+    // removed guestRole: ctx.fillText(CLASSIC_NEWS_STATE.guestRole || '', pad + 26, gY + boxH - 22, 266);
 
     // Topic pill + Headline bar
     const bandY = gY + boxH + 14;
@@ -288,20 +288,20 @@
 
     if (isClassic) {
       ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(hostX, roleY, 320, 32);
-      ctx.fillRect(guestX, roleY, 320, 32);
+      // removed hostRole box
+      // removed guestRole box
       ctx.fillStyle = '#000000';
     } else {
       ctx.fillStyle = 'rgba(15,23,42,0.86)';
-      ctx.fillRect(hostX, roleY, 280, 30);
-      ctx.fillRect(guestX, roleY, 280, 30);
+      // removed hostRole box
+      // removed guestRole box
       ctx.fillStyle = '#e2e8f0';
     }
     ctx.font = `600 18px ${fontFamily}`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillText(CLASSIC_NEWS_STATE.hostRole || '', hostX + 12, roleY + 23, 256);
-    ctx.fillText(CLASSIC_NEWS_STATE.guestRole || '', guestX + 12, roleY + 23, 256);
+    // removed hostRole: ctx.fillText(CLASSIC_NEWS_STATE.hostRole || '', hostX + 12, roleY + 23, 256);
+    // removed guestRole: ctx.fillText(CLASSIC_NEWS_STATE.guestRole || '', guestX + 12, roleY + 23, 256);
 
     if (isClassic) {
       ctx.fillStyle = '#FFFFFF';
@@ -384,9 +384,9 @@
     const gN = document.getElementById('gName');
     const gR = document.getElementById('gRole');
     if (hN && hN.value.trim()) CLASSIC_NEWS_STATE.hostName = hN.value.trim();
-    if (hR && hR.value.trim()) CLASSIC_NEWS_STATE.hostRole = hR.value.trim();
+    CLASSIC_NEWS_STATE.hostRole = '';
     if (gN && gN.value.trim()) CLASSIC_NEWS_STATE.guestName = gN.value.trim();
-    if (gR && gR.value.trim()) CLASSIC_NEWS_STATE.guestRole = gR.value.trim();
+    CLASSIC_NEWS_STATE.guestRole = '';
 
     // Guest devices mirror Host's layout — don't show Classic News editor button on Guest
     if (isGuestView()) return;
